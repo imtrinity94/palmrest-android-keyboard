@@ -16,6 +16,7 @@ An Android keyboard for Samsung Fold phones with a trackpad beside the keys, so 
 | Tap, or press Click | Clicks |
 | Two-finger tap, or press Hold | Long press |
 | Flick two fingers | Scrolls when you let go |
+| Slide one finger on the strip at the right edge | Scrolls when you let go |
 | Keep Click pressed and move | Swipes or drags |
 | Keep Hold pressed and move | Selects text, moves icons |
 | Drag the bar at the top of the pad | Moves the pad to the other side |
@@ -27,7 +28,9 @@ Android cancels an app's own touches while a real finger is on the screen. That 
 
 ## Privacy
 
-The app has no permissions, so no internet. The pointer service does not ask to read the screen. Nothing you type is stored.
+The app has no internet permission. The pointer service does not ask to read the screen. Nothing you type is stored.
+
+Copied text is kept in memory only, 12 items at most, and is gone when the keyboard restarts. Items that password managers mark as sensitive are never kept. Copied pictures stay in the app's private cache until they are replaced or cleared. Photo access is optional and only used to find a screenshot from the last 3 minutes.
 
 ## Build
 

@@ -5,8 +5,8 @@ import java.util.List;
 
 /** Works out where the keys and the trackpad go for a given size. No Android code in here. */
 final class BoardLayout {
-    static final int LETTERS = 0, SYMBOLS = 1, MORE = 2, EMOJI = 3;
-    static final float WIDE_DP = 560, MIN_RATIO = 0.24f, MAX_RATIO = 0.50f;
+    static final int LETTERS = 0, SYMBOLS = 1, MORE = 2, EMOJI = 3, CLIPS = 4, CARDS = 6;
+    static final float WIDE_DP = 560, STRIP_DP = 44, MIN_RATIO = 0.24f, MAX_RATIO = 0.50f;
 
     private static final String DIGITS = "1234567890";
     private static final String[] ABC = {"qwertyuiop", "asdfghjkl", "zxcvbnm"};
@@ -25,12 +25,14 @@ final class BoardLayout {
     int page = LETTERS;
     boolean padLeft, padOpen, panel, floating; // floating: the whole keyboard shown without a text box
     float ratio = 0.36f;
+    boolean strip;            // offer the newest copied thing above the keys
+    int clipCount, clipFrom;
     String commaKey = ",";
 
     // out
     final List<List<Key>> rows = new ArrayList<List<Key>>();
     boolean wide, hasPad;
-    float padL, padT, padR, padB, gripB, buttonsT, divL, divR;
+    float padL, padT, padR, padB, gripB, buttonsT, stripL, divL, divR;
     float keysL, keysR;
 
     void build() {
@@ -56,6 +58,13 @@ final class BoardLayout {
                 divR = width - w; divL = divR - gap; keysR = divL;
             }
         }
+        if (strip) {
+            List<Key> s = new ArrayList<Key>();
+            s.add(new Key(Key.CHIP, "", null, 8));
+            s.add(new Key(Key.CHIP_X, "", null, 1));
+            place(s, top, top + STRIP_DP * d, 0);
+            top += STRIP_DP * d;
+        }
         float lap = Math.min(38 * d, (bottom - top) * 0.16f);
         addLaptopRow(top, top + lap);
         float y = top + lap;
@@ -64,6 +73,23 @@ final class BoardLayout {
             return;
         }
         float h = (bottom - y) / 5f;
+        if (page == CLIPS) {
+            float ch = h * 4 / 3;
+            for (int i = 0; i < CARDS && clipFrom + i < clipCount; i += 2) {
+                List<Key> r = new ArrayList<Key>();
+                for (int j = i; j < i + 2; j++)
+                    r.add(new Key(clipFrom + j < clipCount ? Key.CARD + j : Key.GAP, "", null, 5));
+                place(r, y + i / 2 * ch, y + (i / 2 + 1) * ch, 10);
+            }
+            List<Key> r = new ArrayList<Key>();
+            r.add(new Key(Key.ABC, "ABC", null, 1.5f));
+            r.add(new Key(Key.CLEAR, "Clear all", null, 2.5f));
+            r.add(new Key(Key.OLDER, clipFrom > 0 ? "Newest" : "Older", null, 2.5f));
+            r.add(new Key(Key.BACKSPACE, "", null, 1.75f));
+            r.add(new Key(Key.ENTER, "", null, 1.75f));
+            place(r, y + 4 * h, y + 5 * h, 10);
+            return;
+        }
         List<List<Key>> page5 = pageRows();
         for (int i = 0; i < 5; i++) place(page5.get(i), y + i * h, y + (i + 1) * h, 10f);
     }
@@ -72,6 +98,7 @@ final class BoardLayout {
         padL = l; padT = t; padR = r; padB = b;
         gripB = grip ? t + (panel ? 38 : 28) * density : t;
         buttonsT = b - 44 * density;
+        stripL = r - 36 * density; // one-finger scrolling, right of this line
     }
 
     private void addLaptopRow(float t, float b) {
@@ -121,8 +148,9 @@ final class BoardLayout {
         List<Key> last = new ArrayList<Key>();
         last.add(page == LETTERS ? new Key(Key.SYMBOLS, "?123", null, 1.5f) : new Key(Key.ABC, "ABC", null, 1.5f));
         last.add(new Key(Key.EMOJI, "", null, 1));
+        last.add(new Key(Key.CLIPS, "", null, 1));
         last.add(new Key(Key.TEXT, commaKey, null, 1));
-        last.add(new Key(Key.SPACE, " ", null, 4));
+        last.add(new Key(Key.SPACE, " ", null, 3));
         last.add(new Key(Key.TEXT, ".", null, 1));
         last.add(new Key(Key.ENTER, "", null, 1.5f));
         out.add(last);

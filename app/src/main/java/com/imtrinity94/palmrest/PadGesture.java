@@ -30,7 +30,7 @@ final class PadGesture {
     private float sx, sy, slop;
     private long t0, lastT, scrollT0;
     private int most;
-    private boolean moved, scrolling;
+    private boolean moved, scrolling, strip;
     private float scrollX, scrollY, travel;
 
     private int button = NONE, buttonId = -1;
@@ -57,9 +57,17 @@ final class PadGesture {
         if (s < 0) return;
         boolean first = fingers() == 0;
         id[s] = pid; x[s] = px; y[s] = py;
-        if (first) { t0 = t; most = 1; moved = scrolling = false; travel = 0; sx = px; sy = py; }
+        if (first) { strip = false; t0 = t; most = 1; moved = scrolling = false; travel = 0; sx = px; sy = py; }
         else { most = 2; scrollX = scrollY = 0; }
         lastT = t;
+    }
+
+    /** A finger on the scroll strip: it only ever scrolls up or down. */
+    void stripDown(int pid, float px, float py, long t) {
+        if (fingers() > 0 || button != NONE) return;
+        down(pid, px, py, t);
+        strip = true;
+        scrollX = scrollY = 0;
     }
 
     void move(int pid, float px, float py, long t) {
@@ -69,6 +77,13 @@ final class PadGesture {
         if (dx == 0 && dy == 0) return;
         x[s] = px; y[s] = py;
         if (pending != 0) return;                 // already released, waiting for the last finger
+        if (strip) {
+            if (pid != id[0]) return;
+            scrollY += dy;
+            if (!scrolling && Math.abs(scrollY) > slop) { scrolling = true; scrollT0 = t; }
+            if (scrolling) { lastT = t; out.scrollPreview(0, scrollY); }
+            return;
+        }
         if (most == 2 && button == NONE) {
             if (fingers() < 2) return;            // one finger left after a scroll: wait for it to lift
             scrollX += dx / 2; scrollY += dy / 2;
@@ -109,7 +124,7 @@ final class PadGesture {
             id[s] = -1;
             if (fingers() == 0 && button == NONE && pending == 0) {
                 if (scrolling) { pending = P_SCROLL; scrollMs = Math.max(1, lastT - scrollT0); }
-                else if (!moved && t - t0 <= TAP_MS) pending = most == 2 ? P_LONG : most == 1 ? P_CLICK : 0;
+                else if (!strip && !moved && t - t0 <= TAP_MS) pending = most == 2 ? P_LONG : most == 1 ? P_CLICK : 0;
                 scrolling = false;
             }
         }

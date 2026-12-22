@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- No permissions at all: no internet, no storage, no microphone. -->
+    <!-- No internet. Photos are only asked for if the user turns on "Offer new screenshots". -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+
     <queries>
         <intent><action android:name="android.view.InputMethod" /></intent>
     </queries>
@@ -41,5 +45,11 @@
             <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/pointer" />
         </service>
+
+        <provider
+            android:name="com.imtrinity94.palmrest.ImageProvider"
+            android:authorities="com.imtrinity94.palmrest.clips"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

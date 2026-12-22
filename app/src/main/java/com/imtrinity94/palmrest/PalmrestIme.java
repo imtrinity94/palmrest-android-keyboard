@@ -1,9 +1,14 @@
 package com.imtrinity94.palmrest;
 
+import android.content.ClipData;
+import android.content.ClipDescription;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Point;
 import android.inputmethodservice.InputMethodService;
+import android.net.Uri;
+import android.os.Bundle;
 import android.os.SystemClock;
 import android.text.InputType;
 import android.text.TextUtils;
@@ -29,6 +34,7 @@ public final class PalmrestIme extends InputMethodService {
     private boolean shiftByHand, padOpen;
     private long shiftAt, ctrlAt, spaceAt;
     private int type;
+    private ClipStore store;
 
     static void refresh() { if (live != null) live.redraw(); }
 
@@ -54,6 +60,7 @@ public final class PalmrestIme extends InputMethodService {
         h.view = v;
         v.lay.floating = true;
         v.lay.padOpen = live.padOpen;
+        v.setClips(live.store.items, null);
         v.apply(colors(c, live.prefs), live.prefs);
         return v;
     }
@@ -63,9 +70,19 @@ public final class PalmrestIme extends InputMethodService {
         return p.theme() == 1 || (p.theme() == 0 && night) ? BoardView.Colors.dark() : BoardView.Colors.light();
     }
 
-    @Override public void onCreate() { super.onCreate(); live = this; prefs = new Prefs(this); }
+    @Override public void onCreate() { super.onCreate(); live = this; prefs = new Prefs(this);
+        store = new ClipStore(this, prefs, new Runnable() { public void run() { clipsChanged(); } });
+    }
 
-    @Override public void onDestroy() { live = null; board = null; super.onDestroy(); }
+    /** While you are typing only the list changes. A new picture is offered at once, since it was just taken. */
+    private void clipsChanged() {
+        if (board == null) return;
+        Clip f = store.fresh();
+        boolean offer = f != null && (board.lay.strip || f.picture());
+        board.setClips(store.items, offer ? f : null);
+    }
+
+    @Override public void onDestroy() { live = null; board = null; if (store != null) store.close(); super.onDestroy(); }
 
     @Override public boolean onEvaluateFullscreenMode() { return false; }
 
@@ -102,6 +119,10 @@ public final class PalmrestIme extends InputMethodService {
         boolean text = (type & InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_TEXT;
         board.lay.commaKey = !text ? "," : v == InputType.TYPE_TEXT_VARIATION_URI ? "/"
                 : v == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS || v == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS ? "@" : ",";
+        if (!restarting) {
+            board.setClips(store.items, store.fresh());
+            store.lookForScreenshot();
+        }
         style();
         autoCaps();
         board.requestLayout();
@@ -240,6 +261,40 @@ public final class PalmrestIme extends InputMethodService {
         if (ctrl == 1) { ctrl = 0; redraw(); }
     }
 
+    private void paste(Clip c) {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null) return;
+        if (!c.picture()) {
+            ic.beginBatchEdit();
+            for (int i = 0; i < c.text.length(); ) {             // very long text goes in pieces
+                int e = Math.min(c.text.length(), i + 20000);
+                if (e < c.text.length() && Character.isHighSurrogate(c.text.charAt(e - 1))) e--;
+                ic.commitText(c.text.substring(i, e), 1);
+                i = e;
+            }
+            ic.endBatchEdit();
+            return;
+        }
+        Uri u = ImageProvider.uri(c.file);
+        ClipDescription about = new ClipDescription("Picture", new String[]{c.mime});
+        try {
+            String[] takes = (String[]) EditorInfo.class.getField("contentMimeTypes").get(getCurrentInputEditorInfo());
+            boolean ok = false;
+            if (takes != null) for (String t : takes) if (ClipDescription.compareMimeTypes(c.mime, t)) ok = true;
+            if (ok) {
+                Class<?> info = Class.forName("android.view.inputmethod.InputContentInfo");
+                Object o = info.getConstructor(Uri.class, ClipDescription.class).newInstance(u, about);
+                // 1 = let that app read this one picture
+                Object done = InputConnection.class.getMethod("commitContent", info, int.class, Bundle.class).invoke(ic, o, 1, null);
+                if (Boolean.TRUE.equals(done)) return;
+            }
+        } catch (Exception ignored) { }
+        // Not a box that takes pictures from keyboards. Put it on the clipboard and try an ordinary paste.
+        ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(new ClipData(about, new ClipData.Item(u)));
+        menu(android.R.id.paste);
+        Toast.makeText(this, "This box may not accept pictures", Toast.LENGTH_SHORT).show();
+    }
+
     /** Hands over to the phone's own voice typing, which comes back here when it is done. */
     private void voice() {
         InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
@@ -321,6 +376,13 @@ public final class PalmrestIme extends InputMethodService {
                 case Key.UP: arrow(KeyEvent.KEYCODE_DPAD_UP); break;
                 case Key.DOWN: arrow(KeyEvent.KEYCODE_DPAD_DOWN); break;
                 case Key.MIC: voice(); break;
+                case Key.CLIPS: view.lay.clipFrom = 0; view.setPage(BoardLayout.CLIPS); break;
+                case Key.CLEAR: store.clear(); show(); break;
+                case Key.OLDER:
+                    view.lay.clipFrom = view.lay.clipFrom > 0 || store.items.size() <= BoardLayout.CARDS ? 0 : BoardLayout.CARDS;
+                    view.relayout();
+                    break;
+                case Key.CHIP_X: store.dropFresh(); show(); break;
                 case Key.HIDE: // just the trackpad, please
                     if (PointerService.instance != null) PointerService.instance.keysToPad();
                     if (!view.lay.floating) requestHideSelf(0);
@@ -328,6 +390,23 @@ public final class PalmrestIme extends InputMethodService {
                 case Key.PAD: padOpen = !padOpen; view.setPadOpen(padOpen); break;
             }
             redraw();
+        }
+
+        private void show() { view.setClips(store.items, view.lay.strip ? store.fresh() : null); }
+
+        @Override public void onClip(Clip c) {
+            if (nowhere()) return;
+            paste(c);
+            if (store.fresh() == c) store.dropFresh();
+            show();
+            if (view.lay.page == BoardLayout.CLIPS) view.setPage(BoardLayout.LETTERS);
+            afterKey();
+        }
+
+        @Override public void onClipHeld(Clip c) {
+            store.remove(c);
+            show();
+            Toast.makeText(ctx, "Removed", Toast.LENGTH_SHORT).show();
         }
 
         @Override public void onSpaceHeld() {
@@ -339,7 +418,8 @@ public final class PalmrestIme extends InputMethodService {
             Point s = new Point();
             ((WindowManager) getSystemService(WINDOW_SERVICE)).getDefaultDisplay().getRealSize(s);
             float want = (new float[]{264, 296, 330})[prefs.height()] * d;
-            return (int) Math.min(want, s.y * .56f);
+            float strip = view != null && view.lay.strip ? BoardLayout.STRIP_DP * d : 0;
+            return (int) (Math.min(want, s.y * .56f) + strip);
         }
     }
 }

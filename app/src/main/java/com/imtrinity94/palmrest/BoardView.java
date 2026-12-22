@@ -3,6 +3,7 @@ package com.imtrinity94.palmrest;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.view.HapticFeedbackConstants;
@@ -15,6 +16,8 @@ final class BoardView extends View {
         void onText(String s);
         void onKey(int code);
         void onSpaceHeld();
+        void onClip(Clip c);
+        void onClipHeld(Clip c);
         boolean shifted();
         int shiftState();   // 0 off, 1 next letter, 2 locked
         int ctrlState();
@@ -46,7 +49,7 @@ final class BoardView extends View {
         }
     }
 
-    private static final int FREE = 0, KEY = 1, PAD = 2, BUTTON = 3, GRIP = 4, DIVIDER = 5, SETUP = 6, BACK = 7, CLOSE = 8, KEYS = 9;
+    private static final int FREE = 0, KEY = 1, PAD = 2, BUTTON = 3, GRIP = 4, DIVIDER = 5, SETUP = 6, BACK = 7, CLOSE = 8, KEYS = 9, STRIP = 10;
     private static final int MAX = 12;
 
     final BoardLayout lay = new BoardLayout();
@@ -58,6 +61,9 @@ final class BoardView extends View {
     private final Typeface medium = Typeface.create("sans-serif-medium", Typeface.NORMAL);
     private final float d;
     private Colors col = Colors.dark();
+    private java.util.List<Clip> clips = new java.util.ArrayList<Clip>();
+    private Clip fresh;
+    private final Rect from = new Rect();
     private boolean haptic = true;
 
     private final int[] target = new int[MAX];
@@ -82,6 +88,73 @@ final class BoardView extends View {
         lay.padLeft = s.padLeft();
         lay.ratio = s.padRatio();
         relayout();
+    }
+
+    /** The copied things, and the newest one if it should be offered above the keys. */
+    void setClips(java.util.List<Clip> all, Clip offer) {
+        clips = all;
+        fresh = offer;
+        lay.clipCount = all.size();
+        if (lay.clipFrom >= lay.clipCount) lay.clipFrom = 0;
+        boolean strip = offer != null;
+        if (strip != lay.strip) { lay.strip = strip; requestLayout(); }
+        relayout();
+    }
+
+    private Clip clipOf(Key k) {
+        if (k.code == Key.CHIP) return fresh;
+        int n = lay.clipFrom + k.code - Key.CARD;
+        return k.card() && n < clips.size() ? clips.get(n) : null;
+    }
+
+    /** A copied thing: a small picture, or as much of the text as fits. */
+    private void drawCard(Canvas c, Key k, boolean down) {
+        Clip q = clipOf(k);
+        if (q == null) return;
+        p.setColor(down ? col.pressed : col.key);
+        round(c, k.l, k.t, k.r, k.b, 7 * d);
+        float x = k.l + 10 * d, h = k.b - k.t, right = k.r - 10 * d;
+        if (q.thumb != null) {
+            float th = h - 10 * d, tw = Math.min(th * 1.5f, (k.r - k.l) * .5f);
+            int bw = q.thumb.getWidth(), bh = q.thumb.getHeight();
+            float s = Math.max(tw / bw, th / bh);
+            int cw = Math.max(1, Math.min(bw, (int) (tw / s))), ch = Math.max(1, Math.min(bh, (int) (th / s)));
+            from.set((bw - cw) / 2, (bh - ch) / 2, (bw - cw) / 2 + cw, (bh - ch) / 2 + ch);
+            box.set(k.l + 5 * d, k.t + 5 * d, k.l + 5 * d + tw, k.b - 5 * d);
+            p.setColor(0xFFFFFFFF);
+            c.drawBitmap(q.thumb, from, box, p);
+            x = k.l + 5 * d + tw + 10 * d;
+        }
+        p.setTypeface(normal);
+        p.setTextAlign(Paint.Align.LEFT);
+        p.setTextSize(13.5f * d);
+        if (k.code == Key.CHIP) {
+            p.setTypeface(medium);
+            p.setColor(col.dim);
+            c.drawText("Paste", x, (k.t + k.b) / 2 - (p.ascent() + p.descent()) / 2, p);
+            x += p.measureText("Paste") + 10 * d;
+            p.setTypeface(normal);
+        }
+        p.setColor(col.text);
+        String s = q.label();
+        if (s.length() > 300) s = s.substring(0, 300);
+        float line = 18 * d;
+        int lines = Math.max(1, (int) ((h - 6 * d) / line)), at = 0;
+        java.util.List<String> out = new java.util.ArrayList<String>();
+        while (at < s.length() && out.size() < lines) {
+            int e = at;
+            while (e < s.length() && p.measureText(s.substring(at, e + 1)) <= right - x) e++;
+            if (e == at) break;
+            if (e < s.length()) {
+                if (out.size() == lines - 1) { out.add(s.substring(at, Math.max(at, e - 1)).trim() + "\u2026"); break; }
+                int sp = s.lastIndexOf(' ', e);
+                if (sp > at) e = sp + 1;
+            }
+            out.add(s.substring(at, e).trim());
+            at = e;
+        }
+        float y = (k.t + k.b) / 2 - line * out.size() / 2 + line / 2 - (p.ascent() + p.descent()) / 2;
+        for (String o : out) { c.drawText(o, x, y, p); y += line; }
     }
 
     void setPage(int page) { if (lay.page != page) { lay.page = page; relayout(); } }
@@ -110,6 +183,10 @@ final class BoardView extends View {
         p.setColor(col.bg);
         c.drawRect(0, 0, getWidth(), getHeight(), p);
         for (java.util.List<Key> r : lay.rows) for (Key k : r) drawKey(c, k);
+        if (lay.page == BoardLayout.CLIPS && lay.clipCount == 0 && !(lay.hasPad && !lay.wide)) {
+            p.setTypeface(normal); p.setTextAlign(Paint.Align.CENTER); p.setTextSize(15 * d); p.setColor(col.dim);
+            c.drawText("What you copy will show up here", (lay.keysL + lay.keysR) / 2, getHeight() * .48f, p);
+        }
         if (lay.wide) {
             p.setColor(has(DIVIDER) ? col.text : col.line);
             float x = (lay.divL + lay.divR) / 2, y = (lay.padT + lay.padB) / 2;
@@ -128,6 +205,8 @@ final class BoardView extends View {
     private void drawKey(Canvas c, Key k) {
         boolean down = false;
         for (Key x : keys) if (x == k) down = true;
+        if (k.code == Key.GAP) return;
+        if (k.card()) { drawCard(c, k, down); return; }
         int state = k.code == Key.SHIFT ? host.shiftState() : k.code == Key.CTRL ? host.ctrlState()
                 : k.code == Key.PAD && lay.padOpen ? 1 : 0;
         boolean emoji = lay.page == BoardLayout.EMOJI && k.code == Key.TEXT && k.text.length() > 1;
@@ -184,6 +263,12 @@ final class BoardView extends View {
             c.drawText("Tap here to set it up", x, (t + b) / 2 + 18 * d, p);
             return;
         }
+        float sl = lay.stripL + off, st = lay.gripB + 4 * d, sb = lay.buttonsT - 8 * d, sx = (sl + r) / 2;
+        if (has(STRIP)) { p.setColor(col.fn == col.pad ? col.line : col.key); round(c, sl + 4 * d, st, r - 5 * d, sb, 9 * d); }
+        else { p.setColor(col.line); c.drawRect(sl, st + 4 * d, sl + d, sb - 2 * d, p); }
+        p.setColor(has(STRIP) ? col.text : col.dim);
+        Icons.draw(c, p, Key.UP_SMALL, sx, st + 14 * d, 5 * d, false);
+        Icons.draw(c, p, Key.HIDE, sx, sb - 14 * d, 5 * d, false);
         String[] names = lay.panel ? new String[]{"Back", "Click", "Hold", "Keys"} : new String[]{"Click", "Hold"};
         float w = (r - l) / names.length, bt = lay.buttonsT;
         p.setColor(col.line);
@@ -224,7 +309,7 @@ final class BoardView extends View {
                 for (int n = 0; n < e.getPointerCount(); n++) {
                     int id = e.getPointerId(n);
                     if (id >= MAX) continue;
-                    if (target[id] == PAD) pad.move(id, e.getX(n), e.getY(n), t);
+                    if (target[id] == PAD || target[id] == STRIP) pad.move(id, e.getX(n), e.getY(n), t);
                     else if (target[id] == GRIP) {
                         if (lay.panel) host.onDragPad(1, rawX(e, n), rawY(e, n));
                         else { gripNow = e.getX(n); invalidate(); }
@@ -269,7 +354,8 @@ final class BoardView extends View {
                 else if (which == 3) target[id] = KEYS;
                 else { target[id] = BUTTON; pad.buttonDown(which, id); }
                 buzz();
-            } else { target[id] = PAD; pad.down(id, x, y, t); }
+            } else if (x >= lay.stripL && !has(PAD) && !has(STRIP) && pad.button() == PadGesture.NONE) { target[id] = STRIP; pad.stripDown(id, x, y, t); }
+            else { target[id] = PAD; pad.down(id, x, y, t); }
             invalidate();
             return;
         }
@@ -280,6 +366,7 @@ final class BoardView extends View {
         for (int n = 0; n < MAX; n++) if (target[n] == KEY && !used[n]) { fire(keys[n]); used[n] = true; stop(n); }
         // Firing can change the page, so look the key up again.
         final Key now = lay.keyAt(x, y);
+        if (now == null || now.code == Key.GAP) return;
         target[id] = KEY; keys[id] = now;
         buzz();
         if (now.repeats()) {
@@ -287,6 +374,9 @@ final class BoardView extends View {
             timer(id, 380, new Runnable() { public void run() { if (keys[id] == now) { fire(now); timer(id, 45, this); } } });
         } else if (now.hint != null) {
             timer(id, 330, new Runnable() { public void run() { used[id] = true; buzz(); host.onText(now.hint); invalidate(); } });
+        } else if (now.card()) {
+            final Clip q = clipOf(now);
+            if (now.code != Key.CHIP && q != null) timer(id, 500, new Runnable() { public void run() { used[id] = true; buzz(); host.onClipHeld(q); } });
         } else if (now.code == Key.SPACE) {
             timer(id, 500, new Runnable() { public void run() { used[id] = true; buzz(); host.onSpaceHeld(); } });
         }
@@ -332,6 +422,7 @@ final class BoardView extends View {
     private void fire(Key k) {
         if (k.code == Key.TEXT) host.onText(host.shifted() && lay.page == BoardLayout.LETTERS
                 ? k.text.toUpperCase(java.util.Locale.ENGLISH) : k.text);
+        else if (k.card()) { Clip q = clipOf(k); if (q != null) host.onClip(q); }
         else host.onKey(k.code);
     }
 

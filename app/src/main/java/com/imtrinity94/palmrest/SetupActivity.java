@@ -19,6 +19,7 @@ import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.Toast;
 
 /** Three setup steps, a box to try it in, and the settings. */
 public final class SetupActivity extends Activity {
@@ -78,11 +79,13 @@ public final class SetupActivity extends Activity {
         heading("On the pad");
         text("One finger moves the pointer. A tap clicks.\n"
                 + "Two fingers flicked up or down scroll, once you let go. A two-finger tap is a long press.\n"
+                + "One finger on the strip at the right edge of the pad scrolls too, once you let go.\n"
                 + "Keep Click pressed and move to swipe or drag. Keep Hold pressed and move to select text or move an icon.\n"
                 + "Drag the small bar at the top of the pad to the other side. Drag the bar between pad and keys to resize.\n"
                 + "On the cover screen, the last key in the top row swaps the keys for the pad.\n"
                 + "The down arrow in the top row leaves just the small pad. Drag it anywhere by the bar at its top. Its Keys button brings the keyboard back.\n"
                 + "If a click closes the keyboard, the small pad stays too.\n"
+                + "The clipboard key next to the smiley shows what you copied. Tap to paste, hold to remove.\n"
                 + "Hold the space bar to change keyboards.", 15, ink, false);
 
         heading("Settings");
@@ -99,10 +102,27 @@ public final class SetupActivity extends Activity {
         choice("Colours", Prefs.THEME, prefs.theme(), new String[]{"Same as phone", "Black", "Light"});
         toggle("Vibrate on key press", Prefs.HAPTIC, prefs.haptic());
         toggle("Keep the pad open when a click closes the keyboard", Prefs.KEEP, prefs.keepPad());
+        toggle("Keep a list of what I copy", Prefs.CLIPS, prefs.clips());
+        shots = toggle("Offer new screenshots to paste", Prefs.SHOTS, prefs.shots() && ClipStore.mayReadPhotos(this));
+        shots.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton b, boolean v) {
+                prefs.set(Prefs.SHOTS, v);
+                if (v && !ClipStore.mayReadPhotos(SetupActivity.this)) requestPermissions(ClipStore.photoPermissions(), 1);
+            }
+        });
+        text("Needs Allow all for photos. It only looks for a screenshot from the last 3 minutes, when the keyboard opens.", 13, dim, false);
         String v = "";
         try { v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) { }
         TextView t = text("Version " + v, 13, dim, false);
         t.setPadding(0, px(24), 0, 0);
+    }
+
+    private Switch shots;
+
+    @Override public void onRequestPermissionsResult(int code, String[] names, int[] got) {
+        if (ClipStore.mayReadPhotos(this)) return;
+        shots.setChecked(false);
+        Toast.makeText(this, "Screenshots need Allow all for photos", Toast.LENGTH_LONG).show();
     }
 
     @Override protected void onResume() { super.onResume(); check(); }
@@ -172,7 +192,7 @@ public final class SetupActivity extends Activity {
         col.addView(row, wide(8));
     }
 
-    private void toggle(String label, final String key, boolean on) {
+    private Switch toggle(String label, final String key, boolean on) {
         Switch s = new Switch(this);
         s.setText(label); s.setTextSize(16); s.setTextColor(ink); s.setChecked(on);
         s.setPadding(0, px(12), 0, px(12));
@@ -180,6 +200,7 @@ public final class SetupActivity extends Activity {
             public void onCheckedChanged(CompoundButton b, boolean v) { prefs.set(key, v); }
         });
         col.addView(s, wide(4));
+        return s;
     }
 
     private void choice(String label, final String key, int now, String[] names) {

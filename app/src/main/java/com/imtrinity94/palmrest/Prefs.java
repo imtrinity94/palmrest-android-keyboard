@@ -6,7 +6,7 @@ import android.content.SharedPreferences;
 /** Everything the user can change, kept on the phone only. */
 final class Prefs {
     static final String LEFT = "padLeft", RATIO = "padRatio", SPEED = "speed", HEIGHT = "height",
-            HAPTIC = "haptic", THEME = "theme", KEEP = "keepPad";
+            HAPTIC = "haptic", THEME = "theme", KEEP = "keepPad", CLIPS = "clips", SHOTS = "shots";
     private final SharedPreferences p;
 
     Prefs(Context c) { p = c.getSharedPreferences("palmrest", Context.MODE_PRIVATE); }
@@ -17,6 +17,8 @@ final class Prefs {
     int height() { return p.getInt(HEIGHT, 1); }       // 0 short, 1 normal, 2 tall
     boolean haptic() { return p.getBoolean(HAPTIC, true); }
     int theme() { return p.getInt(THEME, 0); }         // 0 system, 1 black, 2 light
+    boolean clips() { return p.getBoolean(CLIPS, true); }
+    boolean shots() { return p.getBoolean(SHOTS, false); }
     boolean keepPad() { return p.getBoolean(KEEP, true); }
 
     /** Where the small pad was left, 0..1 across and down. Kept apart for the cover and the big screen. */

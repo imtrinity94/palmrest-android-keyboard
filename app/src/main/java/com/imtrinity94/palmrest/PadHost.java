@@ -25,6 +25,8 @@ class PadHost implements BoardView.Host {
     public void onText(String s) { }
     public void onKey(int code) { }
     public void onSpaceHeld() { }
+    public void onClip(Clip c) { }
+    public void onClipHeld(Clip c) { }
     public boolean shifted() { return false; }
     public int shiftState() { return 0; }
     public int ctrlState() { return 0; }

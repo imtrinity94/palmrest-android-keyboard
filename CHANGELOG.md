@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 (2026-12-22)
+
+- Clipboard: something copied in the last 3 minutes is offered above the keys when the keyboard opens.
+- A clipboard key next to the smiley lists the last 12 copied texts and pictures. Tap to paste, hold to remove.
+- Scroll strip on the right edge of the pad: slide one finger up or down and let go.
+- Optional: offer a new screenshot to paste. This is off until switched on, and asks for photo access.
+
 ## 0.3.0 (2026-12-22)
 
 - The small pad can be dragged anywhere by its top bar. It remembers its place, separately for the cover and the unfolded screen.
