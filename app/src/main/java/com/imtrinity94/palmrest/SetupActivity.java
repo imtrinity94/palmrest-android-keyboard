@@ -1,0 +1,210 @@
+package com.imtrinity94.palmrest;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.content.res.Configuration;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.inputmethod.InputMethodInfo;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.CompoundButton;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.SeekBar;
+import android.widget.Switch;
+import android.widget.TextView;
+
+/** Three setup steps, a box to try it in, and the settings. */
+public final class SetupActivity extends Activity {
+    private Prefs prefs;
+    private LinearLayout col;
+    private float d;
+    private int ink, dim, card;
+    private final TextView[] state = new TextView[3];
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        prefs = new Prefs(this);
+        d = getResources().getDisplayMetrics().density;
+        boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        ink = night ? 0xFFF5F5F5 : 0xFF111113; dim = night ? 0xFF9A9AA0 : 0xFF5F6168; card = night ? 0xFF161618 : 0xFFF1F2F5;
+        int bg = night ? 0xFF000000 : 0xFFFFFFFF;
+
+        ScrollView sv = new ScrollView(this);
+        sv.setBackgroundColor(bg);
+        sv.setFillViewport(true);
+        getWindow().setStatusBarColor(bg);
+        getWindow().setNavigationBarColor(bg);
+        if (!night) sv.setSystemUiVisibility(0x2010); // dark icons in the status and navigation bars
+        col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        int side = (int) Math.max(20 * d, (getResources().getDisplayMetrics().widthPixels - 560 * d) / 2);
+        col.setPadding(side, px(28), side, px(48));
+        sv.addView(col);
+        setContentView(sv);
+
+        text("Palmrest", 30, ink, true);
+        text("A keyboard with a trackpad beside the keys.", 16, dim, false);
+
+        heading("Set up");
+        step(0, "1. Turn on the keyboard", "Switch on Palmrest in the list. Android shows its usual warning for any keyboard. This one has no internet access.", new Runnable() {
+            public void run() { open(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)); }
+        });
+        step(1, "2. Choose it", "Pick Palmrest as the keyboard to use.", new Runnable() {
+            public void run() { ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showInputMethodPicker(); }
+        });
+        step(2, "3. Turn on the pointer", "Accessibility, Installed apps, Palmrest pointer. It can touch the screen for you, but cannot read it.", new Runnable() {
+            public void run() { open(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
+        });
+        step(-1, "Step 3 says \u201CRestricted setting\u201D?", "Tap here, then the three dots at the top right, then Allow restricted settings. Then do step 3 again.", new Runnable() {
+            public void run() { open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); }
+        });
+
+        heading("Try it");
+        EditText e = new EditText(this);
+        e.setHint("Type here, then slide a finger on the pad");
+        e.setTextColor(ink); e.setHintTextColor(dim);
+        e.setMinLines(2);
+        e.setInputType(0x1 | 0x4000 | 0x20000); // text, capitals at sentence starts, several lines
+        e.setBackground(shape()); e.setPadding(px(16), px(14), px(16), px(14));
+        col.addView(e, wide(0));
+
+        heading("On the pad");
+        text("One finger moves the pointer. A tap clicks.\n"
+                + "Two fingers flicked up or down scroll, once you let go. A two-finger tap is a long press.\n"
+                + "Keep Click pressed and move to swipe or drag. Keep Hold pressed and move to select text or move an icon.\n"
+                + "Drag the small bar at the top of the pad to the other side. Drag the bar between pad and keys to resize.\n"
+                + "On the cover screen, the last key in the top row swaps the keys for the pad.\n"
+                + "Hold the space bar to change keyboards.", 15, ink, false);
+
+        heading("Settings");
+        text("Pointer speed", 16, ink, false);
+        SeekBar s = new SeekBar(this);
+        s.setMax(100); s.setProgress(prefs.speed());
+        s.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar x, int v, boolean user) { if (user) prefs.set(Prefs.SPEED, v); }
+            public void onStartTrackingTouch(SeekBar x) { }
+            public void onStopTrackingTouch(SeekBar x) { }
+        });
+        col.addView(s, wide(8));
+        choice("Keyboard height", Prefs.HEIGHT, prefs.height(), new String[]{"Short", "Normal", "Tall"});
+        choice("Colours", Prefs.THEME, prefs.theme(), new String[]{"Same as phone", "Black", "Light"});
+        toggle("Vibrate on key press", Prefs.HAPTIC, prefs.haptic());
+        toggle("Keep the pad open when a click closes the keyboard", Prefs.KEEP, prefs.keepPad());
+        String v = "";
+        try { v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) { }
+        TextView t = text("Version " + v, 13, dim, false);
+        t.setPadding(0, px(24), 0, 0);
+    }
+
+    @Override protected void onResume() { super.onResume(); check(); }
+
+    @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) check(); }
+
+    private void check() {
+        boolean on = false;
+        for (InputMethodInfo i : ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).getEnabledInputMethodList())
+            if (i.getPackageName().equals(getPackageName())) on = true;
+        String now = Settings.Secure.getString(getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
+        mark(0, on);
+        mark(1, now != null && now.startsWith(getPackageName() + "/"));
+        mark(2, PointerService.instance != null);
+    }
+
+    private void mark(int i, boolean done) {
+        state[i].setText(done ? "Done" : "Open");
+        state[i].setTextColor(done ? dim : ink);
+    }
+
+    private void open(Intent i) { try { startActivity(i); } catch (RuntimeException ignored) { } }
+
+    private int px(float v) { return (int) (v * d + .5f); }
+
+    private GradientDrawable shape() {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(card); g.setCornerRadius(14 * d);
+        return g;
+    }
+
+    private LinearLayout.LayoutParams wide(int top) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = px(top);
+        return lp;
+    }
+
+    private TextView make(String s, float size, int color, boolean bold) {
+        TextView t = new TextView(this);
+        t.setText(s); t.setTextSize(size); t.setTextColor(color); t.setLineSpacing(3 * d, 1);
+        if (bold) t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        return t;
+    }
+
+    private TextView text(String s, float size, int color, boolean bold) {
+        TextView t = make(s, size, color, bold);
+        col.addView(t, wide(4));
+        return t;
+    }
+
+    private void heading(String s) { col.addView(make(s, 18, ink, true), wide(30)); View gap = new View(this); col.addView(gap, new LinearLayout.LayoutParams(-1, px(8))); }
+
+    private void step(int i, String title, String body, final Runnable go) {
+        LinearLayout row = new LinearLayout(this);
+        row.setBackground(shape());
+        row.setPadding(px(16), px(14), px(16), px(14));
+        LinearLayout words = new LinearLayout(this);
+        words.setOrientation(LinearLayout.VERTICAL);
+        words.addView(make(title, 16, ink, true));
+        words.addView(make(body, 14, dim, false));
+        row.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        TextView st = make("Open", 14, ink, true);
+        st.setPadding(px(14), 0, 0, 0);
+        row.addView(st);
+        if (i >= 0) state[i] = st;
+        row.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go.run(); } });
+        col.addView(row, wide(8));
+    }
+
+    private void toggle(String label, final String key, boolean on) {
+        Switch s = new Switch(this);
+        s.setText(label); s.setTextSize(16); s.setTextColor(ink); s.setChecked(on);
+        s.setPadding(0, px(12), 0, px(12));
+        s.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton b, boolean v) { prefs.set(key, v); }
+        });
+        col.addView(s, wide(4));
+    }
+
+    private void choice(String label, final String key, int now, String[] names) {
+        TextView l = text(label, 16, ink, false);
+        l.setPadding(0, px(12), 0, 0);
+        LinearLayout row = new LinearLayout(this);
+        final TextView[] all = new TextView[names.length];
+        for (int i = 0; i < names.length; i++) {
+            final int n = i;
+            TextView t = make(names[i], 14, ink, true);
+            t.setPadding(px(14), px(10), px(14), px(10));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+            lp.rightMargin = px(8);
+            row.addView(t, lp);
+            all[i] = t;
+            t.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { prefs.set(key, n); pick(all, n); } });
+        }
+        pick(all, now);
+        col.addView(row, wide(8));
+    }
+
+    private void pick(TextView[] all, int n) {
+        for (int i = 0; i < all.length; i++) {
+            GradientDrawable g = shape();
+            if (i == n) g.setColor(ink);
+            all[i].setBackground(g);
+            all[i].setTextColor(i == n ? (card == 0xFF161618 ? 0xFF000000 : 0xFFFFFFFF) : ink);
+        }
+    }
+}

@@ -1,0 +1,21 @@
+package com.imtrinity94.palmrest;
+
+/** One key: what it types or does, and where it sits. */
+final class Key {
+    static final int TEXT = 0, SHIFT = 1, BACKSPACE = 2, ENTER = 3, SPACE = 4, SYMBOLS = 5, MORE = 6, ABC = 7, EMOJI = 8,
+            ESC = 10, TAB = 11, CTRL = 12, UNDO = 13, COPY = 14, PASTE = 15,
+            LEFT = 16, UP = 17, DOWN = 18, RIGHT = 19, MIC = 20, PAD = 21;
+
+    final int code;
+    final String text;
+    final String hint;
+    final float weight;
+    float l, t, r, b;
+
+    Key(int code, String text, String hint, float weight) {
+        this.code = code; this.text = text; this.hint = hint; this.weight = weight;
+    }
+
+    boolean repeats() { return code == BACKSPACE || (code >= LEFT && code <= RIGHT); }
+    boolean special() { return code != TEXT && code != SPACE; }
+}

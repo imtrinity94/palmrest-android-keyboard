@@ -1,0 +1,328 @@
+package com.imtrinity94.palmrest;
+
+import android.accessibilityservice.AccessibilityService;
+import android.accessibilityservice.GestureDescription;
+import android.content.Context;
+import android.content.Intent;
+import android.content.res.Configuration;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.PixelFormat;
+import android.graphics.Point;
+import android.os.Build;
+import android.os.SystemClock;
+import android.view.Gravity;
+import android.view.View;
+import android.view.WindowManager;
+import android.view.accessibility.AccessibilityEvent;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Draws the mouse pointer over every app and touches the screen where it points.
+ * It asks for no access to window content, so it cannot read what is on the screen.
+ */
+public final class PointerService extends AccessibilityService {
+    static PointerService instance;
+
+    private static final long IDLE_MS = 9000;
+    private WindowManager wm;
+    private PointerView pointer;
+    private BoardView panel;
+    private float x = -1, y = -1, d;
+    private int sw, sh;
+    private long lastTouch;
+    private float ownX = -99, ownY = -99;
+    private long ownUntil;
+
+    private final List<float[]> trail = new ArrayList<float[]>();
+    private boolean dragging;
+    private long dragT0;
+    private float scrollX, scrollY;
+
+    private final Runnable idle = new Runnable() { public void run() { hidePointer(); } };
+
+    // ---- life ----
+
+    @Override protected void onServiceConnected() {
+        super.onServiceConnected();
+        instance = this;
+        wm = (WindowManager) getSystemService(Context.WINDOW_SERVICE);
+        measure();
+        PalmrestIme.refresh();
+    }
+
+    @Override public boolean onUnbind(Intent i) { stop(); return super.onUnbind(i); }
+
+    @Override public void onDestroy() { stop(); super.onDestroy(); }
+
+    private void stop() {
+        if (instance != this) return;
+        hidePointer();
+        hidePanel();
+        instance = null;
+        PalmrestIme.refresh();
+    }
+
+    @Override public void onAccessibilityEvent(AccessibilityEvent e) { }
+
+    @Override public void onInterrupt() { }
+
+    /** Folding or turning the phone: keep the pointer at the same relative spot. */
+    @Override public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        if (wm == null) return;
+        float fx = sw > 0 ? x / sw : .5f, fy = sh > 0 ? y / sh : .4f;
+        boolean had = x >= 0;
+        measure();
+        if (had) { x = fx * sw; y = fy * sh; }
+        dragCancel();
+        if (pointer != null) { hidePointer(); show(); }
+        if (panel != null) { hidePanel(); showPanel(); }
+    }
+
+    private void measure() {
+        Point s = new Point();
+        wm.getDefaultDisplay().getRealSize(s);
+        sw = s.x; sh = s.y;
+        d = getResources().getDisplayMetrics().density;
+    }
+
+    // ---- pointer ----
+
+    private void show() {
+        if (x < 0) { x = sw / 2f; y = sh * .35f; }
+        if (pointer == null) {
+            PointerView v = new PointerView(this);
+            WindowManager.LayoutParams lp = new WindowManager.LayoutParams(-1, -1,
+                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                            | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                    PixelFormat.TRANSLUCENT);
+            lp.gravity = Gravity.TOP | Gravity.LEFT;
+            lp.setTitle("Palmrest pointer");
+            coverCutout(lp);
+            try { wm.addView(v, lp); pointer = v; } catch (RuntimeException e) { return; }
+        }
+        pointer.removeCallbacks(idle);
+        pointer.postDelayed(idle, IDLE_MS);
+        pointer.invalidate();
+    }
+
+    /** Lets the pointer reach the area around the camera hole. */
+    private static void coverCutout(WindowManager.LayoutParams lp) {
+        try {
+            WindowManager.LayoutParams.class.getField("layoutInDisplayCutoutMode").setInt(lp, Build.VERSION.SDK_INT >= 30 ? 3 : 1);
+            if (Build.VERSION.SDK_INT >= 30)
+                WindowManager.LayoutParams.class.getMethod("setFitInsetsTypes", int.class).invoke(lp, 0);
+        } catch (Exception ignored) { }
+    }
+
+    void hidePointer() {
+        if (pointer == null) return;
+        pointer.removeCallbacks(idle);
+        try { wm.removeView(pointer); } catch (RuntimeException ignored) { }
+        pointer = null;
+    }
+
+    void move(float dx, float dy) {
+        if (x < 0) show();
+        x = Math.max(0, Math.min(sw - 1, x + dx));
+        y = Math.max(0, Math.min(sh - 1, y + dy));
+        if (dragging) trail.add(new float[]{x, y});
+        show();
+    }
+
+    // ---- touching the screen ----
+
+    private static Path dot(float px, float py) { Path p = new Path(); p.moveTo(Math.round(px), Math.round(py)); return p; }
+
+    private boolean send(GestureDescription.StrokeDescription s, GestureResultCallback cb) {
+        lastTouch = SystemClock.uptimeMillis();
+        return dispatchGesture(new GestureDescription.Builder().addStroke(s).build(), cb, null);
+    }
+
+    /** Remember where our own touch lands, so the pad never reacts to its own click. */
+    private void mark(float px, float py, long ms) {
+        ownX = px; ownY = py; ownUntil = SystemClock.uptimeMillis() + ms + 400;
+    }
+
+    boolean isOwnTouch(float rx, float ry) {
+        return SystemClock.uptimeMillis() < ownUntil && Math.abs(rx - ownX) < 2 && Math.abs(ry - ownY) < 2;
+    }
+
+    void click() { press(45); }
+
+    void longPress() { press(650); }
+
+    private void press(long ms) {
+        show();
+        mark(x, y, ms);
+        send(new GestureDescription.StrokeDescription(dot(x, y), 0, ms), null);
+        pulse();
+    }
+
+    private void pulse() { if (pointer != null) pointer.pulse(); }
+
+    void scrollPreview(float dx, float dy) {
+        scrollX = dx; scrollY = dy;
+        show();
+    }
+
+    void scroll(float dx, float dy, long ms) {
+        scrollX = scrollY = 0;
+        show();
+        // Mostly up and down or mostly sideways: keep it straight, so pages don't wobble.
+        if (Math.abs(dy) > 1.7f * Math.abs(dx)) dx = 0;
+        else if (Math.abs(dx) > 1.7f * Math.abs(dy)) dy = 0;
+        dx *= 2.2f; dy *= 2.2f;
+        float m = 30 * d;
+        dx = Math.max(-(sw - 2 * m), Math.min(sw - 2 * m, dx));
+        dy = Math.max(-(sh * .6f), Math.min(sh * .6f, dy));
+        float ax = fit(x, dx, m, sw - m), ay = fit(y, dy, m, sh - m);
+        Path p = dot(ax, ay);
+        p.lineTo(ax + dx, ay + dy);
+        long dur = Math.max(70, Math.min(450, ms));
+        mark(ax, ay, dur);
+        send(new GestureDescription.StrokeDescription(p, 0, dur), null);
+    }
+
+    /** Start at the pointer, or just far enough from it that the whole swipe stays on the screen. */
+    static float fit(float at, float delta, float lo, float hi) {
+        float a = Math.max(lo, Math.min(hi, at));
+        if (a + delta > hi) a = hi - delta;
+        if (a + delta < lo) a = lo - delta;
+        return a;
+    }
+
+    void dragStart() {
+        show();
+        trail.clear();
+        trail.add(new float[]{x, y});
+        dragging = true;
+        dragT0 = SystemClock.uptimeMillis();
+    }
+
+    void dragCancel() {
+        dragging = false;
+        trail.clear();
+        if (pointer != null) pointer.invalidate();
+    }
+
+    void dragEnd(boolean holdFirst) {
+        if (!dragging || trail.size() < 2) { dragCancel(); return; }
+        final Path p = new Path();
+        float[] a = trail.get(0);
+        p.moveTo(Math.round(a[0]), Math.round(a[1])); // must match where the hold ended exactly
+        for (int i = 1; i < trail.size(); i++) p.lineTo(trail.get(i)[0], trail.get(i)[1]);
+        final long dur = Math.max(250, Math.min(1500, SystemClock.uptimeMillis() - dragT0));
+        dragCancel();
+        mark(a[0], a[1], dur + 600);
+        if (!holdFirst) {
+            send(new GestureDescription.StrokeDescription(p, 0, dur), null);
+            return;
+        }
+        // Press, wait for the app to pick the item up, then carry on with the same touch.
+        final GestureDescription.StrokeDescription hold =
+                new GestureDescription.StrokeDescription(dot(a[0], a[1]), 0, 600, true);
+        send(hold, new GestureResultCallback() {
+            @Override public void onCompleted(GestureDescription g) { send(hold.continueStroke(p, 0, dur, false), null); }
+        });
+    }
+
+    // ---- the pad that stays when a click closes the keyboard ----
+
+    boolean justTouched() { return SystemClock.uptimeMillis() - lastTouch < 1800; }
+
+    boolean panelOpen() { return panel != null; }
+
+    void showPanel() {
+        if (panel != null) return;
+        final Prefs prefs = new Prefs(this);
+        BoardView v = new BoardView(this, new PadHost(this) {
+            @Override public void onPadMoved(boolean left) { super.onPadMoved(left); placePanel(left); }
+            @Override public void onClose() { hidePanel(); hidePointer(); }
+            @Override public void onBack() { performGlobalAction(GLOBAL_ACTION_BACK); }
+            @Override public int boardHeight(int w) { return (int) (Math.min(236 * d, sh * .42f)); }
+        }, PadHost.OUT);
+        v.lay.panel = true;
+        v.apply(PalmrestIme.colors(this, prefs), prefs);
+        try { wm.addView(v, panelParams(prefs.padLeft())); panel = v; } catch (RuntimeException ignored) { }
+    }
+
+    private WindowManager.LayoutParams panelParams(boolean left) {
+        int w = Math.min(sw, (int) (320 * d));
+        if (sw < BoardLayout.WIDE_DP * d) w = sw;
+        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(w, -2,
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);
+        lp.gravity = Gravity.BOTTOM | (left ? Gravity.LEFT : Gravity.RIGHT);
+        lp.setTitle("Palmrest pad");
+        return lp;
+    }
+
+    private void placePanel(boolean left) {
+        if (panel != null) wm.updateViewLayout(panel, panelParams(left));
+    }
+
+    void hidePanel() {
+        if (panel == null) return;
+        try { wm.removeView(panel); } catch (RuntimeException ignored) { }
+        panel = null;
+    }
+
+    // ---- drawing the pointer ----
+
+    private final class PointerView extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path arrow = new Path();
+        private final int[] loc = new int[2];
+        private long pulse;
+
+        PointerView(Context c) { super(c); }
+
+        void pulse() { pulse = SystemClock.uptimeMillis(); invalidate(); }
+
+        @Override protected void onDraw(Canvas c) {
+            getLocationOnScreen(loc);
+            c.translate(-loc[0], -loc[1]);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setStrokeJoin(Paint.Join.ROUND);
+            if (dragging && trail.size() > 1) {
+                Path t = new Path();
+                t.moveTo(trail.get(0)[0], trail.get(0)[1]);
+                for (int i = 1; i < trail.size(); i++) t.lineTo(trail.get(i)[0], trail.get(i)[1]);
+                outline(c, t, 2.5f * d);
+            }
+            if (scrollX != 0 || scrollY != 0) {
+                Path t = dot(x, y);
+                t.lineTo(x + scrollX, y + scrollY);
+                outline(c, t, 2 * d);
+            }
+            long age = SystemClock.uptimeMillis() - pulse;
+            if (age < 180) {
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(2 * d);
+                p.setColor(0xFF808080);
+                c.drawCircle(x, y, (6 + 10 * age / 180f) * d, p);
+                postInvalidateOnAnimation();
+            }
+            Icons.pointer(arrow, x, y, 24 * d);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(3 * d);
+            p.setColor(0xFFFFFFFF);
+            c.drawPath(arrow, p);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(0xFF000000);
+            c.drawPath(arrow, p);
+        }
+
+        private void outline(Canvas c, Path t, float w) {
+            p.setStyle(Paint.Style.STROKE);
+            p.setColor(0xFF000000); p.setStrokeWidth(w + 2 * d); c.drawPath(t, p);
+            p.setColor(0xFFFFFFFF); p.setStrokeWidth(w); c.drawPath(t, p);
+        }
+    }
+}

@@ -1,0 +1,25 @@
+package com.imtrinity94.palmrest;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+/** Everything the user can change, kept on the phone only. */
+final class Prefs {
+    static final String LEFT = "padLeft", RATIO = "padRatio", SPEED = "speed", HEIGHT = "height",
+            HAPTIC = "haptic", THEME = "theme", KEEP = "keepPad";
+    private final SharedPreferences p;
+
+    Prefs(Context c) { p = c.getSharedPreferences("palmrest", Context.MODE_PRIVATE); }
+
+    boolean padLeft() { return p.getBoolean(LEFT, false); }
+    float padRatio() { return p.getFloat(RATIO, 0.36f); }
+    int speed() { return p.getInt(SPEED, 50); }        // 0..100
+    int height() { return p.getInt(HEIGHT, 1); }       // 0 short, 1 normal, 2 tall
+    boolean haptic() { return p.getBoolean(HAPTIC, true); }
+    int theme() { return p.getInt(THEME, 0); }         // 0 system, 1 black, 2 light
+    boolean keepPad() { return p.getBoolean(KEEP, true); }
+
+    void set(String k, boolean v) { p.edit().putBoolean(k, v).apply(); }
+    void set(String k, int v) { p.edit().putInt(k, v).apply(); }
+    void set(String k, float v) { p.edit().putFloat(k, v).apply(); }
+}

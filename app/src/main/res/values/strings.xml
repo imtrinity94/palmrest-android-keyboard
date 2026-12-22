@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Palmrest</string>
+    <string name="pointer_name">Palmrest pointer</string>
+    <string name="english">English</string>
+    <string name="pointer_about">Shows a mouse pointer that you move with the trackpad on the Palmrest keyboard, and touches the screen where it points when you click, scroll or drag. It cannot read what is on your screen, and the app has no internet access.</string>
+</resources>

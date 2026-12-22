@@ -1,0 +1,337 @@
+package com.imtrinity94.palmrest;
+
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.graphics.Typeface;
+import android.view.HapticFeedbackConstants;
+import android.view.MotionEvent;
+import android.view.View;
+
+/** Draws the keyboard and trackpad, and sorts every finger to a key, the pad, its buttons or a handle. */
+final class BoardView extends View {
+    interface Host {
+        void onText(String s);
+        void onKey(int code);
+        void onSpaceHeld();
+        boolean shifted();
+        int shiftState();   // 0 off, 1 next letter, 2 locked
+        int ctrlState();
+        boolean pointerReady();
+        boolean isOwnTouch(float rawX, float rawY);
+        void openSetup();
+        void onPadMoved(boolean left);
+        void onRatio(float r);
+        void onBack();
+        void onClose();
+        int boardHeight(int width);
+    }
+
+    static final class Colors {
+        int bg, key, fn, pressed, text, dim, pad, line;
+        static Colors dark() {
+            Colors c = new Colors();
+            c.bg = 0xFF000000; c.key = 0xFF1D1D1F; c.fn = 0xFF0F0F10; c.pressed = 0xFF48484C; c.text = 0xFFF5F5F5;
+            c.dim = 0xFF8E8E93; c.pad = 0xFF0C0C0D; c.line = 0xFF2C2C2F;
+            return c;
+        }
+        static Colors light() {
+            Colors c = new Colors();
+            c.bg = 0xFFE4E5E9; c.key = 0xFFFFFFFF; c.fn = 0xFFD2D4DA; c.pressed = 0xFFB4B7BF; c.text = 0xFF111113;
+            c.dim = 0xFF6A6C73; c.pad = 0xFFF1F2F5; c.line = 0xFFC3C6CE;
+            return c;
+        }
+    }
+
+    private static final int FREE = 0, KEY = 1, PAD = 2, BUTTON = 3, GRIP = 4, DIVIDER = 5, SETUP = 6, BACK = 7, CLOSE = 8;
+    private static final int MAX = 12;
+
+    final BoardLayout lay = new BoardLayout();
+    private final Host host;
+    private final PadGesture pad;
+    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF box = new RectF();
+    private final Typeface normal = Typeface.create("sans-serif", Typeface.NORMAL);
+    private final Typeface medium = Typeface.create("sans-serif-medium", Typeface.NORMAL);
+    private final float d;
+    private Colors col = Colors.dark();
+    private boolean haptic = true;
+
+    private final int[] target = new int[MAX];
+    private final Key[] keys = new Key[MAX];
+    private final boolean[] used = new boolean[MAX];   // the key already did its job
+    private final Runnable[] timers = new Runnable[MAX];
+    private float gripFrom, gripNow;
+    private final int[] loc = new int[2];
+
+    BoardView(Context c, Host h, PadGesture.Out out) {
+        super(c);
+        host = h;
+        d = c.getResources().getDisplayMetrics().density;
+        lay.density = d;
+        pad = new PadGesture(d, out);
+    }
+
+    void apply(Colors c, Prefs s) {
+        col = c;
+        haptic = s.haptic();
+        pad.setSpeed(s.speed());
+        lay.padLeft = s.padLeft();
+        lay.ratio = s.padRatio();
+        relayout();
+    }
+
+    void setPage(int page) { if (lay.page != page) { lay.page = page; relayout(); } }
+
+    void setPadOpen(boolean open) { lay.padOpen = open; relayout(); }
+
+    void relayout() {
+        lay.width = getWidth(); lay.height = getHeight();
+        if (lay.width > 0) lay.build();
+        invalidate();
+    }
+
+    @Override protected void onMeasure(int w, int h) {
+        int width = MeasureSpec.getSize(w);
+        setMeasuredDimension(width, host.boardHeight(width));
+    }
+
+    @Override protected void onSizeChanged(int w, int h, int ow, int oh) { cancelAll(); relayout(); }
+
+    @Override protected void onDetachedFromWindow() { cancelAll(); super.onDetachedFromWindow(); }
+
+    // ---- drawing ----
+
+    @Override protected void onDraw(Canvas c) {
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(col.bg);
+        c.drawRect(0, 0, getWidth(), getHeight(), p);
+        for (java.util.List<Key> r : lay.rows) for (Key k : r) drawKey(c, k);
+        if (lay.wide) {
+            p.setColor(has(DIVIDER) ? col.text : col.line);
+            float x = (lay.divL + lay.divR) / 2, y = (lay.padT + lay.padB) / 2;
+            round(c, x - 2 * d, y - 22 * d, x + 2 * d, y + 22 * d, 2 * d);
+        }
+        if (lay.hasPad) drawPad(c);
+    }
+
+    private void round(Canvas c, float l, float t, float r, float b, float rad) {
+        box.set(l, t, r, b);
+        c.drawRoundRect(box, rad, rad, p);
+    }
+
+    private boolean has(int t) { for (int x : target) if (x == t) return true; return false; }
+
+    private void drawKey(Canvas c, Key k) {
+        boolean down = false;
+        for (Key x : keys) if (x == k) down = true;
+        int state = k.code == Key.SHIFT ? host.shiftState() : k.code == Key.CTRL ? host.ctrlState()
+                : k.code == Key.PAD && lay.padOpen ? 1 : 0;
+        boolean emoji = lay.page == BoardLayout.EMOJI && k.code == Key.TEXT && k.text.length() > 1;
+        p.setColor(down ? col.pressed : state > 0 ? col.text : k.special() ? col.fn : col.key);
+        round(c, k.l, k.t, k.r, k.b, 7 * d);
+        int ink = state > 0 && !down ? col.bg : col.text;
+        float x = (k.l + k.r) / 2, y = (k.t + k.b) / 2, h = k.b - k.t;
+        p.setColor(ink);
+        if (state == 2) round(c, x - 7 * d, k.b - 5 * d, x + 7 * d, k.b - 3 * d, d);
+        if (k.code == Key.SPACE) return;
+        if (k.text.isEmpty()) {
+            Icons.draw(c, p, k.code, x, y, Math.min(8.5f * d, h * .27f), k.code == Key.SHIFT && state > 0);
+            return;
+        }
+        String s = k.code == Key.TEXT && host.shifted() && lay.page == BoardLayout.LETTERS ? k.text.toUpperCase(java.util.Locale.ENGLISH) : k.text;
+        float size = k.code == Key.TEXT ? Math.min(emoji ? 25 * d : 22 * d, h * .52f) : Math.min(13 * d, h * .44f);
+        p.setTypeface(k.code == Key.TEXT ? normal : medium);
+        p.setTextAlign(Paint.Align.CENTER);
+        p.setTextSize(size);
+        float fit = (k.r - k.l) * .92f, tw = p.measureText(s);
+        if (tw > fit) p.setTextSize(size * fit / tw);
+        c.drawText(s, x, y - (p.ascent() + p.descent()) / 2, p);
+        if (k.hint != null && h > 30 * d) {
+            p.setColor(col.dim);
+            p.setTextSize(9.5f * d);
+            c.drawText(k.hint, k.r - 7 * d, k.t + 11 * d, p);
+        }
+    }
+
+    private void drawPad(Canvas c) {
+        float off = has(GRIP) && !lay.panel ? gripNow - gripFrom : 0;
+        float l = lay.padL + off, r = lay.padR + off, t = lay.padT, b = lay.padB, x = (l + r) / 2;
+        p.setColor(has(GRIP) ? col.text : col.line);
+        round(c, l, t, r, b, 14 * d);
+        p.setColor(col.pad);
+        round(c, l + d, t + d, r - d, b - d, 13 * d);
+        p.setTextAlign(Paint.Align.CENTER);
+        p.setTypeface(medium);
+        if (lay.gripB > t) {
+            p.setColor(has(GRIP) ? col.text : col.dim);
+            round(c, x - 16 * d, t + 11 * d, x + 16 * d, t + 14 * d, 1.5f * d);
+        }
+        if (lay.panel) {
+            p.setColor(col.dim);
+            p.setStrokeWidth(1.6f * d);
+            float cx = r - 20 * d, cy = t + 18 * d, a = 4.5f * d;
+            c.drawLine(cx - a, cy - a, cx + a, cy + a, p);
+            c.drawLine(cx - a, cy + a, cx + a, cy - a, p);
+        }
+        if (!host.pointerReady()) {
+            p.setColor(col.text); p.setTextSize(15 * d);
+            c.drawText("Turn on the pointer", x, (t + b) / 2 - 2 * d, p);
+            p.setColor(col.dim); p.setTextSize(12.5f * d);
+            c.drawText("Tap here to set it up", x, (t + b) / 2 + 18 * d, p);
+            return;
+        }
+        String[] names = lay.panel ? new String[]{"Back", "Click", "Hold"} : new String[]{"Click", "Hold"};
+        float w = (r - l) / names.length, bt = lay.buttonsT;
+        p.setColor(col.line);
+        c.drawRect(l + d, bt, r - d, bt + d, p);
+        for (int i = 0; i < names.length; i++) {
+            float bl = l + i * w;
+            int which = i + (lay.panel ? 0 : 1);
+            boolean down = which == 0 ? has(BACK) : pad.button() == which;
+            if (down) {
+                p.setColor(col.pressed);
+                round(c, bl + 4 * d, bt + 5 * d, bl + w - 4 * d, b - 4 * d, 9 * d);
+            }
+            if (i > 0) { p.setColor(col.line); c.drawRect(bl, bt + 10 * d, bl + d, b - 10 * d, p); }
+            p.setColor(down ? col.text : col.dim);
+            p.setTextSize(13 * d);
+            c.drawText(names[i], bl + w / 2, (bt + b) / 2 - (p.ascent() + p.descent()) / 2, p);
+        }
+    }
+
+    // ---- touch ----
+
+    @Override public boolean onTouchEvent(MotionEvent e) {
+        int a = e.getActionMasked(), i = e.getActionIndex();
+        long t = e.getEventTime();
+        switch (a) {
+            case MotionEvent.ACTION_DOWN:
+                cancelAll();
+                getLocationOnScreen(loc);
+                if (host.isOwnTouch(loc[0] + e.getX(), loc[1] + e.getY())) return false; // our own click landed on us
+                down(e.getPointerId(0), e.getX(0), e.getY(0), t);
+                break;
+            case MotionEvent.ACTION_POINTER_DOWN:
+                down(e.getPointerId(i), e.getX(i), e.getY(i), t);
+                break;
+            case MotionEvent.ACTION_MOVE:
+                for (int n = 0; n < e.getPointerCount(); n++) {
+                    int id = e.getPointerId(n);
+                    if (id >= MAX) continue;
+                    if (target[id] == PAD) pad.move(id, e.getX(n), e.getY(n), t);
+                    else if (target[id] == GRIP) { gripNow = screenX(e.getX(n)); invalidate(); }
+                    else if (target[id] == DIVIDER) divide(e.getX(n));
+                }
+                break;
+            case MotionEvent.ACTION_POINTER_UP:
+                up(e.getPointerId(i), e.getX(i), e.getY(i), t, false);
+                break;
+            case MotionEvent.ACTION_UP:
+                up(e.getPointerId(0), e.getX(0), e.getY(0), t, true);
+                break;
+            case MotionEvent.ACTION_CANCEL:
+                cancelAll();
+                break;
+        }
+        return true;
+    }
+
+    private float screenX(float x) {
+        if (!lay.panel) return x;
+        getLocationOnScreen(loc);
+        return loc[0] + x;
+    }
+
+    private void down(final int id, float x, float y, long t) {
+        if (id >= MAX) return;
+        used[id] = false;
+        if (lay.inPad(x, y)) {
+            if (y < lay.gripB) {
+                if (lay.panel && x > lay.padR - 44 * d) target[id] = CLOSE;
+                else if (!has(GRIP)) { target[id] = GRIP; gripFrom = gripNow = screenX(x); }
+            } else if (!host.pointerReady()) target[id] = SETUP;
+            else if (y >= lay.buttonsT) {
+                int n = lay.panel ? 3 : 2;
+                int which = Math.min(n - 1, (int) ((x - lay.padL) * n / (lay.padR - lay.padL))) + (lay.panel ? 0 : 1);
+                if (which == 0) target[id] = BACK;
+                else { target[id] = BUTTON; pad.buttonDown(which, id); }
+                buzz();
+            } else { target[id] = PAD; pad.down(id, x, y, t); }
+            invalidate();
+            return;
+        }
+        if (lay.inDivider(x)) { if (!has(DIVIDER)) target[id] = DIVIDER; invalidate(); return; }
+        final Key k = lay.keyAt(x, y);
+        if (k == null) return;
+        // Fast typing: the next key lands before the last one lifts, so finish the earlier one first.
+        for (int n = 0; n < MAX; n++) if (target[n] == KEY && !used[n]) { fire(keys[n]); used[n] = true; stop(n); }
+        // Firing can change the page, so look the key up again.
+        final Key now = lay.keyAt(x, y);
+        target[id] = KEY; keys[id] = now;
+        buzz();
+        if (now.repeats()) {
+            fire(now); used[id] = true;
+            timer(id, 380, new Runnable() { public void run() { if (keys[id] == now) { fire(now); timer(id, 45, this); } } });
+        } else if (now.hint != null) {
+            timer(id, 330, new Runnable() { public void run() { used[id] = true; buzz(); host.onText(now.hint); invalidate(); } });
+        } else if (now.code == Key.SPACE) {
+            timer(id, 500, new Runnable() { public void run() { used[id] = true; buzz(); host.onSpaceHeld(); } });
+        }
+        invalidate();
+    }
+
+    private void up(int id, float x, float y, long t, boolean last) {
+        if (id < MAX) {
+            int was = target[id];
+            Key k = keys[id];
+            boolean done = used[id];
+            stop(id);
+            target[id] = FREE; keys[id] = null;
+            if (was == KEY && !done) fire(k);
+            else if (was == GRIP) dropGrip();
+            else if (was == DIVIDER) host.onRatio(lay.ratio);
+            else if (was == SETUP) host.openSetup();
+            else if (was == CLOSE) host.onClose();
+            else if (was == BACK) host.onBack();
+        }
+        pad.up(id, t, last);
+        invalidate();
+    }
+
+    private void dropGrip() {
+        float dx = gripNow - gripFrom;
+        boolean left;
+        if (Math.abs(dx) < 10 * d) left = !lay.padLeft;                       // a tap swaps sides
+        else if (lay.panel) left = gripNow < getResources().getDisplayMetrics().widthPixels / 2f;
+        else left = (lay.padL + lay.padR) / 2 + dx < getWidth() / 2f;
+        lay.padLeft = left;
+        relayout();
+        host.onPadMoved(left);
+    }
+
+    private void divide(float x) {
+        float r = (lay.padLeft ? x : getWidth() - x) / getWidth();
+        lay.ratio = Math.max(BoardLayout.MIN_RATIO, Math.min(BoardLayout.MAX_RATIO, r));
+        relayout();
+    }
+
+    private void fire(Key k) {
+        if (k.code == Key.TEXT) host.onText(host.shifted() && lay.page == BoardLayout.LETTERS
+                ? k.text.toUpperCase(java.util.Locale.ENGLISH) : k.text);
+        else host.onKey(k.code);
+    }
+
+    private void timer(int id, long ms, Runnable r) { timers[id] = r; postDelayed(r, ms); }
+
+    private void stop(int id) { if (timers[id] != null) { removeCallbacks(timers[id]); timers[id] = null; } }
+
+    private void cancelAll() {
+        for (int i = 0; i < MAX; i++) { stop(i); target[i] = FREE; keys[i] = null; }
+        pad.cancel();
+        invalidate();
+    }
+
+    private void buzz() { if (haptic) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); }
+}

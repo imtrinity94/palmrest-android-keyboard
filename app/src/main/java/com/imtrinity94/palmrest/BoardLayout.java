@@ -1,0 +1,173 @@
+package com.imtrinity94.palmrest;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Works out where the keys and the trackpad go for a given size. No Android code in here. */
+final class BoardLayout {
+    static final int LETTERS = 0, SYMBOLS = 1, MORE = 2, EMOJI = 3;
+    static final float WIDE_DP = 560, MIN_RATIO = 0.24f, MAX_RATIO = 0.50f;
+
+    private static final String DIGITS = "1234567890";
+    private static final String[] ABC = {"qwertyuiop", "asdfghjkl", "zxcvbnm"};
+    private static final String[] HINTS = {"%\\|=[]<>{}", "@#\u20B9_&-+()", "*\"':;!?"};
+    private static final String[] SYM = {"@#\u20B9_&-+()/", "%^={}[]<>\\", "*\"':;!?"};
+    private static final String[] SYM2 = {"~`|\u2022\u221A\u03C0\u00F7\u00D7\u00A7\u2206",
+            "$\u20AC\u00A3\u00A5\u00A2\u00B0\u00A9\u00AE\u2122\u2713", "\u00AB\u00BB\u2026\u2014\u2013\u00B1\u2248"};
+    private static final int[][] EMO = {
+            {0x1F602, 0x1F923, 0x1F60A, 0x1F60D, 0x1F618, 0x1F60E, 0x1F914, 0x1F609, 0x1F605, 0x1F642},
+            {0x1F62D, 0x1F622, 0x1F621, 0x1F631, 0x1F634, 0x1F644, 0x1F610, 0x1F62C, 0x1F973, 0x1F929},
+            {0x1F44D, 0x1F44E, 0x1F64F, 0x1F44F, 0x1F4AA, 0x1F44C, 0x1F91D, 0x1F44B, 0x1F91E, 0x1F918},
+            {0x2764, 0x1F494, 0x1F525, 0x1F389, 0x1F4AF, 0x2705, 0x1F680, 0x2B50, 0x1F381}};
+
+    // in
+    float width, height, density = 1;
+    int page = LETTERS;
+    boolean padLeft, padOpen, panel;
+    float ratio = 0.36f;
+    String commaKey = ",";
+
+    // out
+    final List<List<Key>> rows = new ArrayList<List<Key>>();
+    boolean wide, hasPad;
+    float padL, padT, padR, padB, gripB, buttonsT, divL, divR;
+    float keysL, keysR;
+
+    void build() {
+        rows.clear();
+        float d = density, pad = 5 * d;
+        wide = !panel && width >= WIDE_DP * d;
+        hasPad = panel || wide || padOpen;
+        keysL = pad; keysR = width - pad;
+        divL = divR = -1;
+        float top = 6 * d, bottom = height - 6 * d;
+
+        if (panel) {
+            setPad(pad, top, width - pad, bottom, true);
+            return;
+        }
+        if (wide) {
+            float w = Math.max(MIN_RATIO, Math.min(MAX_RATIO, ratio)) * width, gap = 14 * d;
+            if (padLeft) {
+                setPad(pad, top, w, bottom, true);
+                divL = w; divR = w + gap; keysL = divR;
+            } else {
+                setPad(width - w, top, width - pad, bottom, true);
+                divR = width - w; divL = divR - gap; keysR = divL;
+            }
+        }
+        float lap = Math.min(38 * d, (bottom - top) * 0.16f);
+        addLaptopRow(top, top + lap);
+        float y = top + lap;
+        if (hasPad && !wide) {
+            setPad(pad, y + 4 * d, width - pad, bottom, false);
+            return;
+        }
+        float h = (bottom - y) / 5f;
+        List<List<Key>> page5 = pageRows();
+        for (int i = 0; i < 5; i++) place(page5.get(i), y + i * h, y + (i + 1) * h, 10f);
+    }
+
+    private void setPad(float l, float t, float r, float b, boolean grip) {
+        padL = l; padT = t; padR = r; padB = b;
+        gripB = grip ? t + 28 * density : t;
+        buttonsT = b - 44 * density;
+    }
+
+    private void addLaptopRow(float t, float b) {
+        List<Key> r = new ArrayList<Key>();
+        r.add(new Key(Key.ESC, "Esc", null, 1.1f));
+        r.add(new Key(Key.TAB, "Tab", null, 1.1f));
+        r.add(new Key(Key.CTRL, "Ctrl", null, 1.1f));
+        if (wide) {
+            r.add(new Key(Key.UNDO, "Undo", null, 1.15f));
+            r.add(new Key(Key.COPY, "Copy", null, 1.15f));
+            r.add(new Key(Key.PASTE, "Paste", null, 1.15f));
+        }
+        r.add(new Key(Key.LEFT, "", null, 1));
+        r.add(new Key(Key.UP, "", null, 1));
+        r.add(new Key(Key.DOWN, "", null, 1));
+        r.add(new Key(Key.RIGHT, "", null, 1));
+        r.add(new Key(Key.MIC, "", null, 1));
+        if (!wide) r.add(new Key(Key.PAD, "", null, 1.1f));
+        place(r, t, b, 0);
+    }
+
+    private List<List<Key>> pageRows() {
+        List<List<Key>> out = new ArrayList<List<Key>>();
+        if (page == EMOJI) {
+            for (int i = 0; i < 4; i++) {
+                List<Key> r = new ArrayList<Key>();
+                for (int cp : EMO[i]) {
+                    String s = new String(Character.toChars(cp));
+                    r.add(new Key(Key.TEXT, cp < 0x10000 ? s + "\uFE0F" : s, null, 1));
+                }
+                if (i == 3) r.add(new Key(Key.BACKSPACE, "", null, 1));
+                out.add(r);
+            }
+        } else {
+            String[] src = page == LETTERS ? ABC : page == SYMBOLS ? SYM : SYM2;
+            out.add(chars(DIGITS, null));
+            out.add(chars(src[0], page == LETTERS ? HINTS[0] : null));
+            out.add(chars(src[1], page == LETTERS ? HINTS[1] : null));
+            List<Key> r = chars(src[2], page == LETTERS ? HINTS[2] : null);
+            r.add(0, page == LETTERS ? new Key(Key.SHIFT, "", null, 1.5f)
+                    : page == SYMBOLS ? new Key(Key.MORE, "~\u20AC\u00B0", null, 1.5f)
+                    : new Key(Key.SYMBOLS, "?123", null, 1.5f));
+            r.add(new Key(Key.BACKSPACE, "", null, 1.5f));
+            out.add(r);
+        }
+        List<Key> last = new ArrayList<Key>();
+        last.add(page == LETTERS ? new Key(Key.SYMBOLS, "?123", null, 1.5f) : new Key(Key.ABC, "ABC", null, 1.5f));
+        last.add(new Key(Key.EMOJI, "", null, 1));
+        last.add(new Key(Key.TEXT, commaKey, null, 1));
+        last.add(new Key(Key.SPACE, " ", null, 4));
+        last.add(new Key(Key.TEXT, ".", null, 1));
+        last.add(new Key(Key.ENTER, "", null, 1.5f));
+        out.add(last);
+        return out;
+    }
+
+    private static List<Key> chars(String s, String hints) {
+        List<Key> r = new ArrayList<Key>();
+        for (int i = 0; i < s.length(); i++)
+            r.add(new Key(Key.TEXT, s.substring(i, i + 1), hints == null ? null : hints.substring(i, i + 1), 1));
+        return r;
+    }
+
+    /** units = 10 keeps every letter the same width; a shorter row is centred. 0 fills the row. */
+    private void place(List<Key> r, float t, float b, float units) {
+        float sum = 0;
+        for (Key k : r) sum += k.weight;
+        float total = Math.max(units, sum), u = (keysR - keysL) / total;
+        float x = keysL + (total - sum) * u / 2, gx = 2.5f * density, gy = 3 * density;
+        for (Key k : r) {
+            k.l = x + gx; k.r = x + k.weight * u - gx; k.t = t + gy; k.b = b - gy;
+            x += k.weight * u;
+        }
+        rows.add(r);
+    }
+
+    boolean inPad(float x, float y) { return hasPad && x >= padL && x <= padR && y >= padT && y <= padB; }
+
+    boolean inDivider(float x) { return wide && x >= divL - 4 * density && x <= divR + 4 * density; }
+
+    /** The nearest key, so there are no dead gaps between keys. */
+    Key keyAt(float x, float y) {
+        List<Key> row = null;
+        float best = Float.MAX_VALUE;
+        for (List<Key> r : rows) {
+            Key k = r.get(0);
+            float dy = y < k.t ? k.t - y : y > k.b ? y - k.b : 0;
+            if (dy < best) { best = dy; row = r; }
+        }
+        if (row == null || best > 12 * density) return null;
+        Key hit = null;
+        best = Float.MAX_VALUE;
+        for (Key k : row) {
+            float dx = x < k.l ? k.l - x : x > k.r ? x - k.r : 0;
+            if (dx < best) { best = dx; hit = k; }
+        }
+        return hit;
+    }
+}

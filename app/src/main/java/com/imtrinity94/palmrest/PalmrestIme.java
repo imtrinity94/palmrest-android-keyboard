@@ -1,0 +1,298 @@
+package com.imtrinity94.palmrest;
+
+import android.content.Context;
+import android.content.res.Configuration;
+import android.graphics.Point;
+import android.inputmethodservice.InputMethodService;
+import android.os.SystemClock;
+import android.text.InputType;
+import android.text.TextUtils;
+import android.view.KeyCharacterMap;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputConnection;
+import android.view.inputmethod.InputMethodInfo;
+import android.view.inputmethod.InputMethodManager;
+import android.view.inputmethod.InputMethodSubtype;
+import android.widget.Toast;
+
+/** The keyboard itself. */
+public final class PalmrestIme extends InputMethodService {
+    private static PalmrestIme live;
+
+    private BoardView board;
+    private Prefs prefs;
+    private int shift, ctrl;          // 0 off, 1 next key only, 2 locked
+    private boolean shiftByHand, padOpen;
+    private long shiftAt, ctrlAt, spaceAt;
+    private int type;
+
+    static void refresh() { if (live != null && live.board != null) live.board.invalidate(); }
+
+    static BoardView.Colors colors(Context c, Prefs p) {
+        boolean night = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        return p.theme() == 1 || (p.theme() == 0 && night) ? BoardView.Colors.dark() : BoardView.Colors.light();
+    }
+
+    @Override public void onCreate() { super.onCreate(); live = this; prefs = new Prefs(this); }
+
+    @Override public void onDestroy() { live = null; board = null; super.onDestroy(); }
+
+    @Override public boolean onEvaluateFullscreenMode() { return false; }
+
+    @Override public View onCreateInputView() {
+        board = new BoardView(this, new Host(), PadHost.OUT);
+        style();
+        return board;
+    }
+
+    private void style() {
+        BoardView.Colors c = colors(this, prefs);
+        board.apply(c, prefs);
+        board.setPadOpen(padOpen);
+        Window w = getWindow() == null ? null : getWindow().getWindow();
+        if (w == null) return;
+        w.setNavigationBarColor(c.bg);
+        View v = w.getDecorView();
+        int light = 0x10; // View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        v.setSystemUiVisibility(c.bg == 0xFF000000 ? v.getSystemUiVisibility() & ~light : v.getSystemUiVisibility() | light);
+    }
+
+    @Override public void onStartInputView(EditorInfo info, boolean restarting) {
+        super.onStartInputView(info, restarting);
+        type = info.inputType;
+        if (!restarting) {
+            shift = ctrl = 0; shiftByHand = false;
+            int cls = type & InputType.TYPE_MASK_CLASS;
+            boolean digits = cls == InputType.TYPE_CLASS_NUMBER || cls == InputType.TYPE_CLASS_PHONE || cls == InputType.TYPE_CLASS_DATETIME;
+            board.lay.page = digits ? BoardLayout.SYMBOLS : BoardLayout.LETTERS;
+        }
+        int v = type & InputType.TYPE_MASK_VARIATION;
+        boolean text = (type & InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_TEXT;
+        board.lay.commaKey = !text ? "," : v == InputType.TYPE_TEXT_VARIATION_URI ? "/"
+                : v == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS || v == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS ? "@" : ",";
+        style();
+        autoCaps();
+        board.requestLayout();
+    }
+
+    @Override public void onWindowShown() {
+        super.onWindowShown();
+        if (PointerService.instance != null) PointerService.instance.hidePanel();
+    }
+
+    @Override public void onWindowHidden() {
+        super.onWindowHidden();
+        PointerService s = PointerService.instance;
+        if (s == null) return;
+        // The click opened something with no text box. Leave a pad behind, so the mouse is not lost.
+        if (prefs.keepPad() && s.justTouched()) s.showPanel();
+        else if (!s.panelOpen()) s.hidePointer();
+    }
+
+    @Override public void onUpdateSelection(int os, int oe, int ns, int ne, int cs, int ce) {
+        super.onUpdateSelection(os, oe, ns, ne, cs, ce);
+        autoCaps();
+    }
+
+    private void autoCaps() {
+        if (shift == 2 || shiftByHand || board == null) return;
+        InputConnection ic = getCurrentInputConnection();
+        EditorInfo e = getCurrentInputEditorInfo();
+        int caps = ic == null || e == null || e.inputType == InputType.TYPE_NULL ? 0 : ic.getCursorCapsMode(e.inputType);
+        shift = caps != 0 ? 1 : 0;
+        board.invalidate();
+    }
+
+    private boolean raw() { return type == InputType.TYPE_NULL; } // terminals want real key presses
+
+    private void press(int code, int meta) {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null) return;
+        long t = SystemClock.uptimeMillis();
+        boolean c = (meta & KeyEvent.META_CTRL_ON) != 0, s = (meta & KeyEvent.META_SHIFT_ON) != 0;
+        if (c) one(ic, t, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_CTRL_LEFT, meta);
+        if (s) one(ic, t, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_SHIFT_LEFT, meta);
+        one(ic, t, KeyEvent.ACTION_DOWN, code, meta);
+        one(ic, t, KeyEvent.ACTION_UP, code, meta);
+        if (s) one(ic, t, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_SHIFT_LEFT, 0);
+        if (c) one(ic, t, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_CTRL_LEFT, 0);
+    }
+
+    private static void one(InputConnection ic, long t, int action, int code, int meta) {
+        ic.sendKeyEvent(new KeyEvent(t, SystemClock.uptimeMillis(), action, code, 0, meta,
+                KeyCharacterMap.VIRTUAL_KEYBOARD, 0, KeyEvent.FLAG_SOFT_KEYBOARD | KeyEvent.FLAG_KEEP_TOUCH_MODE));
+    }
+
+    private int meta() {
+        return (ctrl > 0 ? KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON : 0)
+                | (shift > 0 && (shiftByHand || shift == 2) ? KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON : 0);
+    }
+
+    private void menu(int id) {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic != null) ic.performContextMenuAction(id);
+    }
+
+    private void shortcut(String s) {
+        char ch = Character.toLowerCase(s.charAt(0));
+        if (!raw()) {
+            switch (ch) {
+                case 'a': menu(android.R.id.selectAll); return;
+                case 'c': menu(android.R.id.copy); return;
+                case 'x': menu(android.R.id.cut); return;
+                case 'v': menu(android.R.id.paste); return;
+                case 'z': menu(android.R.id.undo); return;
+                case 'y': menu(android.R.id.redo); return;
+            }
+        }
+        KeyEvent[] ev = KeyCharacterMap.load(KeyCharacterMap.VIRTUAL_KEYBOARD).getEvents(new char[]{ch});
+        if (ev != null) for (KeyEvent e : ev)
+            if (e.getAction() == KeyEvent.ACTION_DOWN && !KeyEvent.isModifierKey(e.getKeyCode())) { press(e.getKeyCode(), meta()); return; }
+    }
+
+    private void afterKey() {
+        if (ctrl == 1) ctrl = 0;
+        if (shift == 1) { shift = 0; shiftByHand = false; }
+        autoCaps();
+        if (board != null) board.invalidate();
+    }
+
+    private void space() {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null) return;
+        long now = SystemClock.uptimeMillis();
+        int v = type & InputType.TYPE_MASK_VARIATION;
+        boolean prose = (type & InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_TEXT
+                && (type & InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) == 0
+                && v != InputType.TYPE_TEXT_VARIATION_PASSWORD && v != InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                && v != InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD && v != InputType.TYPE_TEXT_VARIATION_URI
+                && v != InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS && v != InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS;
+        if (prose && now - spaceAt < 600) {
+            CharSequence b = ic.getTextBeforeCursor(2, 0);
+            if (b != null && b.length() == 2 && b.charAt(1) == ' ' && Character.isLetterOrDigit(b.charAt(0))) {
+                ic.beginBatchEdit();
+                ic.deleteSurroundingText(1, 0);
+                ic.commitText(". ", 1);
+                ic.endBatchEdit();
+                spaceAt = 0;
+                return;
+            }
+        }
+        spaceAt = now;
+        ic.commitText(" ", 1);
+    }
+
+    private void enter() {
+        InputConnection ic = getCurrentInputConnection();
+        EditorInfo e = getCurrentInputEditorInfo();
+        if (ic == null || e == null) return;
+        int action = e.imeOptions & EditorInfo.IME_MASK_ACTION;
+        boolean useAction = (e.imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) == 0
+                && action != EditorInfo.IME_ACTION_NONE && action != EditorInfo.IME_ACTION_UNSPECIFIED;
+        if (meta() != 0 || raw()) press(KeyEvent.KEYCODE_ENTER, meta());
+        else if (useAction) ic.performEditorAction(e.actionLabel != null && e.actionId != 0 ? e.actionId : action);
+        else if ((type & InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0) ic.commitText("\n", 1);
+        else press(KeyEvent.KEYCODE_ENTER, 0);
+    }
+
+    private void arrow(int code) {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null) return;
+        // At either end of the text an arrow would jump out of the box and close the keyboard.
+        if (!raw() && ctrl == 0 && TextUtils.isEmpty(ic.getSelectedText(0))) {
+            if (code == KeyEvent.KEYCODE_DPAD_LEFT && TextUtils.isEmpty(ic.getTextBeforeCursor(1, 0))) return;
+            if (code == KeyEvent.KEYCODE_DPAD_RIGHT && TextUtils.isEmpty(ic.getTextAfterCursor(1, 0))) return;
+        }
+        press(code, meta());
+        if (ctrl == 1) { ctrl = 0; board.invalidate(); }
+    }
+
+    /** Hands over to the phone's own voice typing, which comes back here when it is done. */
+    private void voice() {
+        InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        try {
+            for (InputMethodInfo i : imm.getEnabledInputMethodList()) {
+                if (i.getPackageName().equals(getPackageName())) continue;
+                for (InputMethodSubtype s : imm.getEnabledInputMethodSubtypeList(i, true))
+                    if ("voice".equals(s.getMode())) { switchInputMethod(i.getId()); return; }
+            }
+        } catch (RuntimeException ignored) { }
+        Toast.makeText(this, "Turn on a voice keyboard in Settings, or pick one here", Toast.LENGTH_LONG).show();
+        imm.showInputMethodPicker();
+    }
+
+    private final class Host extends PadHost {
+        Host() { super(PalmrestIme.this); }
+
+        @Override public boolean shifted() { return shift > 0; }
+        @Override public int shiftState() { return shift; }
+        @Override public int ctrlState() { return ctrl; }
+
+        @Override public void onText(String s) {
+            InputConnection ic = getCurrentInputConnection();
+            if (ic == null) return;
+            if (ctrl > 0 && s.length() == 1) shortcut(s);
+            else ic.commitText(s, 1);
+            afterKey();
+        }
+
+        @Override public void onKey(int code) {
+            long now = SystemClock.uptimeMillis();
+            switch (code) {
+                case Key.SHIFT:
+                    if (shift == 2) shift = 0;
+                    else if (shift == 1) shift = now - shiftAt < 400 ? 2 : 0;
+                    else shift = 1;
+                    // Double tap from an automatic capital: off, then lock.
+                    if (shift == 1 && now - shiftAt < 400) shift = 2;
+                    shiftAt = now;
+                    shiftByHand = shift > 0;
+                    break;
+                case Key.CTRL:
+                    ctrl = ctrl == 0 ? 1 : ctrl == 1 && now - ctrlAt < 400 ? 2 : 0;
+                    ctrlAt = now;
+                    break;
+                case Key.BACKSPACE: press(KeyEvent.KEYCODE_DEL, ctrl > 0 ? meta() : 0); if (ctrl == 1) ctrl = 0; break;
+                case Key.ENTER: enter(); afterKey(); break;
+                case Key.SPACE:
+                    if (ctrl > 0) press(KeyEvent.KEYCODE_SPACE, meta()); else space();
+                    afterKey();
+                    if (board.lay.page == BoardLayout.SYMBOLS && (type & InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_TEXT)
+                        board.setPage(BoardLayout.LETTERS);
+                    break;
+                case Key.SYMBOLS: board.setPage(BoardLayout.SYMBOLS); break;
+                case Key.MORE: board.setPage(BoardLayout.MORE); break;
+                case Key.ABC: board.setPage(BoardLayout.LETTERS); break;
+                case Key.EMOJI: board.setPage(board.lay.page == BoardLayout.EMOJI ? BoardLayout.LETTERS : BoardLayout.EMOJI); break;
+                case Key.ESC: press(KeyEvent.KEYCODE_ESCAPE, meta()); afterKey(); break;
+                case Key.TAB: press(KeyEvent.KEYCODE_TAB, meta()); afterKey(); break;
+                case Key.UNDO: if (raw()) press(KeyEvent.KEYCODE_Z, KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON); else menu(android.R.id.undo); break;
+                case Key.COPY: menu(android.R.id.copy); break;
+                case Key.PASTE: menu(android.R.id.paste); break;
+                case Key.LEFT: arrow(KeyEvent.KEYCODE_DPAD_LEFT); break;
+                case Key.RIGHT: arrow(KeyEvent.KEYCODE_DPAD_RIGHT); break;
+                case Key.UP: arrow(KeyEvent.KEYCODE_DPAD_UP); break;
+                case Key.DOWN: arrow(KeyEvent.KEYCODE_DPAD_DOWN); break;
+                case Key.MIC: voice(); break;
+                case Key.PAD: padOpen = !padOpen; board.setPadOpen(padOpen); break;
+            }
+            board.invalidate();
+        }
+
+        @Override public void onSpaceHeld() {
+            ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showInputMethodPicker();
+        }
+
+        @Override public int boardHeight(int width) {
+            float d = getResources().getDisplayMetrics().density;
+            Point s = new Point();
+            ((WindowManager) getSystemService(WINDOW_SERVICE)).getDefaultDisplay().getRealSize(s);
+            float want = (new float[]{264, 296, 330})[prefs.height()] * d;
+            return (int) Math.min(want, s.y * .56f);
+        }
+    }
+}
