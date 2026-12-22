@@ -86,6 +86,7 @@ public final class SetupActivity extends Activity {
                 + "The key with a trackpad on it (on the cover screen, the down arrow) leaves just the small pad. Drag it anywhere by the bar at its top. Its Keys button brings the keyboard back.\n"
                 + "If a click closes the keyboard, the small pad stays too.\n"
                 + "The clipboard key shows what you copied. Tap to paste, hold to remove.\n"
+                + "The pointer can press the keyboard's own keys too. The key under it lights up.\n"
                 + "Hold the space bar to change keyboards.", 15, ink, false);
 
         heading("Settings");

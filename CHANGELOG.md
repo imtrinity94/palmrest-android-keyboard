@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0 (2026-12-22)
+
+- The pointer can press the keyboard's own keys, so a few letters no longer need your hand to move. The key under the pointer lights up.
+- A long press with the pointer types the small symbol on the key.
+
 ## 0.7.0 (2026-12-22)
 
 - The tools row moves into the empty strip under the keys, between Android's two icons, so the unfolded keyboard is one row shorter. There is a switch to go back.

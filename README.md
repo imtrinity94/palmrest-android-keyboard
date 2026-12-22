@@ -21,6 +21,7 @@ An Android keyboard for Samsung Fold phones with a trackpad beside the keys, so 
 | Slide one finger on the strip at the right edge | Scrolls when you let go |
 | Keep Click pressed and move | Swipes or drags |
 | Keep Hold pressed and move | Selects text, moves icons |
+| Point at a key and tap | Presses that key; a long press types its small symbol |
 | Drag the bar at the top of the pad | Moves the pad to the other side |
 | Drag the bar between pad and keys | Resizes |
 

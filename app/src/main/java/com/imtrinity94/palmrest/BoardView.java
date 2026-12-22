@@ -181,6 +181,7 @@ final class BoardView extends View {
 
     void relayout() {
         lay.width = getWidth(); lay.height = getHeight();
+        hover = null;
         if (lay.width > 0) lay.build();
         invalidate();
     }
@@ -221,9 +222,13 @@ final class BoardView extends View {
     private boolean has(int t) { for (int x : target) if (x == t) return true; return false; }
 
     private void drawKey(Canvas c, Key k) {
-        boolean down = false;
+        boolean down = k == flash;
         for (Key x : keys) if (x == k) down = true;
         if (k.code == Key.GAP) return;
+        if (k == hover) {
+            p.setColor(col.text);
+            round(c, k.l - 1.5f * d, k.t - 1.5f * d, k.r + 1.5f * d, k.b + 1.5f * d, 8.5f * d);
+        }
         if (k.card()) { drawCard(c, k, down); return; }
         int state = k.code == Key.SHIFT ? host.shiftState() : k.code == Key.CAPS ? (host.shiftState() == 2 ? 2 : 0) : k.code == Key.CTRL ? host.ctrlState()
                 : k.code == Key.PAD && lay.padOpen ? 1 : 0;
@@ -305,6 +310,45 @@ final class BoardView extends View {
             p.setTextSize(13 * d);
             c.drawText(names[i], bl + w / 2, (bt + b) / 2 - (p.ascent() + p.descent()) / 2, p);
         }
+    }
+
+    // ---- the mouse pointer on our own keys ----
+
+    private Key hover, flash;
+    private final Runnable unflash = new Runnable() { public void run() { flash = null; invalidate(); } };
+
+    private Key pointed(float x, float y) {
+        if (x < 0 || y < 0 || x >= getWidth() || y >= getHeight() || lay.inPad(x, y) || lay.inDivider(x, y)) return null;
+        Key k = lay.keyAt(x, y);
+        if (k == null || k.code == Key.GAP) return null;
+        // Beside the tools at the very bottom are Android's own icons, so be exact there.
+        return y > getHeight() - lay.low && (x < k.l || x > k.r) ? null : k;
+    }
+
+    /** Lights up the key under the pointer. */
+    void hoverAt(float x, float y) {
+        Key k = pointed(x, y);
+        if (k != hover) { hover = k; invalidate(); }
+    }
+
+    void hoverOff() { if (hover != null) { hover = null; invalidate(); } }
+
+    /** The pointer clicked here. True if that was ours to handle, false if the phone should get the touch. */
+    boolean pointerPress(float x, float y, boolean held) {
+        if (x < 0 || y < 0 || x >= getWidth() || y >= getHeight()) return false;
+        Key k = pointed(x, y);
+        if (k == null) return y <= getHeight() - lay.low;   // the pad must never click itself
+        flash = k;
+        removeCallbacks(unflash);
+        postDelayed(unflash, 130);
+        buzz();
+        Clip q = clipOf(k);
+        if (held && k.hint != null) host.onText(k.hint);
+        else if (held && k.code == Key.SPACE) host.onSpaceHeld();
+        else if (held && k.card() && k.code != Key.CHIP) { if (q != null) host.onClipHeld(q); }
+        else fire(k);
+        invalidate();
+        return true;
     }
 
     // ---- touch ----

@@ -53,6 +53,8 @@ public final class PalmrestIme extends InputMethodService {
         catch (Exception e) { return false; }
     }
 
+    static BoardView shownBoard() { return visible() ? live.board : null; }
+
     static boolean visible() { return live != null && live.isInputViewShown(); }
 
     /** A second copy of the keyboard for the pointer service to show when there is no text box. */

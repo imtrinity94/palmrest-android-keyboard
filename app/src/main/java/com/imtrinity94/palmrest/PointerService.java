@@ -141,7 +141,29 @@ public final class PointerService extends AccessibilityService {
         } catch (Exception ignored) { }
     }
 
+    /** Our own keyboard, if the pointer is over it. */
+    private BoardView boardUnderPointer() {
+        BoardView[] all = {panel, PalmrestIme.shownBoard()};
+        for (BoardView b : all) {
+            if (b == null || !b.isAttachedToWindow()) continue;
+            b.getLocationOnScreen(at);
+            if (x >= at[0] && y >= at[1] && x < at[0] + b.getWidth() && y < at[1] + b.getHeight()) return b;
+        }
+        return null;
+    }
+
+    private final int[] at = new int[2];
+    private BoardView hovered;
+
+    private void hover() {
+        BoardView b = pointer == null ? null : boardUnderPointer();
+        if (hovered != null && hovered != b) hovered.hoverOff();
+        hovered = b;
+        if (b != null) b.hoverAt(x - at[0], y - at[1]);
+    }
+
     void hidePointer() {
+        if (hovered != null) { hovered.hoverOff(); hovered = null; }
         if (pointer == null) return;
         pointer.removeCallbacks(idle);
         try { wm.removeView(pointer); } catch (RuntimeException ignored) { }
@@ -154,6 +176,7 @@ public final class PointerService extends AccessibilityService {
         y = Math.max(0, Math.min(sh - 1, y + dy));
         if (dragging) trail.add(new float[]{x, y});
         show();
+        hover();
     }
 
     // ---- touching the screen ----
@@ -180,6 +203,15 @@ public final class PointerService extends AccessibilityService {
 
     private void press(long ms) {
         show();
+        BoardView b = boardUnderPointer();
+        if (b != null) {
+            float bx = x - at[0], by = y - at[1];
+            long before = lastTouch;
+            lastTouch = SystemClock.uptimeMillis();   // so the pad stays if this key closes the keyboard, like Send
+            pulse();
+            if (b.pointerPress(bx, by, ms > 400)) { hover(); return; }
+            lastTouch = before;
+        }
         mark(x, y, ms);
         send(new GestureDescription.StrokeDescription(dot(x, y), 0, ms), null);
         pulse();
