@@ -85,7 +85,7 @@ public final class SetupActivity extends Activity {
                 + "On the cover screen, the last key in the top row swaps the keys for the pad.\n"
                 + "The down arrow in the top row leaves just the small pad. Drag it anywhere by the bar at its top. Its Keys button brings the keyboard back.\n"
                 + "If a click closes the keyboard, the small pad stays too.\n"
-                + "The clipboard key next to the smiley shows what you copied. Tap to paste, hold to remove.\n"
+                + "The clipboard key shows what you copied. Tap to paste, hold to remove.\n"
                 + "Hold the space bar to change keyboards.", 15, ink, false);
 
         heading("Settings");

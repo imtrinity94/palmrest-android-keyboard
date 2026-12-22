@@ -5,7 +5,7 @@ final class Key {
     static final int TEXT = 0, SHIFT = 1, BACKSPACE = 2, ENTER = 3, SPACE = 4, SYMBOLS = 5, MORE = 6, ABC = 7, EMOJI = 8,
             ESC = 10, TAB = 11, CTRL = 12, UNDO = 13, COPY = 14, PASTE = 15,
             LEFT = 16, UP = 17, DOWN = 18, RIGHT = 19, MIC = 20, PAD = 21, HIDE = 22,
-            CLIPS = 23, CLEAR = 24, OLDER = 25,
+            CLIPS = 23, CLEAR = 24, OLDER = 25, CAPS = 26, CUT = 27,
             CARD = 30, CHIP = 50, CHIP_X = 51, GAP = 52, UP_SMALL = 53; // CARD + n is the n-th copied thing on the page
 
     final int code;

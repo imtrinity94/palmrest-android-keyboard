@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 (2026-12-22)
+
+- Laptop arrangement when unfolded: Shift on both sides, arrows in the bottom right corner with Up over Down, and Esc, Tab, Caps, Ctrl, Backspace and Enter around the letters.
+- New keys: Caps, Cut, / and -. Hold a number for ! @ # $ and so on.
+- The top row now holds only tools: emoji, clipboard, Undo, Cut, Copy, Paste, voice and just-the-trackpad.
+- The cover screen keeps its phone arrangement.
+
 ## 0.4.0 (2026-12-22)
 
 - Clipboard: something copied in the last 3 minutes is offered above the keys when the keyboard opens.

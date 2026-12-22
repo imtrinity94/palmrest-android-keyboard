@@ -66,7 +66,7 @@ final class BoardLayout {
             top += STRIP_DP * d;
         }
         float lap = Math.min(38 * d, (bottom - top) * 0.16f);
-        addLaptopRow(top, top + lap);
+        addTopRow(top, top + lap);
         float y = top + lap;
         if (hasPad && !wide) {
             setPad(pad, y + 4 * d, width - pad, bottom, false);
@@ -90,8 +90,9 @@ final class BoardLayout {
             place(r, y + 4 * h, y + 5 * h, 10);
             return;
         }
-        List<List<Key>> page5 = pageRows();
-        for (int i = 0; i < 5; i++) place(page5.get(i), y + i * h, y + (i + 1) * h, 10f);
+        boolean laptop = wide && page != EMOJI;
+        List<List<Key>> page5 = laptop ? laptopRows() : pageRows();
+        for (int i = 0; i < 5; i++) place(page5.get(i), y + i * h, y + (i + 1) * h, laptop ? 12 : 10);
     }
 
     private void setPad(float l, float t, float r, float b, boolean grip) {
@@ -101,24 +102,71 @@ final class BoardLayout {
         stripL = r - 36 * density; // one-finger scrolling, right of this line
     }
 
-    private void addLaptopRow(float t, float b) {
+    /** Unfolded: tools only, since the laptop keys sit around the letters. Cover: the laptop keys, as there is no room below. */
+    private void addTopRow(float t, float b) {
         List<Key> r = new ArrayList<Key>();
-        r.add(new Key(Key.ESC, "Esc", null, 1.1f));
-        r.add(new Key(Key.TAB, "Tab", null, 1.1f));
-        r.add(new Key(Key.CTRL, "Ctrl", null, 1.1f));
         if (wide) {
-            r.add(new Key(Key.UNDO, "Undo", null, 1.15f));
-            r.add(new Key(Key.COPY, "Copy", null, 1.15f));
-            r.add(new Key(Key.PASTE, "Paste", null, 1.15f));
+            r.add(new Key(Key.EMOJI, "", null, 1));
+            r.add(new Key(Key.CLIPS, "", null, 1));
+            r.add(new Key(Key.UNDO, "Undo", null, 1.2f));
+            r.add(new Key(Key.CUT, "Cut", null, 1.2f));
+            r.add(new Key(Key.COPY, "Copy", null, 1.2f));
+            r.add(new Key(Key.PASTE, "Paste", null, 1.2f));
+            r.add(new Key(Key.MIC, "", null, 1));
+        } else {
+            r.add(new Key(Key.ESC, "Esc", null, 1.1f));
+            r.add(new Key(Key.TAB, "Tab", null, 1.1f));
+            r.add(new Key(Key.CTRL, "Ctrl", null, 1.1f));
+            r.add(new Key(Key.LEFT, "", null, 1));
+            r.add(new Key(Key.UP, "", null, 1));
+            r.add(new Key(Key.DOWN, "", null, 1));
+            r.add(new Key(Key.RIGHT, "", null, 1));
+            r.add(new Key(Key.MIC, "", null, 1));
+            r.add(new Key(Key.PAD, "", null, 1.1f));
         }
-        r.add(new Key(Key.LEFT, "", null, 1));
-        r.add(new Key(Key.UP, "", null, 1));
-        r.add(new Key(Key.DOWN, "", null, 1));
-        r.add(new Key(Key.RIGHT, "", null, 1));
-        r.add(new Key(Key.MIC, "", null, 1));
-        if (!wide) r.add(new Key(Key.PAD, "", null, 1.1f));
         r.add(new Key(Key.HIDE, "", null, 1));
         place(r, t, b, 0);
+    }
+
+    /**
+     * The laptop arrangement, 12 units wide. Each letter row starts half a unit further in than the one above,
+     * and Up sits exactly over Down.
+     */
+    private List<List<Key>> laptopRows() {
+        boolean abc = page == LETTERS;
+        String[] src = abc ? ABC : page == SYMBOLS ? SYM : SYM2;
+        List<List<Key>> out = new ArrayList<List<Key>>();
+        List<Key> r = chars(DIGITS, abc ? "!@#$%^&*()" : null);
+        r.add(0, new Key(Key.ESC, "Esc", null, 1));
+        r.add(new Key(Key.BACKSPACE, "", null, 1));
+        out.add(r);
+        r = chars(src[0], abc ? HINTS[0] : null);
+        r.add(0, new Key(Key.TAB, "Tab", null, 1));
+        r.add(abc ? new Key(Key.TEXT, "-", "_", 1) : new Key(Key.TEXT, page == SYMBOLS ? "|" : "\u221E", null, 1));
+        out.add(r);
+        r = chars(src[1], abc ? HINTS[1] : null);
+        float side = (12 - r.size()) / 2f;
+        r.add(0, new Key(Key.CAPS, "Caps", null, side));
+        r.add(new Key(Key.ENTER, "", null, side));
+        out.add(r);
+        r = chars(src[2], abc ? HINTS[2] : null);
+        r.add(0, abc ? new Key(Key.SHIFT, "", null, 2) : page == SYMBOLS ? new Key(Key.MORE, "~\u20AC\u00B0", null, 2)
+                : new Key(Key.SYMBOLS, "?123", null, 2));
+        r.add(abc ? new Key(Key.TEXT, "/", "?", 1) : new Key(Key.TEXT, page == SYMBOLS ? "$" : "\u00B5", null, 1));
+        r.add(new Key(Key.UP, "", null, 1));
+        r.add(new Key(Key.SHIFT, "", null, 1));
+        out.add(r);
+        r = new ArrayList<Key>();
+        r.add(new Key(Key.CTRL, "Ctrl", null, 1));
+        r.add(abc ? new Key(Key.SYMBOLS, "?123", null, 1.25f) : new Key(Key.ABC, "ABC", null, 1.25f));
+        r.add(new Key(Key.TEXT, commaKey, null, 1));
+        r.add(new Key(Key.SPACE, " ", null, 4.75f));
+        r.add(new Key(Key.TEXT, ".", null, 1));
+        r.add(new Key(Key.LEFT, "", null, 1));
+        r.add(new Key(Key.DOWN, "", null, 1));
+        r.add(new Key(Key.RIGHT, "", null, 1));
+        out.add(r);
+        return out;
     }
 
     private List<List<Key>> pageRows() {

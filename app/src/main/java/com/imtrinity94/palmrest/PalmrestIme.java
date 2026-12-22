@@ -338,7 +338,7 @@ public final class PalmrestIme extends InputMethodService {
         @Override public void onKey(int code) {
             long now = SystemClock.uptimeMillis();
             boolean types = code == Key.BACKSPACE || code == Key.ENTER || code == Key.SPACE || code == Key.ESC || code == Key.TAB
-                    || (code >= Key.UNDO && code <= Key.MIC);
+                    || (code >= Key.UNDO && code <= Key.MIC) || code == Key.CUT;
             if (types && nowhere()) return;
             switch (code) {
                 case Key.SHIFT:
@@ -369,6 +369,8 @@ public final class PalmrestIme extends InputMethodService {
                 case Key.ESC: press(KeyEvent.KEYCODE_ESCAPE, meta()); afterKey(); break;
                 case Key.TAB: press(KeyEvent.KEYCODE_TAB, meta()); afterKey(); break;
                 case Key.UNDO: if (raw()) press(KeyEvent.KEYCODE_Z, KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON); else menu(android.R.id.undo); break;
+                case Key.CAPS: shift = shift == 2 ? 0 : 2; shiftByHand = shift > 0; break;
+                case Key.CUT: menu(android.R.id.cut); break;
                 case Key.COPY: menu(android.R.id.copy); break;
                 case Key.PASTE: menu(android.R.id.paste); break;
                 case Key.LEFT: arrow(KeyEvent.KEYCODE_DPAD_LEFT); break;

@@ -207,7 +207,7 @@ final class BoardView extends View {
         for (Key x : keys) if (x == k) down = true;
         if (k.code == Key.GAP) return;
         if (k.card()) { drawCard(c, k, down); return; }
-        int state = k.code == Key.SHIFT ? host.shiftState() : k.code == Key.CTRL ? host.ctrlState()
+        int state = k.code == Key.SHIFT ? host.shiftState() : k.code == Key.CAPS ? (host.shiftState() == 2 ? 2 : 0) : k.code == Key.CTRL ? host.ctrlState()
                 : k.code == Key.PAD && lay.padOpen ? 1 : 0;
         boolean emoji = lay.page == BoardLayout.EMOJI && k.code == Key.TEXT && k.text.length() > 1;
         p.setColor(down ? col.pressed : state > 0 ? col.text : k.special() ? col.fn : col.key);
