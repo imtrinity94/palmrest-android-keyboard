@@ -39,5 +39,6 @@ class PadHost implements BoardView.Host {
     public void onRatio(float r) { new Prefs(ctx).set(Prefs.RATIO, r); }
     public void onBack() { }
     public void onClose() { }
+    public void onKeys() { }
     public int boardHeight(int width) { return 0; }
 }

@@ -23,7 +23,7 @@ final class BoardLayout {
     // in
     float width, height, density = 1;
     int page = LETTERS;
-    boolean padLeft, padOpen, panel;
+    boolean padLeft, padOpen, panel, floating; // floating: the whole keyboard shown without a text box
     float ratio = 0.36f;
     String commaKey = ",";
 
@@ -90,6 +90,7 @@ final class BoardLayout {
         r.add(new Key(Key.RIGHT, "", null, 1));
         r.add(new Key(Key.MIC, "", null, 1));
         if (!wide) r.add(new Key(Key.PAD, "", null, 1.1f));
+        if (floating) r.add(new Key(Key.HIDE, "", null, 1));
         place(r, t, b, 0);
     }
 

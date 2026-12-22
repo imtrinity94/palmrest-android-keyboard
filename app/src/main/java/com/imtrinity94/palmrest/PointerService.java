@@ -16,6 +16,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
+import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -80,7 +81,11 @@ public final class PointerService extends AccessibilityService {
         if (had) { x = fx * sw; y = fy * sh; }
         dragCancel();
         if (pointer != null) { hidePointer(); show(); }
-        if (panel != null) { hidePanel(); showPanel(); }
+        if (panel != null) {
+            boolean keys = panel.lay.floating;
+            hidePanel();
+            if (keys) showKeys(); else showPanel();
+        }
     }
 
     private void measure() {
@@ -244,6 +249,7 @@ public final class PointerService extends AccessibilityService {
         BoardView v = new BoardView(this, new PadHost(this) {
             @Override public void onPadMoved(boolean left) { super.onPadMoved(left); placePanel(left); }
             @Override public void onClose() { hidePanel(); hidePointer(); }
+            @Override public void onKeys() { openKeys(); }
             @Override public void onBack() { performGlobalAction(GLOBAL_ACTION_BACK); }
             @Override public int boardHeight(int w) { return (int) (Math.min(236 * d, sh * .42f)); }
         }, PadHost.OUT);
@@ -251,6 +257,41 @@ public final class PointerService extends AccessibilityService {
         v.apply(PalmrestIme.colors(this, prefs), prefs);
         try { wm.addView(v, panelParams(prefs.padLeft())); panel = v; } catch (RuntimeException ignored) { }
     }
+
+    // ---- the keyboard without a text box ----
+
+    private long keysAsked = -9999;
+
+    /** Ask Android for the real keyboard first. With no text box it may refuse, so show our own copy then. */
+    private void openKeys() {
+        keysAsked = SystemClock.uptimeMillis();
+        if (!PalmrestIme.showSelf()) { showKeys(); return; }
+        if (panel != null) panel.postDelayed(new Runnable() {
+            public void run() { if (panel != null && !panel.lay.floating && !PalmrestIme.visible()) showKeys(); }
+        }, 350);
+    }
+
+    /** True just after Keys was pressed: Android opened the keyboard and closed it again by itself. */
+    boolean keysJustAsked() { return SystemClock.uptimeMillis() - keysAsked < 1500; }
+
+    void showKeys() {
+        BoardView v = PalmrestIme.floatingBoard(this);
+        if (v == null) {
+            Toast.makeText(this, "Choose Palmrest as your keyboard first", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        hidePanel();
+        WindowManager.LayoutParams lp = panelParams(false);
+        lp.width = -1;
+        lp.gravity = Gravity.BOTTOM;
+        lp.setTitle("Palmrest keys");
+        try { wm.addView(v, lp); panel = v; } catch (RuntimeException ignored) { }
+    }
+
+    /** From the full keyboard back to the small pad. */
+    void keysToPad() { hidePanel(); showPanel(); }
+
+    void redrawPanel() { if (panel != null) panel.invalidate(); }
 
     private WindowManager.LayoutParams panelParams(boolean left) {
         int w = Math.min(sw, (int) (320 * d));
@@ -264,7 +305,7 @@ public final class PointerService extends AccessibilityService {
     }
 
     private void placePanel(boolean left) {
-        if (panel != null) wm.updateViewLayout(panel, panelParams(left));
+        if (panel != null && !panel.lay.floating) wm.updateViewLayout(panel, panelParams(left));
     }
 
     void hidePanel() {

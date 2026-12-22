@@ -25,6 +25,7 @@ final class BoardView extends View {
         void onRatio(float r);
         void onBack();
         void onClose();
+        void onKeys();
         int boardHeight(int width);
     }
 
@@ -44,7 +45,7 @@ final class BoardView extends View {
         }
     }
 
-    private static final int FREE = 0, KEY = 1, PAD = 2, BUTTON = 3, GRIP = 4, DIVIDER = 5, SETUP = 6, BACK = 7, CLOSE = 8;
+    private static final int FREE = 0, KEY = 1, PAD = 2, BUTTON = 3, GRIP = 4, DIVIDER = 5, SETUP = 6, BACK = 7, CLOSE = 8, KEYS = 9;
     private static final int MAX = 12;
 
     final BoardLayout lay = new BoardLayout();
@@ -182,14 +183,14 @@ final class BoardView extends View {
             c.drawText("Tap here to set it up", x, (t + b) / 2 + 18 * d, p);
             return;
         }
-        String[] names = lay.panel ? new String[]{"Back", "Click", "Hold"} : new String[]{"Click", "Hold"};
+        String[] names = lay.panel ? new String[]{"Back", "Click", "Hold", "Keys"} : new String[]{"Click", "Hold"};
         float w = (r - l) / names.length, bt = lay.buttonsT;
         p.setColor(col.line);
         c.drawRect(l + d, bt, r - d, bt + d, p);
         for (int i = 0; i < names.length; i++) {
             float bl = l + i * w;
             int which = i + (lay.panel ? 0 : 1);
-            boolean down = which == 0 ? has(BACK) : pad.button() == which;
+            boolean down = which == 0 ? has(BACK) : which == 3 ? has(KEYS) : pad.button() == which;
             if (down) {
                 p.setColor(col.pressed);
                 round(c, bl + 4 * d, bt + 5 * d, bl + w - 4 * d, b - 4 * d, 9 * d);
@@ -253,9 +254,10 @@ final class BoardView extends View {
                 else if (!has(GRIP)) { target[id] = GRIP; gripFrom = gripNow = screenX(x); }
             } else if (!host.pointerReady()) target[id] = SETUP;
             else if (y >= lay.buttonsT) {
-                int n = lay.panel ? 3 : 2;
+                int n = lay.panel ? 4 : 2;
                 int which = Math.min(n - 1, (int) ((x - lay.padL) * n / (lay.padR - lay.padL))) + (lay.panel ? 0 : 1);
                 if (which == 0) target[id] = BACK;
+                else if (which == 3) target[id] = KEYS;
                 else { target[id] = BUTTON; pad.buttonDown(which, id); }
                 buzz();
             } else { target[id] = PAD; pad.down(id, x, y, t); }
@@ -295,6 +297,7 @@ final class BoardView extends View {
             else if (was == SETUP) host.openSetup();
             else if (was == CLOSE) host.onClose();
             else if (was == BACK) host.onBack();
+            else if (was == KEYS) host.onKeys();
         }
         pad.up(id, t, last);
         invalidate();
