@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 (2026-12-22)
+
+- New Keys button on the small pad: brings the whole keyboard back, even with no text box selected. The down arrow in its top row goes back to the small pad.
+- Clearer setup steps for the grey "Palmrest pointer" entry.
+
 ## 0.1.0 (2026-12-22)
 
 - First version: a keyboard for Samsung Fold phones with a trackpad beside the keys and a mouse pointer over every app.

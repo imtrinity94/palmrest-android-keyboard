@@ -6,7 +6,7 @@ An Android keyboard for Samsung Fold phones with a trackpad beside the keys, so 
 
 1. Install the APK and open Palmrest.
 2. Do the three steps on its screen: turn on the keyboard, choose it, turn on the pointer in Accessibility.
-3. If Android says "Restricted setting", open App info for Palmrest, tap the three dots, then Allow restricted settings, and repeat step 3.
+3. If Palmrest pointer is grey, tap it once so Android shows its message. Then open App info for Palmrest, tap the three dots, choose Allow restricted settings, and turn the pointer on.
 
 ## On the pad
 
@@ -20,6 +20,8 @@ An Android keyboard for Samsung Fold phones with a trackpad beside the keys, so 
 | Keep Hold pressed and move | Selects text, moves icons |
 | Drag the bar at the top of the pad | Moves the pad to the other side |
 | Drag the bar between pad and keys | Resizes |
+
+If a click closes the keyboard, a small pad stays on the screen. Its **Keys** button brings the keyboard back, even with no text box.
 
 Android cancels an app's own touches while a real finger is on the screen. That is why scrolls and drags happen when you let go, not live.
 

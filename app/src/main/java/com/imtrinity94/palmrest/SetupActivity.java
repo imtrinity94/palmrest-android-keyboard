@@ -62,7 +62,7 @@ public final class SetupActivity extends Activity {
         step(2, "3. Turn on the pointer", "Accessibility, Installed apps, Palmrest pointer. It can touch the screen for you, but cannot read it.", new Runnable() {
             public void run() { open(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
         });
-        step(-1, "Step 3 says \u201CRestricted setting\u201D?", "Tap here, then the three dots at the top right, then Allow restricted settings. Then do step 3 again.", new Runnable() {
+        step(-1, "Is Palmrest pointer grey in step 3?", "Tap the grey name once anyway, so Android shows its message. Only then come back and tap here, open the three dots at the top right, and choose Allow restricted settings. Then do step 3 again.", new Runnable() {
             public void run() { open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); }
         });
 
@@ -81,6 +81,7 @@ public final class SetupActivity extends Activity {
                 + "Keep Click pressed and move to swipe or drag. Keep Hold pressed and move to select text or move an icon.\n"
                 + "Drag the small bar at the top of the pad to the other side. Drag the bar between pad and keys to resize.\n"
                 + "On the cover screen, the last key in the top row swaps the keys for the pad.\n"
+                + "If a click closes the keyboard, a small pad stays. Its Keys button brings the keyboard back, even with no text box.\n"
                 + "Hold the space bar to change keyboards.", 15, ink, false);
 
         heading("Settings");
