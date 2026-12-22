@@ -159,6 +159,15 @@ final class BoardView extends View {
     }
 
     private boolean useLow;
+    private Runnable placed;
+
+    /** Called after the keys moved, so the touch layer over the strip can follow. */
+    void onPlaced(Runnable r) { placed = r; }
+
+    @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
+        super.onLayout(changed, l, t, r, b);
+        if (placed != null) post(placed);
+    }
 
     /** Draw into the strip under the keys, where Android keeps its keyboard icons. */
     void useLowStrip(boolean on) {
@@ -183,6 +192,7 @@ final class BoardView extends View {
         lay.width = getWidth(); lay.height = getHeight();
         hover = null;
         if (lay.width > 0) lay.build();
+        if (placed != null) post(placed);
         invalidate();
     }
 
@@ -332,6 +342,10 @@ final class BoardView extends View {
     }
 
     void hoverOff() { if (hover != null) { hover = null; invalidate(); } }
+
+    void lowPressed(float x, float y) { removeCallbacks(unflash); flash = pointed(x, y); invalidate(); }
+
+    void lowReleased() { unflash.run(); }
 
     /** The pointer clicked here. True if that was ours to handle, false if the phone should get the touch. */
     boolean pointerPress(float x, float y, boolean held) {

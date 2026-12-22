@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1 (2026-12-22)
+
+- Fixed: the tools in the strip under the keys did not react to a finger, only to the pointer. If the pointer service is off, they go back above the keys.
+
 ## 0.8.0 (2026-12-22)
 
 - The pointer can press the keyboard's own keys, so a few letters no longer need your hand to move. The key under the pointer lights up.

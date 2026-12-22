@@ -18,6 +18,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
@@ -78,6 +79,7 @@ public final class PointerService extends AccessibilityService {
         hidePointer();
         removePanel();
         removeButton();
+        removeLow();
         PalmrestIme.refresh();
     }
 
@@ -389,6 +391,71 @@ public final class PointerService extends AccessibilityService {
 
     void hidePanel() { removePanel(); updateButton(); }
 
+    // ---- touches for the tools under the keys ----
+
+    private View low;
+    private BoardView lowBoard;
+
+    /** An invisible layer exactly over those tools. It leaves Android's two icons and the home bar alone. */
+    void catchLow(BoardView b) {
+        if (b == null || instance != this) { removeLow(); return; }
+        b.getLocationOnScreen(at);
+        WindowManager.LayoutParams lp = overlay(Math.round(b.lay.lowR - b.lay.lowL));
+        lp.height = Math.round(b.lay.lowB - b.lay.lowT);
+        lp.flags |= WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS;
+        coverCutout(lp);
+        lp.gravity = Gravity.TOP | Gravity.LEFT;
+        lp.x = Math.round(at[0] + b.lay.lowL);
+        lp.y = Math.round(at[1] + b.lay.lowT);
+        lp.setTitle("Palmrest tools");
+        lowBoard = b;
+        try {
+            if (low == null) { View v = new LowTouch(this); wm.addView(v, lp); low = v; }
+            else {
+                WindowManager.LayoutParams o = (WindowManager.LayoutParams) low.getLayoutParams();
+                if (o.x != lp.x || o.y != lp.y || o.width != lp.width || o.height != lp.height) wm.updateViewLayout(low, lp);
+            }
+        } catch (RuntimeException ignored) { }
+    }
+
+    private void removeLow() {
+        lowBoard = null;
+        if (low == null) return;
+        try { wm.removeView(low); } catch (RuntimeException ignored) { }
+        low = null;
+    }
+
+    private final class LowTouch extends View {
+        private float x0, y0;
+        private boolean tap;
+
+        LowTouch(Context c) { super(c); }
+
+        @Override public boolean onTouchEvent(MotionEvent e) {
+            BoardView b = lowBoard;
+            if (b == null) return false;
+            float bx = e.getX() + b.lay.lowL, by = e.getY() + b.lay.lowT;
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    x0 = e.getX(); y0 = e.getY(); tap = true;
+                    b.lowPressed(bx, by);
+                    break;
+                case MotionEvent.ACTION_MOVE:          // a swipe up from here is still the way home
+                    if (tap && Math.hypot(e.getX() - x0, e.getY() - y0) > 14 * d) { tap = false; b.lowReleased(); }
+                    break;
+                case MotionEvent.ACTION_UP:
+                    b.lowReleased();
+                    if (tap) b.pointerPress(x0 + b.lay.lowL, y0 + b.lay.lowT, false);
+                    break;
+                case MotionEvent.ACTION_CANCEL:
+                    tap = false;
+                    b.lowReleased();
+                    break;
+            }
+            return true;
+        }
+    }
+
     // ---- the floating button ----
 
     private FloatButton button;
@@ -399,8 +466,11 @@ public final class PointerService extends AccessibilityService {
     /** Not on the lock screen: the button and the pad go away with the screen and the button returns after unlocking. */
     private final BroadcastReceiver screen = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
-            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { hidePointer(); removePanel(); removeButton(); }
-            else updateButton();
+            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { hidePointer(); removePanel(); removeButton(); removeLow(); }
+            else {
+                updateButton();
+                if (!((KeyguardManager) getSystemService(KEYGUARD_SERVICE)).isKeyguardLocked()) PalmrestIme.placeLow();
+            }
         }
     };
 

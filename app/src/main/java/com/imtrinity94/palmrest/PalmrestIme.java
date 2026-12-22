@@ -53,6 +53,16 @@ public final class PalmrestIme extends InputMethodService {
         catch (Exception e) { return false; }
     }
 
+    private boolean shown;
+
+    /** Android keeps finger touches in the strip under the keys, so the pointer service catches them for us. */
+    static void placeLow() {
+        PointerService s = PointerService.instance;
+        if (s == null) return;
+        BoardView b = live == null ? null : live.board;
+        s.catchLow(b != null && live.shown && b.isAttachedToWindow() && b.lay.hasLowRow() ? b : null);
+    }
+
     static BoardView shownBoard() { return visible() ? live.board : null; }
 
     static boolean visible() { return live != null && live.isInputViewShown(); }
@@ -87,7 +97,10 @@ public final class PalmrestIme extends InputMethodService {
         board.setClips(store.items, offer ? f : null);
     }
 
-    @Override public void onDestroy() { live = null; board = null; if (store != null) store.close();
+    @Override public void onDestroy() {
+        shown = false;
+        placeLow();
+        live = null; board = null; if (store != null) store.close();
         // Switched to another keyboard: ours can no longer be on the screen.
         if (PointerService.instance != null) PointerService.instance.imeShown(false);
         super.onDestroy(); }
@@ -98,6 +111,7 @@ public final class PalmrestIme extends InputMethodService {
         Host h = new Host();
         board = new BoardView(this, h, PadHost.OUT);
         h.view = board;
+        board.onPlaced(new Runnable() { public void run() { placeLow(); } });
         style();
         return board;
     }
@@ -108,7 +122,7 @@ public final class PalmrestIme extends InputMethodService {
         board.setPadOpen(padOpen);
         Window w = getWindow() == null ? null : getWindow().getWindow();
         if (w == null) return;
-        boolean low = prefs.low() && Build.VERSION.SDK_INT >= 30 && gestures();
+        boolean low = prefs.low() && PointerService.instance != null && Build.VERSION.SDK_INT >= 30 && gestures();
         try {
             if (Build.VERSION.SDK_INT >= 30) {
                 Window.class.getMethod("setDecorFitsSystemWindows", boolean.class).invoke(w, !low);
@@ -153,12 +167,16 @@ public final class PalmrestIme extends InputMethodService {
 
     @Override public void onWindowShown() {
         super.onWindowShown();
+        shown = true;
+        placeLow();
         PointerService s = PointerService.instance;
         if (s != null) { s.imeShown(true); s.hidePanel(); }
     }
 
     @Override public void onWindowHidden() {
         super.onWindowHidden();
+        shown = false;
+        placeLow();
         PointerService s = PointerService.instance;
         if (s == null) return;
         // The click opened something with no text box. Leave a pad behind, so the mouse is not lost.

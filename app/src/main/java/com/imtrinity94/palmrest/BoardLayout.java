@@ -35,6 +35,7 @@ final class BoardLayout {
     boolean wide, hasPad;
     float padL, padT, padR, padB, gripB, buttonsT, stripL, divL, divR;
     float keysL, keysR;
+    float lowL, lowT, lowR, lowB;   // where the tools in the strip are
 
     void build() {
         rows.clear();
@@ -113,6 +114,7 @@ final class BoardLayout {
         float l = keysL, rt = keysR;
         keysL = LOW_SIDE_DP * density; keysR = width - LOW_SIDE_DP * density;
         place(r, t, b, 0);
+        lowL = r.get(0).l; lowR = r.get(r.size() - 1).r; lowT = t; lowB = b;
         keysL = l; keysR = rt;
     }
 
