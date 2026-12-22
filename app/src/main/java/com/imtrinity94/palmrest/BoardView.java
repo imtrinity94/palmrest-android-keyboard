@@ -9,6 +9,7 @@ import android.graphics.Typeface;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.WindowInsets;
 
 /** Draws the keyboard and trackpad, and sorts every finger to a key, the pad, its buttons or a handle. */
 final class BoardView extends View {
@@ -157,6 +158,23 @@ final class BoardView extends View {
         for (String o : out) { c.drawText(o, x, y, p); y += line; }
     }
 
+    private boolean useLow;
+
+    /** Draw into the strip under the keys, where Android keeps its keyboard icons. */
+    void useLowStrip(boolean on) {
+        useLow = on;
+        if (!on && lay.low != 0) { lay.low = 0; requestLayout(); }
+        requestApplyInsets();
+    }
+
+    @Override public WindowInsets onApplyWindowInsets(WindowInsets in) {
+        float b = useLow ? Math.min(in.getSystemWindowInsetBottom(), 80 * d) : 0;
+        if (b != lay.low) { lay.low = b; requestLayout(); relayout(); }
+        return in;
+    }
+
+    @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); requestApplyInsets(); }
+
     void setPage(int page) { if (lay.page != page) { lay.page = page; relayout(); } }
 
     void setPadOpen(boolean open) { lay.padOpen = open; relayout(); }
@@ -218,7 +236,8 @@ final class BoardView extends View {
         if (state == 2) round(c, x - 7 * d, k.b - 5 * d, x + 7 * d, k.b - 3 * d, d);
         if (k.code == Key.SPACE) return;
         if (k.text.isEmpty()) {
-            Icons.draw(c, p, k.code, x, y, Math.min(8.5f * d, h * .27f), k.code == Key.SHIFT && state > 0);
+            // Unfolded, this key sits beside Android's own down arrow, so show what it really opens.
+            Icons.draw(c, p, k.code == Key.HIDE && lay.wide ? Key.PAD : k.code, x, y, Math.min(8.5f * d, h * .27f), k.code == Key.SHIFT && state > 0);
             return;
         }
         String s = k.code == Key.TEXT && host.shifted() && lay.page == BoardLayout.LETTERS ? k.text.toUpperCase(java.util.Locale.ENGLISH) : k.text;
@@ -359,7 +378,7 @@ final class BoardView extends View {
             invalidate();
             return;
         }
-        if (lay.inDivider(x)) { if (!has(DIVIDER)) target[id] = DIVIDER; invalidate(); return; }
+        if (lay.inDivider(x, y)) { if (!has(DIVIDER)) target[id] = DIVIDER; invalidate(); return; }
         final Key k = lay.keyAt(x, y);
         if (k == null) return;
         // Fast typing: the next key lands before the last one lifts, so finish the earlier one first.

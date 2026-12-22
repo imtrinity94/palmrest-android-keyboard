@@ -83,7 +83,7 @@ public final class SetupActivity extends Activity {
                 + "Keep Click pressed and move to swipe or drag. Keep Hold pressed and move to select text or move an icon.\n"
                 + "Drag the small bar at the top of the pad to the other side. Drag the bar between pad and keys to resize.\n"
                 + "On the cover screen, the last key in the top row swaps the keys for the pad.\n"
-                + "The down arrow in the top row leaves just the small pad. Drag it anywhere by the bar at its top. Its Keys button brings the keyboard back.\n"
+                + "The key with a trackpad on it (on the cover screen, the down arrow) leaves just the small pad. Drag it anywhere by the bar at its top. Its Keys button brings the keyboard back.\n"
                 + "If a click closes the keyboard, the small pad stays too.\n"
                 + "The clipboard key shows what you copied. Tap to paste, hold to remove.\n"
                 + "Hold the space bar to change keyboards.", 15, ink, false);
@@ -100,6 +100,7 @@ public final class SetupActivity extends Activity {
         col.addView(s, wide(8));
         choice("Keyboard height", Prefs.HEIGHT, prefs.height(), new String[]{"Short", "Normal", "Tall"});
         choice("Colours", Prefs.THEME, prefs.theme(), new String[]{"Same as phone", "Black", "Light"});
+        toggle("Use the strip below the keys", Prefs.LOW, prefs.low());
         toggle("Vibrate on key press", Prefs.HAPTIC, prefs.haptic());
         toggle("Keep the pad open when a click closes the keyboard", Prefs.KEEP, prefs.keepPad());
         Switch fb = toggle("Floating button", Prefs.BUTTON, prefs.button());

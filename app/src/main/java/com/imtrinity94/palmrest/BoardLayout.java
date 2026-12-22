@@ -6,7 +6,7 @@ import java.util.List;
 /** Works out where the keys and the trackpad go for a given size. No Android code in here. */
 final class BoardLayout {
     static final int LETTERS = 0, SYMBOLS = 1, MORE = 2, EMOJI = 3, CLIPS = 4, CARDS = 6;
-    static final float WIDE_DP = 560, STRIP_DP = 44, MIN_RATIO = 0.24f, MAX_RATIO = 0.50f;
+    static final float LOW_MIN_DP = 36, LOW_SIDE_DP = 80, WIDE_DP = 560, STRIP_DP = 44, TOP_DP = 38, MIN_RATIO = 0.24f, MAX_RATIO = 0.50f;
 
     private static final String DIGITS = "1234567890";
     private static final String[] ABC = {"qwertyuiop", "asdfghjkl", "zxcvbnm"};
@@ -27,6 +27,7 @@ final class BoardLayout {
     float ratio = 0.36f;
     boolean strip;            // offer the newest copied thing above the keys
     int clipCount, clipFrom;
+    float low;                // height of the system strip under the keys, if we may draw there
     String commaKey = ",";
 
     // out
@@ -42,7 +43,8 @@ final class BoardLayout {
         hasPad = panel || wide || padOpen;
         keysL = pad; keysR = width - pad;
         divL = divR = -1;
-        float top = 6 * d, bottom = height - 6 * d;
+        float top = 6 * d, bottom = height - (low > 0 ? low + 2 * d : 6 * d);
+        boolean lowRow = hasLowRow();
 
         if (panel) {
             setPad(pad, top, width - pad, bottom, true);
@@ -65,8 +67,9 @@ final class BoardLayout {
             place(s, top, top + STRIP_DP * d, 0);
             top += STRIP_DP * d;
         }
-        float lap = Math.min(38 * d, (bottom - top) * 0.16f);
-        addTopRow(top, top + lap);
+        float lap = lowRow && wide ? 0 : Math.min(TOP_DP * d, (bottom - top) * 0.16f);
+        if (lap > 0) addTopRow(top, top + lap);
+        if (lowRow) addLowRow(height - low, height - 12 * d);
         float y = top + lap;
         if (hasPad && !wide) {
             setPad(pad, y + 4 * d, width - pad, bottom, false);
@@ -95,6 +98,35 @@ final class BoardLayout {
         for (int i = 0; i < 5; i++) place(page5.get(i), y + i * h, y + (i + 1) * h, laptop ? 12 : 10);
     }
 
+    boolean hasLowRow() { return !panel && low >= LOW_MIN_DP * density; }
+
+    /** Between Android's two icons and above its home bar. Unfolded: all the tools. Cover: the ones that did not fit on top. */
+    private void addLowRow(float t, float b) {
+        List<Key> r = new ArrayList<Key>();
+        if (wide) tools(r);
+        else {
+            r.add(new Key(Key.UNDO, "Undo", null, 1));
+            r.add(new Key(Key.CUT, "Cut", null, 1));
+            r.add(new Key(Key.COPY, "Copy", null, 1));
+            r.add(new Key(Key.PASTE, "Paste", null, 1));
+        }
+        float l = keysL, rt = keysR;
+        keysL = LOW_SIDE_DP * density; keysR = width - LOW_SIDE_DP * density;
+        place(r, t, b, 0);
+        keysL = l; keysR = rt;
+    }
+
+    private void tools(List<Key> r) {
+        r.add(new Key(Key.EMOJI, "", null, 1));
+        r.add(new Key(Key.CLIPS, "", null, 1));
+        r.add(new Key(Key.UNDO, "Undo", null, 1.2f));
+        r.add(new Key(Key.CUT, "Cut", null, 1.2f));
+        r.add(new Key(Key.COPY, "Copy", null, 1.2f));
+        r.add(new Key(Key.PASTE, "Paste", null, 1.2f));
+        r.add(new Key(Key.MIC, "", null, 1));
+        r.add(new Key(Key.HIDE, "", null, 1));
+    }
+
     private void setPad(float l, float t, float r, float b, boolean grip) {
         padL = l; padT = t; padR = r; padB = b;
         gripB = grip ? t + (panel ? 38 : 28) * density : t;
@@ -105,15 +137,8 @@ final class BoardLayout {
     /** Unfolded: tools only, since the laptop keys sit around the letters. Cover: the laptop keys, as there is no room below. */
     private void addTopRow(float t, float b) {
         List<Key> r = new ArrayList<Key>();
-        if (wide) {
-            r.add(new Key(Key.EMOJI, "", null, 1));
-            r.add(new Key(Key.CLIPS, "", null, 1));
-            r.add(new Key(Key.UNDO, "Undo", null, 1.2f));
-            r.add(new Key(Key.CUT, "Cut", null, 1.2f));
-            r.add(new Key(Key.COPY, "Copy", null, 1.2f));
-            r.add(new Key(Key.PASTE, "Paste", null, 1.2f));
-            r.add(new Key(Key.MIC, "", null, 1));
-        } else {
+        if (wide) tools(r);
+        else {
             r.add(new Key(Key.ESC, "Esc", null, 1.1f));
             r.add(new Key(Key.TAB, "Tab", null, 1.1f));
             r.add(new Key(Key.CTRL, "Ctrl", null, 1.1f));
@@ -123,8 +148,8 @@ final class BoardLayout {
             r.add(new Key(Key.RIGHT, "", null, 1));
             r.add(new Key(Key.MIC, "", null, 1));
             r.add(new Key(Key.PAD, "", null, 1.1f));
+            r.add(new Key(Key.HIDE, "", null, 1));
         }
-        r.add(new Key(Key.HIDE, "", null, 1));
         place(r, t, b, 0);
     }
 
@@ -227,7 +252,7 @@ final class BoardLayout {
 
     boolean inPad(float x, float y) { return hasPad && x >= padL && x <= padR && y >= padT && y <= padB; }
 
-    boolean inDivider(float x) { return wide && x >= divL - 4 * density && x <= divR + 4 * density; }
+    boolean inDivider(float x, float y) { return wide && y <= padB && x >= divL - 4 * density && x <= divR + 4 * density; }
 
     /** The nearest key, so there are no dead gaps between keys. */
     Key keyAt(float x, float y) {

@@ -7,7 +7,7 @@ import android.content.SharedPreferences;
 final class Prefs {
     static final String LEFT = "padLeft", RATIO = "padRatio", SPEED = "speed", HEIGHT = "height",
             HAPTIC = "haptic", THEME = "theme", KEEP = "keepPad", CLIPS = "clips", SHOTS = "shots",
-            BUTTON = "button", OPENS = "opens";
+            BUTTON = "button", OPENS = "opens", LOW = "low";
     private final SharedPreferences p;
 
     Prefs(Context c) { p = c.getSharedPreferences("palmrest", Context.MODE_PRIVATE); }
@@ -27,6 +27,7 @@ final class Prefs {
     void buttonAt(boolean wide, float x, float y) {
         p.edit().putFloat(wide ? "wideBX" : "coverBX", x).putFloat(wide ? "wideBY" : "coverBY", y).apply();
     }
+    boolean low() { return p.getBoolean(LOW, true); }
     boolean keepPad() { return p.getBoolean(KEEP, true); }
 
     /** Where the small pad was left, 0..1 across and down. Kept apart for the cover and the big screen. */

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 (2026-12-22)
+
+- The tools row moves into the empty strip under the keys, between Android's two icons, so the unfolded keyboard is one row shorter. There is a switch to go back.
+- The cover screen gets Undo, Cut, Copy and Paste in that strip.
+- Unfolded, the just-the-trackpad key now shows a trackpad instead of a down arrow.
+
 ## 0.6.0 (2026-12-22)
 
 - Floating button over every app. A tap opens the trackpad or the keyboard with trackpad, whichever is set. Holding it opens the other one.

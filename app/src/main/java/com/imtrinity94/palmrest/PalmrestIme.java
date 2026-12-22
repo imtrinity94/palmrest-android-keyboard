@@ -5,11 +5,14 @@ import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.graphics.Point;
 import android.inputmethodservice.InputMethodService;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.view.KeyCharacterMap;
@@ -103,10 +106,25 @@ public final class PalmrestIme extends InputMethodService {
         board.setPadOpen(padOpen);
         Window w = getWindow() == null ? null : getWindow().getWindow();
         if (w == null) return;
-        w.setNavigationBarColor(c.bg);
+        boolean low = prefs.low() && Build.VERSION.SDK_INT >= 30 && gestures();
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                Window.class.getMethod("setDecorFitsSystemWindows", boolean.class).invoke(w, !low);
+                Window.class.getMethod("setNavigationBarContrastEnforced", boolean.class).invoke(w, !low);
+            }
+        } catch (Exception e) { low = false; }
+        w.setNavigationBarColor(low ? 0 : c.bg);
+        board.useLowStrip(low);
         View v = w.getDecorView();
         int light = 0x10; // View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         v.setSystemUiVisibility(c.bg == 0xFF000000 ? v.getSystemUiVisibility() & ~light : v.getSystemUiVisibility() | light);
+    }
+
+    /** With swipe gestures the strip under a keyboard is mostly empty. With three buttons it is full. */
+    private boolean gestures() {
+        int mode = Settings.Secure.getInt(getContentResolver(), "navigation_mode", -1);
+        int id = Resources.getSystem().getIdentifier("config_navBarInteractionMode", "integer", "android");
+        return mode >= 2 || (id != 0 && getResources().getInteger(id) == 2);
     }
 
     @Override public void onStartInputView(EditorInfo info, boolean restarting) {
@@ -426,7 +444,9 @@ public final class PalmrestIme extends InputMethodService {
             ((WindowManager) getSystemService(WINDOW_SERVICE)).getDefaultDisplay().getRealSize(s);
             float want = (new float[]{264, 296, 330})[prefs.height()] * d;
             float strip = view != null && view.lay.strip ? BoardLayout.STRIP_DP * d : 0;
-            return (int) (Math.min(want, s.y * .56f) + strip);
+            float low = view != null ? view.lay.low : 0;
+            boolean moved = view != null && view.lay.hasLowRow() && width >= BoardLayout.WIDE_DP * d; // the tools row went down
+            return (int) (Math.min(want, s.y * .56f) - (moved ? BoardLayout.TOP_DP * d : 0) + strip + low);
         }
     }
 }
