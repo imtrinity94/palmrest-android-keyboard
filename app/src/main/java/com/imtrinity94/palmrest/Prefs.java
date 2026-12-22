@@ -6,7 +6,8 @@ import android.content.SharedPreferences;
 /** Everything the user can change, kept on the phone only. */
 final class Prefs {
     static final String LEFT = "padLeft", RATIO = "padRatio", SPEED = "speed", HEIGHT = "height",
-            HAPTIC = "haptic", THEME = "theme", KEEP = "keepPad", CLIPS = "clips", SHOTS = "shots";
+            HAPTIC = "haptic", THEME = "theme", KEEP = "keepPad", CLIPS = "clips", SHOTS = "shots",
+            BUTTON = "button", OPENS = "opens";
     private final SharedPreferences p;
 
     Prefs(Context c) { p = c.getSharedPreferences("palmrest", Context.MODE_PRIVATE); }
@@ -19,6 +20,13 @@ final class Prefs {
     int theme() { return p.getInt(THEME, 0); }         // 0 system, 1 black, 2 light
     boolean clips() { return p.getBoolean(CLIPS, true); }
     boolean shots() { return p.getBoolean(SHOTS, false); }
+    boolean button() { return p.getBoolean(BUTTON, true); }
+    int opens() { return p.getInt(OPENS, 0); }         // a tap on the button: 0 trackpad, 1 keyboard and trackpad
+    float buttonX(boolean wide) { return p.getFloat(wide ? "wideBX" : "coverBX", 1f); }
+    float buttonY(boolean wide) { return p.getFloat(wide ? "wideBY" : "coverBY", .55f); }
+    void buttonAt(boolean wide, float x, float y) {
+        p.edit().putFloat(wide ? "wideBX" : "coverBX", x).putFloat(wide ? "wideBY" : "coverBY", y).apply();
+    }
     boolean keepPad() { return p.getBoolean(KEEP, true); }
 
     /** Where the small pad was left, 0..1 across and down. Kept apart for the cover and the big screen. */

@@ -102,6 +102,16 @@ public final class SetupActivity extends Activity {
         choice("Colours", Prefs.THEME, prefs.theme(), new String[]{"Same as phone", "Black", "Light"});
         toggle("Vibrate on key press", Prefs.HAPTIC, prefs.haptic());
         toggle("Keep the pad open when a click closes the keyboard", Prefs.KEEP, prefs.keepPad());
+        Switch fb = toggle("Floating button", Prefs.BUTTON, prefs.button());
+        fb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton b, boolean v) {
+                prefs.set(Prefs.BUTTON, v);
+                if (PointerService.instance != null) PointerService.instance.updateButton();
+            }
+        });
+        text("Drag it to either side of the screen. It hides while the keyboard or pad is open.", 13, dim, false);
+        choice("A tap on the floating button opens", Prefs.OPENS, prefs.opens(), new String[]{"Trackpad", "Keyboard and trackpad"});
+        text("Holding the button opens the other one.", 13, dim, false);
         toggle("Keep a list of what I copy", Prefs.CLIPS, prefs.clips());
         shots = toggle("Offer new screenshots to paste", Prefs.SHOTS, prefs.shots() && ClipStore.mayReadPhotos(this));
         shots.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {

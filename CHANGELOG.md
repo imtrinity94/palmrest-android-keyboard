@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 (2026-12-22)
+
+- Floating button over every app. A tap opens the trackpad or the keyboard with trackpad, whichever is set. Holding it opens the other one.
+- Drag the button to either side. It hides while the keyboard or pad is open, and on the lock screen.
+- The trackpad can now be used on its own with any other keyboard, such as Samsung Keyboard.
+
 ## 0.5.0 (2026-12-22)
 
 - Laptop arrangement when unfolded: Shift on both sides, arrows in the bottom right corner with Up over Down, and Esc, Tab, Caps, Ctrl, Backspace and Enter around the letters.

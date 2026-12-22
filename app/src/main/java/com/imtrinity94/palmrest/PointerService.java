@@ -2,8 +2,11 @@ package com.imtrinity94.palmrest;
 
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.GestureDescription;
+import android.app.KeyguardManager;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -11,6 +14,8 @@ import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.Point;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.View;
@@ -29,6 +34,7 @@ public final class PointerService extends AccessibilityService {
     static PointerService instance;
 
     private static final long IDLE_MS = 9000;
+    private final Handler main = new Handler(Looper.getMainLooper());
     private WindowManager wm;
     private PointerView pointer;
     private BoardView panel;
@@ -53,6 +59,12 @@ public final class PointerService extends AccessibilityService {
         wm = (WindowManager) getSystemService(Context.WINDOW_SERVICE);
         measure();
         PalmrestIme.refresh();
+        imeUp = PalmrestIme.visible();
+        IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
+        f.addAction(Intent.ACTION_USER_PRESENT);
+        f.addAction(Intent.ACTION_SCREEN_ON);
+        registerReceiver(screen, f);
+        updateButton();
     }
 
     @Override public boolean onUnbind(Intent i) { stop(); return super.onUnbind(i); }
@@ -61,9 +73,11 @@ public final class PointerService extends AccessibilityService {
 
     private void stop() {
         if (instance != this) return;
-        hidePointer();
-        hidePanel();
         instance = null;
+        try { unregisterReceiver(screen); } catch (RuntimeException ignored) { }
+        hidePointer();
+        removePanel();
+        removeButton();
         PalmrestIme.refresh();
     }
 
@@ -81,9 +95,11 @@ public final class PointerService extends AccessibilityService {
         if (had) { x = fx * sw; y = fy * sh; }
         dragCancel();
         if (pointer != null) { hidePointer(); show(); }
+        removeButton();
+        updateButton();
         if (panel != null) {
             boolean keys = panel.lay.floating;
-            hidePanel();
+            removePanel();
             if (keys) showKeys(); else showPanel();
         }
     }
@@ -256,6 +272,7 @@ public final class PointerService extends AccessibilityService {
         v.lay.panel = true;
         v.apply(PalmrestIme.colors(this, prefs), prefs);
         try { panelAt = padParams(prefs); wm.addView(v, panelAt); panel = v; } catch (RuntimeException ignored) { }
+        updateButton();
     }
 
     // ---- the keyboard without a text box ----
@@ -265,11 +282,14 @@ public final class PointerService extends AccessibilityService {
     /** Ask Android for the real keyboard first. With no text box it may refuse, so show our own copy then. */
     private void openKeys() {
         keysAsked = SystemClock.uptimeMillis();
-        if (!PalmrestIme.showSelf()) { showKeys(); return; }
-        if (panel != null) panel.postDelayed(new Runnable() {
-            public void run() { if (panel != null && !panel.lay.floating && !PalmrestIme.visible()) showKeys(); }
+        if (!PalmrestIme.showSelf()) { keysOrPad(); return; }
+        main.postDelayed(new Runnable() {
+            public void run() { if (!PalmrestIme.visible() && (panel == null || !panel.lay.floating)) keysOrPad(); }
         }, 350);
     }
+
+    /** With another keyboard in use only the pad can open, so at least open that. */
+    private void keysOrPad() { showKeys(); if (panel == null) { showPanel(); show(); } }
 
     /** True just after Keys was pressed: Android opened the keyboard and closed it again by itself. */
     boolean keysJustAsked() { return SystemClock.uptimeMillis() - keysAsked < 1500; }
@@ -280,15 +300,16 @@ public final class PointerService extends AccessibilityService {
             Toast.makeText(this, "Choose Palmrest as your keyboard first", Toast.LENGTH_SHORT).show();
             return;
         }
-        hidePanel();
+        removePanel();
         WindowManager.LayoutParams lp = overlay(-1);
         lp.gravity = Gravity.BOTTOM;
         lp.setTitle("Palmrest keys");
         try { wm.addView(v, lp); panel = v; } catch (RuntimeException ignored) { }
+        updateButton();
     }
 
     /** From the full keyboard back to the small pad. */
-    void keysToPad() { keysAsked = -9999; hidePanel(); showPanel(); show(); }
+    void keysToPad() { keysAsked = -9999; removePanel(); showPanel(); show(); }
 
     void redrawPanel() { if (panel != null) panel.invalidate(); }
 
@@ -334,7 +355,78 @@ public final class PointerService extends AccessibilityService {
         try { wm.updateViewLayout(panel, panelAt); } catch (RuntimeException ignored) { }
     }
 
-    void hidePanel() {
+    void hidePanel() { removePanel(); updateButton(); }
+
+    // ---- the floating button ----
+
+    private FloatButton button;
+    private WindowManager.LayoutParams buttonAt;
+    private float holdX, holdY;
+    private boolean imeUp;
+
+    /** Not on the lock screen: the button and the pad go away with the screen and the button returns after unlocking. */
+    private final BroadcastReceiver screen = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { hidePointer(); removePanel(); removeButton(); }
+            else updateButton();
+        }
+    };
+
+    void imeShown(boolean up) { imeUp = up; updateButton(); }
+
+    /** The button shows only when there is no keyboard or pad to press instead. */
+    void updateButton() {
+        if (instance != this || wm == null) return;
+        Prefs prefs = new Prefs(this);
+        boolean locked = ((KeyguardManager) getSystemService(KEYGUARD_SERVICE)).isKeyguardLocked();
+        boolean want = prefs.button() && panel == null && !imeUp && !locked;
+        if (!want) { removeButton(); return; }
+        if (button != null) return;
+        FloatButton b = new FloatButton(this, PalmrestIme.colors(this, prefs), new FloatButton.Host() {
+            public void tap() { open(new Prefs(PointerService.this).opens() == 1); }
+            public void held() { open(new Prefs(PointerService.this).opens() != 1); }
+            public void drag(int phase, float x, float y) { dragButton(phase, x, y); }
+        });
+        int size = (int) (48 * d);
+        WindowManager.LayoutParams lp = overlay(size);
+        lp.height = size;
+        lp.flags |= WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS;
+        coverCutout(lp);
+        lp.gravity = Gravity.TOP | Gravity.LEFT;
+        lp.x = Math.round(prefs.buttonX(big()) < .5f ? 10 * d : sw - size - 10 * d);
+        lp.y = Math.round(40 * d + prefs.buttonY(big()) * (sh - size - 80 * d));
+        lp.setTitle("Palmrest button");
+        try { wm.addView(b, lp); button = b; buttonAt = lp; } catch (RuntimeException ignored) { }
+    }
+
+    private void removeButton() {
+        if (button == null) return;
+        try { wm.removeView(button); } catch (RuntimeException ignored) { }
+        button = null;
+    }
+
+    private void open(final boolean keys) {
+        main.post(new Runnable() { public void run() {   // after the button has finished with this touch
+            if (keys) openKeys(); else { showPanel(); show(); }
+        } });
+    }
+
+    private void dragButton(int phase, float rx, float ry) {
+        if (button == null) return;
+        float size = 48 * d;
+        if (phase == 0) { holdX = rx - buttonAt.x; holdY = ry - buttonAt.y; return; }
+        if (phase == 1) {
+            buttonAt.x = Math.round(Math.max(0, Math.min(sw - size, rx - holdX)));
+            buttonAt.y = Math.round(Math.max(40 * d, Math.min(sh - size - 40 * d, ry - holdY)));
+        } else {
+            boolean left = buttonAt.x + size / 2 < sw / 2f;  // rest against the nearer side
+            buttonAt.x = Math.round(left ? 10 * d : sw - size - 10 * d);
+            new Prefs(this).buttonAt(big(), left ? 0 : 1, (buttonAt.y - 40 * d) / Math.max(1, sh - size - 80 * d));
+        }
+        try { wm.updateViewLayout(button, buttonAt); } catch (RuntimeException ignored) { }
+    }
+
+    private void removePanel() {
         if (panel == null) return;
         try { wm.removeView(panel); } catch (RuntimeException ignored) { }
         panel = null;

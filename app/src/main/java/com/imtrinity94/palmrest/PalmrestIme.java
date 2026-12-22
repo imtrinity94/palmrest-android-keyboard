@@ -82,7 +82,10 @@ public final class PalmrestIme extends InputMethodService {
         board.setClips(store.items, offer ? f : null);
     }
 
-    @Override public void onDestroy() { live = null; board = null; if (store != null) store.close(); super.onDestroy(); }
+    @Override public void onDestroy() { live = null; board = null; if (store != null) store.close();
+        // Switched to another keyboard: ours can no longer be on the screen.
+        if (PointerService.instance != null) PointerService.instance.imeShown(false);
+        super.onDestroy(); }
 
     @Override public boolean onEvaluateFullscreenMode() { return false; }
 
@@ -130,7 +133,8 @@ public final class PalmrestIme extends InputMethodService {
 
     @Override public void onWindowShown() {
         super.onWindowShown();
-        if (PointerService.instance != null) PointerService.instance.hidePanel();
+        PointerService s = PointerService.instance;
+        if (s != null) { s.imeShown(true); s.hidePanel(); }
     }
 
     @Override public void onWindowHidden() {
@@ -141,6 +145,7 @@ public final class PalmrestIme extends InputMethodService {
         if (s.keysJustAsked()) s.showKeys();
         else if (prefs.keepPad() && s.justTouched()) s.showPanel();
         else if (!s.panelOpen()) s.hidePointer();
+        s.imeShown(false);
     }
 
     @Override public void onUpdateSelection(int os, int oe, int ns, int ne, int cs, int ce) {
