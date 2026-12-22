@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 (2026-12-22)
+
+- Two-finger scrolling shows a small arrow beside the pointer instead of a long line.
+
 ## 0.2.0 (2026-12-22)
 
 - New Keys button on the small pad: brings the whole keyboard back, even with no text box selected. The down arrow in its top row goes back to the small pad.

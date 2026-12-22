@@ -338,8 +338,13 @@ public final class PointerService extends AccessibilityService {
                 outline(c, t, 2.5f * d);
             }
             if (scrollX != 0 || scrollY != 0) {
-                Path t = dot(x, y);
-                t.lineTo(x + scrollX, y + scrollY);
+                // A small arrow beside the pointer: which way the page will go when the fingers lift.
+                boolean up = Math.abs(scrollY) >= Math.abs(scrollX);
+                float s = 5 * d, cx = x + (x > sw - 44 * d ? -16 : 30) * d, cy = y + 12 * d;
+                float g = Math.signum(up ? scrollY : scrollX) * s;
+                Path t = new Path();
+                if (up) { t.moveTo(cx - s, cy - g / 2); t.lineTo(cx, cy + g / 2); t.lineTo(cx + s, cy - g / 2); }
+                else { t.moveTo(cx - g / 2, cy - s); t.lineTo(cx + g / 2, cy); t.lineTo(cx - g / 2, cy + s); }
                 outline(c, t, 2 * d);
             }
             long age = SystemClock.uptimeMillis() - pulse;
