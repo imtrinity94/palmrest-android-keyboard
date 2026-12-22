@@ -21,7 +21,7 @@ An Android keyboard for Samsung Fold phones with a trackpad beside the keys, so 
 | Drag the bar at the top of the pad | Moves the pad to the other side |
 | Drag the bar between pad and keys | Resizes |
 
-If a click closes the keyboard, a small pad stays on the screen. Its **Keys** button brings the keyboard back, even with no text box.
+The down arrow in the top row leaves just a small pad, which you can drag anywhere by its top bar. The pad also stays if a click closes the keyboard. Its **Keys** button brings the keyboard back, even with no text box.
 
 Android cancels an app's own touches while a real finger is on the screen. That is why scrolls and drags happen when you let go, not live.
 

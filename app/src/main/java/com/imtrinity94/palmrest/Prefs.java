@@ -19,6 +19,13 @@ final class Prefs {
     int theme() { return p.getInt(THEME, 0); }         // 0 system, 1 black, 2 light
     boolean keepPad() { return p.getBoolean(KEEP, true); }
 
+    /** Where the small pad was left, 0..1 across and down. Kept apart for the cover and the big screen. */
+    float padX(boolean wide) { return p.getFloat(wide ? "wideX" : "coverX", padLeft() ? 0f : 1f); }
+    float padY(boolean wide) { return p.getFloat(wide ? "wideY" : "coverY", 1f); }
+    void padAt(boolean wide, float x, float y) {
+        p.edit().putFloat(wide ? "wideX" : "coverX", x).putFloat(wide ? "wideY" : "coverY", y).apply();
+    }
+
     void set(String k, boolean v) { p.edit().putBoolean(k, v).apply(); }
     void set(String k, int v) { p.edit().putInt(k, v).apply(); }
     void set(String k, float v) { p.edit().putFloat(k, v).apply(); }

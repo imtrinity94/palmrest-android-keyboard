@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 (2026-12-22)
+
+- The small pad can be dragged anywhere by its top bar. It remembers its place, separately for the cover and the unfolded screen.
+- The down arrow in the top row switches from the keyboard to just the trackpad at any time.
+
 ## 0.2.1 (2026-12-22)
 
 - Two-finger scrolling shows a small arrow beside the pointer instead of a long line.

@@ -23,6 +23,7 @@ final class BoardView extends View {
         void openSetup();
         void onPadMoved(boolean left);
         void onRatio(float r);
+        void onDragPad(int phase, float rawX, float rawY); // 0 start, 1 move, 2 end
         void onBack();
         void onClose();
         void onKeys();
@@ -213,16 +214,21 @@ final class BoardView extends View {
                 getLocationOnScreen(loc);
                 if (host.isOwnTouch(loc[0] + e.getX(), loc[1] + e.getY())) return false; // our own click landed on us
                 down(e.getPointerId(0), e.getX(0), e.getY(0), t);
+                grab(e, 0);
                 break;
             case MotionEvent.ACTION_POINTER_DOWN:
                 down(e.getPointerId(i), e.getX(i), e.getY(i), t);
+                grab(e, i);
                 break;
             case MotionEvent.ACTION_MOVE:
                 for (int n = 0; n < e.getPointerCount(); n++) {
                     int id = e.getPointerId(n);
                     if (id >= MAX) continue;
                     if (target[id] == PAD) pad.move(id, e.getX(n), e.getY(n), t);
-                    else if (target[id] == GRIP) { gripNow = screenX(e.getX(n)); invalidate(); }
+                    else if (target[id] == GRIP) {
+                        if (lay.panel) host.onDragPad(1, rawX(e, n), rawY(e, n));
+                        else { gripNow = e.getX(n); invalidate(); }
+                    }
                     else if (target[id] == DIVIDER) divide(e.getX(n));
                 }
                 break;
@@ -239,10 +245,13 @@ final class BoardView extends View {
         return true;
     }
 
-    private float screenX(float x) {
-        if (!lay.panel) return x;
-        getLocationOnScreen(loc);
-        return loc[0] + x;
+    /** Screen position of any finger. It stays right while the pad itself is moving under it. */
+    private static float rawX(MotionEvent e, int n) { return e.getRawX() - e.getX(0) + e.getX(n); }
+    private static float rawY(MotionEvent e, int n) { return e.getRawY() - e.getY(0) + e.getY(n); }
+
+    private void grab(MotionEvent e, int n) {
+        int id = e.getPointerId(n);
+        if (lay.panel && id < MAX && target[id] == GRIP) host.onDragPad(0, rawX(e, n), rawY(e, n));
     }
 
     private void down(final int id, float x, float y, long t) {
@@ -251,7 +260,7 @@ final class BoardView extends View {
         if (lay.inPad(x, y)) {
             if (y < lay.gripB) {
                 if (lay.panel && x > lay.padR - 44 * d) target[id] = CLOSE;
-                else if (!has(GRIP)) { target[id] = GRIP; gripFrom = gripNow = screenX(x); }
+                else if (!has(GRIP)) { target[id] = GRIP; gripFrom = gripNow = x; }
             } else if (!host.pointerReady()) target[id] = SETUP;
             else if (y >= lay.buttonsT) {
                 int n = lay.panel ? 4 : 2;
@@ -304,10 +313,10 @@ final class BoardView extends View {
     }
 
     private void dropGrip() {
+        if (lay.panel) { host.onDragPad(2, 0, 0); return; }
         float dx = gripNow - gripFrom;
         boolean left;
         if (Math.abs(dx) < 10 * d) left = !lay.padLeft;                       // a tap swaps sides
-        else if (lay.panel) left = gripNow < getResources().getDisplayMetrics().widthPixels / 2f;
         else left = (lay.padL + lay.padR) / 2 + dx < getWidth() / 2f;
         lay.padLeft = left;
         relayout();
@@ -331,6 +340,7 @@ final class BoardView extends View {
     private void stop(int id) { if (timers[id] != null) { removeCallbacks(timers[id]); timers[id] = null; } }
 
     private void cancelAll() {
+        if (lay.panel && has(GRIP)) host.onDragPad(2, 0, 0);
         for (int i = 0; i < MAX; i++) { stop(i); target[i] = FREE; keys[i] = null; }
         pad.cancel();
         invalidate();

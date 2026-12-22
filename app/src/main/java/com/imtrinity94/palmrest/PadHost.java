@@ -37,6 +37,7 @@ class PadHost implements BoardView.Host {
     }
     public void onPadMoved(boolean left) { new Prefs(ctx).set(Prefs.LEFT, left); }
     public void onRatio(float r) { new Prefs(ctx).set(Prefs.RATIO, r); }
+    public void onDragPad(int phase, float x, float y) { }
     public void onBack() { }
     public void onClose() { }
     public void onKeys() { }

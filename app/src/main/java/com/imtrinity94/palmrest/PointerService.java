@@ -247,15 +247,15 @@ public final class PointerService extends AccessibilityService {
         if (panel != null) return;
         final Prefs prefs = new Prefs(this);
         BoardView v = new BoardView(this, new PadHost(this) {
-            @Override public void onPadMoved(boolean left) { super.onPadMoved(left); placePanel(left); }
+            @Override public void onDragPad(int phase, float rx, float ry) { dragPanel(phase, rx, ry); }
             @Override public void onClose() { hidePanel(); hidePointer(); }
             @Override public void onKeys() { openKeys(); }
             @Override public void onBack() { performGlobalAction(GLOBAL_ACTION_BACK); }
-            @Override public int boardHeight(int w) { return (int) (Math.min(236 * d, sh * .42f)); }
+            @Override public int boardHeight(int w) { return padHeight(); }
         }, PadHost.OUT);
         v.lay.panel = true;
         v.apply(PalmrestIme.colors(this, prefs), prefs);
-        try { wm.addView(v, panelParams(prefs.padLeft())); panel = v; } catch (RuntimeException ignored) { }
+        try { panelAt = padParams(prefs); wm.addView(v, panelAt); panel = v; } catch (RuntimeException ignored) { }
     }
 
     // ---- the keyboard without a text box ----
@@ -281,31 +281,57 @@ public final class PointerService extends AccessibilityService {
             return;
         }
         hidePanel();
-        WindowManager.LayoutParams lp = panelParams(false);
-        lp.width = -1;
+        WindowManager.LayoutParams lp = overlay(-1);
         lp.gravity = Gravity.BOTTOM;
         lp.setTitle("Palmrest keys");
         try { wm.addView(v, lp); panel = v; } catch (RuntimeException ignored) { }
     }
 
     /** From the full keyboard back to the small pad. */
-    void keysToPad() { hidePanel(); showPanel(); }
+    void keysToPad() { keysAsked = -9999; hidePanel(); showPanel(); show(); }
 
     void redrawPanel() { if (panel != null) panel.invalidate(); }
 
-    private WindowManager.LayoutParams panelParams(boolean left) {
-        int w = Math.min(sw, (int) (320 * d));
-        if (sw < BoardLayout.WIDE_DP * d) w = sw;
-        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(w, -2,
-                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+    private WindowManager.LayoutParams overlay(int w) {
+        return new WindowManager.LayoutParams(w, -2, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);
-        lp.gravity = Gravity.BOTTOM | (left ? Gravity.LEFT : Gravity.RIGHT);
+    }
+
+    // ---- the small pad: it goes wherever it is dragged ----
+
+    private WindowManager.LayoutParams panelAt;
+    private float grabX, grabY;
+
+    private boolean big() { return sw >= BoardLayout.WIDE_DP * d; }
+    private int padWidth() { return (int) Math.min(sw - 24 * d, 320 * d); }
+    private int padHeight() { return (int) Math.min(236 * d, sh * .42f); }
+    private float roomX() { return Math.max(1, sw - padWidth()); }
+    private float topY() { return 24 * d; }                       // clear of the status bar
+    private float roomY() { return Math.max(1, sh - padHeight() - 24 * d - topY()); } // and of the gesture bar
+
+    private WindowManager.LayoutParams padParams(Prefs prefs) {
+        WindowManager.LayoutParams lp = overlay(padWidth());
+        lp.flags |= WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS;
+        coverCutout(lp);
+        lp.gravity = Gravity.TOP | Gravity.LEFT;
+        lp.x = Math.round(prefs.padX(big()) * roomX());
+        lp.y = Math.round(topY() + prefs.padY(big()) * roomY());
         lp.setTitle("Palmrest pad");
         return lp;
     }
 
-    private void placePanel(boolean left) {
-        if (panel != null && !panel.lay.floating) wm.updateViewLayout(panel, panelParams(left));
+    private void dragPanel(int phase, float rx, float ry) {
+        if (panel == null || panel.lay.floating || panelAt == null) return;
+        if (phase == 0) { grabX = rx - panelAt.x; grabY = ry - panelAt.y; return; }
+        if (phase == 2) {
+            new Prefs(this).padAt(big(), panelAt.x / roomX(), (panelAt.y - topY()) / roomY());
+            return;
+        }
+        int nx = Math.round(Math.max(0, Math.min(roomX(), rx - grabX)));
+        int ny = Math.round(Math.max(topY(), Math.min(topY() + roomY(), ry - grabY)));
+        if (nx == panelAt.x && ny == panelAt.y) return;
+        panelAt.x = nx; panelAt.y = ny;
+        try { wm.updateViewLayout(panel, panelAt); } catch (RuntimeException ignored) { }
     }
 
     void hidePanel() {

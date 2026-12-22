@@ -81,7 +81,8 @@ public final class SetupActivity extends Activity {
                 + "Keep Click pressed and move to swipe or drag. Keep Hold pressed and move to select text or move an icon.\n"
                 + "Drag the small bar at the top of the pad to the other side. Drag the bar between pad and keys to resize.\n"
                 + "On the cover screen, the last key in the top row swaps the keys for the pad.\n"
-                + "If a click closes the keyboard, a small pad stays. Its Keys button brings the keyboard back, even with no text box.\n"
+                + "The down arrow in the top row leaves just the small pad. Drag it anywhere by the bar at its top. Its Keys button brings the keyboard back.\n"
+                + "If a click closes the keyboard, the small pad stays too.\n"
                 + "Hold the space bar to change keyboards.", 15, ink, false);
 
         heading("Settings");

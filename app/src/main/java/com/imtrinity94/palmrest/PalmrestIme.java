@@ -321,7 +321,10 @@ public final class PalmrestIme extends InputMethodService {
                 case Key.UP: arrow(KeyEvent.KEYCODE_DPAD_UP); break;
                 case Key.DOWN: arrow(KeyEvent.KEYCODE_DPAD_DOWN); break;
                 case Key.MIC: voice(); break;
-                case Key.HIDE: if (PointerService.instance != null) PointerService.instance.keysToPad(); return;
+                case Key.HIDE: // just the trackpad, please
+                    if (PointerService.instance != null) PointerService.instance.keysToPad();
+                    if (!view.lay.floating) requestHideSelf(0);
+                    return;
                 case Key.PAD: padOpen = !padOpen; view.setPadOpen(padOpen); break;
             }
             redraw();

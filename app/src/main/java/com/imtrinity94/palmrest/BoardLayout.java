@@ -70,7 +70,7 @@ final class BoardLayout {
 
     private void setPad(float l, float t, float r, float b, boolean grip) {
         padL = l; padT = t; padR = r; padB = b;
-        gripB = grip ? t + 28 * density : t;
+        gripB = grip ? t + (panel ? 38 : 28) * density : t;
         buttonsT = b - 44 * density;
     }
 
@@ -90,7 +90,7 @@ final class BoardLayout {
         r.add(new Key(Key.RIGHT, "", null, 1));
         r.add(new Key(Key.MIC, "", null, 1));
         if (!wide) r.add(new Key(Key.PAD, "", null, 1.1f));
-        if (floating) r.add(new Key(Key.HIDE, "", null, 1));
+        r.add(new Key(Key.HIDE, "", null, 1));
         place(r, t, b, 0);
     }
 
