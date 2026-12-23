@@ -56,6 +56,16 @@ public final class PointerService extends AccessibilityService {
 
     @Override protected void onServiceConnected() {
         super.onServiceConnected();
+        if (new Prefs(this).agreed()) begin(); else waiting = this;
+    }
+
+    /** Switched on in Android's settings, but our own question has not been answered yet. Until then it does nothing. */
+    static PointerService waiting;
+
+    static void agreed() { if (waiting != null) waiting.begin(); }
+
+    private void begin() {
+        waiting = null;
         instance = this;
         wm = (WindowManager) getSystemService(Context.WINDOW_SERVICE);
         measure();
@@ -73,6 +83,7 @@ public final class PointerService extends AccessibilityService {
     @Override public void onDestroy() { stop(); super.onDestroy(); }
 
     private void stop() {
+        if (waiting == this) waiting = null;
         if (instance != this) return;
         instance = null;
         try { unregisterReceiver(screen); } catch (RuntimeException ignored) { }

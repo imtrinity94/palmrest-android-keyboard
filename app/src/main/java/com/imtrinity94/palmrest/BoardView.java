@@ -194,16 +194,22 @@ final class BoardView extends View {
         if (placed != null) post(placed);
     }
 
+    private float foot;        // empty room under the keys
+    boolean keepFoot;
+
     /** Draw into the strip under the keys, where Android keeps its keyboard icons. */
     void useLowStrip(boolean on) {
         useLow = on;
+        if (on && foot != 0) { foot = 0; requestLayout(); }
         if (!on && lay.low != 0) { lay.low = 0; requestLayout(); }
         requestApplyInsets();
     }
 
     @Override public WindowInsets onApplyWindowInsets(WindowInsets in) {
         float b = useLow ? Math.min(in.getSystemWindowInsetBottom(), 80 * d) : 0;
-        if (b != lay.low) { lay.low = b; requestLayout(); relayout(); }
+        // From Android 15 a keyboard reaches under the navigation bar, so leave that part empty.
+        float f = keepFoot && !useLow ? in.getSystemWindowInsetBottom() : 0;
+        if (b != lay.low || f != foot) { lay.low = b; foot = f; requestLayout(); relayout(); }
         return in;
     }
 
@@ -230,7 +236,7 @@ final class BoardView extends View {
     void setPadOpen(boolean open) { lay.padOpen = open; relayout(); }
 
     void relayout() {
-        lay.width = getWidth(); lay.height = getHeight();
+        lay.width = getWidth(); lay.height = getHeight() - foot;
         hover = null;
         if (lay.width > 0) { lay.build(); buildEmoji(); }
         if (placed != null) post(placed);
@@ -239,7 +245,7 @@ final class BoardView extends View {
 
     @Override protected void onMeasure(int w, int h) {
         int width = MeasureSpec.getSize(w);
-        setMeasuredDimension(width, host.boardHeight(width));
+        setMeasuredDimension(width, host.boardHeight(width) + Math.round(foot));
     }
 
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) { cancelAll(); relayout(); }

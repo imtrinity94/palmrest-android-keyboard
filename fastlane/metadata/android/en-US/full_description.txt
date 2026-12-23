@@ -1,11 +1,37 @@
-Palmrest is an Android keyboard for foldables and tablets with a trackpad beside the keys, so the mouse and the keyboard are on screen together.
+Palmrest is a keyboard with a trackpad beside the keys. Slide a finger and a mouse pointer moves across the screen. Tap, and it clicks. You can type, point and scroll without putting the keyboard away.
 
-Completely free and safe to use. No ads, no account and no internet permission, and the code is open to all.
+It is made for foldables and tablets, and works on ordinary phones too.
 
-- Trackpad on the right, on the left, or in the middle with the keys split for two thumbs
-- On the cover screen, one key swaps the keys for the trackpad
-- Tap to click, hold for a long press, flick two fingers to scroll
-- A small floating button opens the trackpad from any app
-- Auto, Light, Dark, AMOLED dark and Graphite themes
+ON A BIG SCREEN
+• The trackpad sits on the right, on the left, or in the middle with the keys split for two thumbs
+• Drag the bar beside the trackpad to give it more or less room
 
-Tested on the Galaxy Z Fold 7. Needs Android 9 or later.
+ON A PHONE OR COVER SCREEN
+• One key swaps the keys for the trackpad
+• A phone-style number pad opens by itself in number-only boxes
+
+THE TRACKPAD
+• Tap to click, hold for a long press, and flick two fingers to scroll
+• The pointer can press the keyboard's own keys, so your hand can stay where it is
+• A small floating button opens the trackpad in any app, even without the keyboard
+
+TERMINAL MODE
+• A PC layout for terminal and remote desktop apps, only in the apps you choose
+• Esc, Tab, Ctrl, Alt, F1 to F12, Home, End and every symbol where a PC has it
+
+ALSO
+• Arrow keys, emoji with skin tones, and a list of things you copied
+• Five heights, set separately for the small and the large screen
+• Auto, Light, Dark, AMOLED dark and Graphite themes
+
+PRIVATE
+Palmrest has no internet access, no ads and no account. It keeps no record of what you type. The code is open for anyone to read.
+
+ABOUT THE ACCESSIBILITY SERVICE
+Palmrest uses Android's Accessibility Service API to show the mouse pointer and to touch the screen where you click, scroll or drag. It does not use it to read your screen, and it does not collect or share any data. It asks you first, it is optional, and the keyboard works without it.
+
+GOOD TO KNOW
+• Palmrest has no word suggestions, autocorrect or swipe typing
+• Letters are in the English QWERTY layout
+• The mic key opens the voice typing app already on your device
+• Needs Android 9 or later

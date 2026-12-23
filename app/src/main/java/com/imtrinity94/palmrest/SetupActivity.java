@@ -44,6 +44,7 @@ public final class SetupActivity extends Activity {
         page = sv;
         sv.setBackgroundColor(bg);
         sv.setFillViewport(true);
+        sv.setFitsSystemWindows(true);   // from Android 15 the page reaches under the system bars
         getWindow().setStatusBarColor(bg);
         getWindow().setNavigationBarColor(bg);
         if (!night) sv.setSystemUiVisibility(0x2010); // dark icons in the status and navigation bars
@@ -64,10 +65,12 @@ public final class SetupActivity extends Activity {
         step(1, "2. Choose it", "Pick Palmrest as the keyboard to use.", new Runnable() {
             public void run() { ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showInputMethodPicker(); }
         });
-        step(2, "3. Turn on the pointer", "Accessibility, Installed apps, Palmrest pointer. It can touch the screen for you, but cannot read it.", new Runnable() {
-            public void run() { open(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
+        step(2, "3. Turn on the pointer", "Needed for the trackpad. It can touch the screen for you, but cannot read it. First you see what it does, then Android's Accessibility settings open: choose Palmrest pointer there.", new Runnable() {
+            public void run() {
+                open(prefs.agreed() ? new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS) : new Intent(SetupActivity.this, ConsentActivity.class));
+            }
         });
-        step(-1, "Is Palmrest pointer grey in step 3?", "Tap the grey name once anyway, so Android shows its message. Only then come back and tap here, open the three dots at the top right, and choose Allow restricted settings. Then do step 3 again.", new Runnable() {
+        if (!fromPlay()) step(-1, "Is Palmrest pointer grey in step 3?", "Tap the grey name once anyway, so Android shows its message. Only then come back and tap here, open the three dots at the top right, and choose Allow restricted settings. Then do step 3 again.", new Runnable() {
             public void run() { open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); }
         });
 
@@ -132,14 +135,19 @@ public final class SetupActivity extends Activity {
         choice("A tap on the floating button opens", Prefs.OPENS, prefs.opens(), new String[]{"Trackpad", "Keyboard and trackpad"});
         text("Holding the button opens the other one.", 13, dim, false);
         toggle("Keep a list of what I copy", Prefs.CLIPS, prefs.clips());
-        shots = toggle("Offer new screenshots to paste", Prefs.SHOTS, prefs.shots() && ClipStore.mayReadPhotos(this));
-        shots.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            public void onCheckedChanged(CompoundButton b, boolean v) {
-                prefs.set(Prefs.SHOTS, v);
-                if (v && !ClipStore.mayReadPhotos(SetupActivity.this)) requestPermissions(ClipStore.photoPermissions(), 1);
-            }
+        if (ClipStore.canAskForPhotos(this)) {
+            shots = toggle("Offer new screenshots to paste", Prefs.SHOTS, prefs.shots() && ClipStore.mayReadPhotos(this));
+            shots.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                public void onCheckedChanged(CompoundButton b, boolean v) {
+                    prefs.set(Prefs.SHOTS, v);
+                    if (v && !ClipStore.mayReadPhotos(SetupActivity.this)) requestPermissions(ClipStore.photoPermissions(), 1);
+                }
+            });
+            text("Needs Allow all for photos. It only looks for a screenshot from the last 3 minutes, when the keyboard opens.", 13, dim, false);
+        }
+        step(-1, "Privacy policy", "Palmrest collects nothing. This opens the full text in your browser.", new Runnable() {
+            public void run() { open(new Intent(Intent.ACTION_VIEW, Uri.parse("https://palmrest-keyboard.vercel.app/privacy"))); }
         });
-        text("Needs Allow all for photos. It only looks for a screenshot from the last 3 minutes, when the keyboard opens.", 13, dim, false);
         String v = "";
         try { v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) { }
         TextView t = text("Version " + v, 13, dim, false);
@@ -153,6 +161,9 @@ public final class SetupActivity extends Activity {
         if (i == null || !i.getBooleanExtra(SETTINGS, false)) return;
         page.post(new Runnable() { public void run() { page.scrollTo(0, settings.getTop() - px(16)); } });
     }
+
+    /** Android only greys out the pointer for apps that did not come from a store. */
+    private boolean fromPlay() { return "com.android.vending".equals(getPackageManager().getInstallerPackageName(getPackageName())); }
 
     private Switch shots;
 

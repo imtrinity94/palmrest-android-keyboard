@@ -101,6 +101,14 @@ final class ClipStore implements ClipboardManager.OnPrimaryClipChangedListener {
                 : new String[]{"android.permission.READ_EXTERNAL_STORAGE"};
     }
 
+    /** The version on Google Play cannot ask for photos at all. */
+    static boolean canAskForPhotos(Context c) {
+        try {
+            String[] all = c.getPackageManager().getPackageInfo(c.getPackageName(), PackageManager.GET_PERMISSIONS).requestedPermissions;
+            return all != null && java.util.Arrays.asList(all).contains(photoPermissions()[0]);
+        } catch (PackageManager.NameNotFoundException e) { return false; }
+    }
+
     static boolean mayReadPhotos(Context c) {
         return c.checkSelfPermission(photoPermissions()[0]) == PackageManager.PERMISSION_GRANTED;
     }

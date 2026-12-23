@@ -40,6 +40,10 @@ class PadHost implements BoardView.Host {
         return PointerService.instance != null && PointerService.instance.isOwnTouch(x, y);
     }
     public void openSetup() {
+        if (PointerService.waiting != null) {
+            ctx.startActivity(new Intent(ctx, ConsentActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return;
+        }
         ctx.startActivity(new Intent(ctx, SetupActivity.class).putExtra(SetupActivity.SETTINGS, pointerReady())
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
     }

@@ -166,10 +166,11 @@ public final class PalmrestIme extends InputMethodService {
         try {
             if (Build.VERSION.SDK_INT >= 30) {
                 Window.class.getMethod("setDecorFitsSystemWindows", boolean.class).invoke(w, !low);
-                Window.class.getMethod("setNavigationBarContrastEnforced", boolean.class).invoke(w, !low);
+                Window.class.getMethod("setNavigationBarContrastEnforced", boolean.class).invoke(w, !low && Build.VERSION.SDK_INT < 35);
             }
         } catch (Exception e) { low = false; }
         w.setNavigationBarColor(low ? 0 : c.bg);
+        board.keepFoot = Build.VERSION.SDK_INT >= 35;
         board.useLowStrip(low);
         View v = w.getDecorView();
         int light = 0x10; // View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
