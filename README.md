@@ -1,5 +1,7 @@
 # Palmrest
 
+**[Try it in your browser](https://palmrest-keyboard.vercel.app)**
+
 An Android keyboard for foldables and tablets with a trackpad beside the keys, so the mouse and the keyboard are on screen together.
 
 <a href="https://rookieenough.github.io/Orion-Data/app/?id=palmrest-android-keyboard"><img src="https://raw.githubusercontent.com/RookieEnough/Orion-Store/main/assets/orion-badge.png" height="60" alt="Get it on Orion Store"></a>
