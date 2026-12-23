@@ -29,8 +29,6 @@ adb shell input tap 450 1950; sleep 2; adb shell input swipe 1010 2050 1010 1800
 adb shell pkill -INT screenrecord; wait $REC; sleep 2; adb pull /sdcard/v.mp4 shots/consent.mp4
 # The pictures for the store page. Made-up people and messages only.
 adb root; adb wait-for-device; sleep 3
-adb shell 'echo "chrome --disable-fre --no-first-run --no-default-browser-check" > /data/local/tmp/chrome-command-line'
-adb shell am set-debug-app --persistent com.android.chrome; adb shell pm grant com.android.chrome android.permission.POST_NOTIFICATIONS
 V=$(curl -fsSL https://f-droid.org/api/v1/packages/com.termux | grep -oP '"suggestedVersionCode":\s*\K[0-9]+')
 curl -fsSL -o /tmp/termux.apk "https://f-droid.org/repo/com.termux_$V.apk" && adb install -r -g /tmp/termux.apk
 F=/data/data/$P/shared_prefs/palmrest.xml
@@ -39,17 +37,17 @@ adb emu sms send 5550104477 "Are you still coming to the library?"; adb emu sms 
 edit() { XY=$(dump | grep 'class="android.widget.EditText"' | tail -1 | grep -oE 'bounds="[^"]*"' | tr -c '0-9\n' ' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'); adb shell input tap ${XY:-$1 $2}; sleep 3; }
 swipe() { adb shell input swipe $1 $2 $3 $4 400; sleep 1; }
 sms() { adb shell am start -a android.intent.action.SENDTO -d "smsto:5550104477" >/dev/null; sleep 5; }
-web() { adb shell am start -a android.intent.action.VIEW -d "https://palmrest-keyboard.vercel.app" com.android.chrome >/dev/null; sleep 9; }
+web() { adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 5; } # not our website: Play does not allow pointing people to an APK elsewhere
 contact() { adb shell am start -a android.intent.action.INSERT -t vnd.android.cursor.dir/contact --es name "Asha" >/dev/null; sleep 5; [ -n "$(where "More details")" ] && tap "More details"; sleep 2; tap "Add phone"; tap "Phone"; sleep 2; }
 size() { adb shell wm size $1; adb shell wm density $2; sleep 5; }
 size 1080x1920 420
-sms; edit 520 1774; adb shell input text "On%smy%sway"; sleep 1; shot 30-phone-sms
+sms; adb shell input tap 1003 363; sleep 1; edit 520 1774; adb shell input text "On%smy%sway"; sleep 1; shot 30-phone-sms
 contact; shot 32-phone-numbers; sms; edit 520 1774
 adb shell input tap 845 1038; sleep 2; swipe 400 1300 300 1200; shot 31-phone-pad
 web; shot 33-phone-web; adb shell input tap 1040 1040; sleep 2; shot 34-phone-float
 app; shot 35-phone-app
 size 2560x1440 320
-sms; tap "Use Messages without"; sleep 3; sms; edit 1700 1340; shot 40-tablet-sms; swipe 2000 1100 1800 1000; shot 41-tablet-pointer
+sms; tap "Use Messages without"; sleep 3; sms; tap "OK"; edit 1700 1340; shot 40-tablet-sms; swipe 2000 1100 1800 1000; shot 41-tablet-pointer
 web; shot 42-tablet-web; adb shell input tap 2495 777; sleep 2; shot 43-tablet-float
 contact; shot 44-tablet-numbers
 size 1968x2184 420
