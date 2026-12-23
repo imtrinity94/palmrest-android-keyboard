@@ -222,13 +222,25 @@ public final class PointerService extends AccessibilityService {
     private void pulse() { if (pointer != null) pointer.pulse(); }
 
     void scrollPreview(float dx, float dy) {
+        BoardView e = boardUnderPointer();
+        if (e != null && e.emojiScroll(x - at[0], y - at[1], (dy - emojiDone) * 1.6f)) {   // our own list can follow live
+            emojiDone = dy;
+            overEmoji = true;
+            show();
+            return;
+        }
+        if (overEmoji) { emojiDone = 0; overEmoji = false; }
         scrollX = dx; scrollY = dy;
         show();
     }
 
+    private float emojiDone;
+    private boolean overEmoji;
+
     void scroll(float dx, float dy, long ms) {
         scrollX = scrollY = 0;
         show();
+        if (overEmoji) { overEmoji = false; emojiDone = 0; return; }
         // Mostly up and down or mostly sideways: keep it straight, so pages don't wobble.
         if (Math.abs(dy) > 1.7f * Math.abs(dx)) dx = 0;
         else if (Math.abs(dx) > 1.7f * Math.abs(dy)) dy = 0;

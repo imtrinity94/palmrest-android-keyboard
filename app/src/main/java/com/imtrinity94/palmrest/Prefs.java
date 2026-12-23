@@ -28,6 +28,19 @@ final class Prefs {
         p.edit().putFloat(wide ? "wideBX" : "coverBX", x).putFloat(wide ? "wideBY" : "coverBY", y).apply();
     }
     boolean low() { return p.getBoolean(LOW, true); }
+    java.util.List<String> recentEmoji() {
+        java.util.List<String> l = new java.util.ArrayList<String>();
+        for (String s : p.getString("recentEmoji", "").split(" ")) if (s.length() > 0) l.add(s);
+        return l;
+    }
+    void usedEmoji(String e) {
+        java.util.List<String> l = recentEmoji();
+        l.remove(e);
+        l.add(0, e);
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < l.size() && i < 32; i++) b.append(l.get(i)).append(' ');
+        p.edit().putString("recentEmoji", b.toString()).apply();
+    }
     boolean keepPad() { return p.getBoolean(KEEP, true); }
 
     /** Where the small pad was left, 0..1 across and down. Kept apart for the cover and the big screen. */

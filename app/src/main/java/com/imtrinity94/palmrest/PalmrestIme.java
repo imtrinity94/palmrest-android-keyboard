@@ -92,6 +92,7 @@ public final class PalmrestIme extends InputMethodService {
     }
 
     @Override public void onCreate() { super.onCreate(); live = this; prefs = new Prefs(this);
+        Emoji.load(this, new Runnable() { public void run() { if (board != null) board.buildEmoji(); } });
         store = new ClipStore(this, prefs, new Runnable() { public void run() { clipsChanged(); } });
     }
 
@@ -441,6 +442,13 @@ public final class PalmrestIme extends InputMethodService {
                 case Key.PAD: padOpen = !padOpen; view.setPadOpen(padOpen); break;
             }
             redraw();
+        }
+
+        @Override public void onEmoji(String s) {
+            if (nowhere()) return;
+            getCurrentInputConnection().commitText(s, 1);
+            prefs.usedEmoji(s);          // the Recent row changes the next time the page opens, not under the finger
+            afterKey();
         }
 
         private void show() { view.setClips(store.items, view.lay.strip ? store.fresh() : null); }

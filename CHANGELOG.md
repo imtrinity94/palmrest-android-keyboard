@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 (2026-12-23)
+
+- The emoji page now has every emoji the phone can show, in a scrolling list with categories and your recent ones first.
+- Hold a hand or person emoji to choose a skin tone.
+- With the pointer over the list, two fingers or the scroll strip scroll it live.
+
 ## 0.9.1 (2026-12-23)
 
 - New Dark theme: brighter grey keys on black, with round tools.

@@ -25,6 +25,8 @@ class PadHost implements BoardView.Host {
     public void onText(String s) { }
     public void onKey(int code) { }
     public void onSpaceHeld() { }
+    public void onEmoji(String s) { }
+    public java.util.List<String> recentEmoji() { return new Prefs(ctx).recentEmoji(); }
     public void onClip(Clip c) { }
     public void onClipHeld(Clip c) { }
     public boolean shifted() { return false; }

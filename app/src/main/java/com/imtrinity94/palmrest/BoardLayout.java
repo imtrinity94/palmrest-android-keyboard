@@ -14,12 +14,6 @@ final class BoardLayout {
     private static final String[] SYM = {"@#\u20B9_&-+()/", "%^={}[]<>\\", "*\"':;!?"};
     private static final String[] SYM2 = {"~`|\u2022\u221A\u03C0\u00F7\u00D7\u00A7\u2206",
             "$\u20AC\u00A3\u00A5\u00A2\u00B0\u00A9\u00AE\u2122\u2713", "\u00AB\u00BB\u2026\u2014\u2013\u00B1\u2248"};
-    private static final int[][] EMO = {
-            {0x1F602, 0x1F923, 0x1F60A, 0x1F60D, 0x1F618, 0x1F60E, 0x1F914, 0x1F609, 0x1F605, 0x1F642},
-            {0x1F62D, 0x1F622, 0x1F621, 0x1F631, 0x1F634, 0x1F644, 0x1F610, 0x1F62C, 0x1F973, 0x1F929},
-            {0x1F44D, 0x1F44E, 0x1F64F, 0x1F44F, 0x1F4AA, 0x1F44C, 0x1F91D, 0x1F44B, 0x1F91E, 0x1F918},
-            {0x2764, 0x1F494, 0x1F525, 0x1F389, 0x1F4AF, 0x2705, 0x1F680, 0x2B50, 0x1F381}};
-
     // in
     float width, height, density = 1;
     int page = LETTERS;
@@ -35,6 +29,7 @@ final class BoardLayout {
     boolean wide, hasPad;
     float padL, padT, padR, padB, gripB, buttonsT, stripL, divL, divR;
     float keysL, keysR;
+    float emoL, emoT, emoR, emoB;   // the scrolling emoji list
     float lowL, lowT, lowR, lowB;   // where the tools in the strip are
 
     void build() {
@@ -94,7 +89,17 @@ final class BoardLayout {
             place(r, y + 4 * h, y + 5 * h, 10);
             return;
         }
-        boolean laptop = wide && page != EMOJI;
+        emoL = keysL; emoR = keysR; emoT = y + 2 * d; emoB = y + 4 * h - 2 * d;
+        if (page == EMOJI) {
+            List<Key> r = new ArrayList<Key>();
+            r.add(new Key(Key.ABC, "ABC", null, 1.4f));
+            for (int i = 0; i < EmojiGrid.CATS; i++) r.add(new Key(Key.CAT + i, EmojiGrid.ICONS[i], null, .8f));
+            r.add(new Key(Key.BACKSPACE, "", null, 1.4f));
+            if (wide) r.add(new Key(Key.ENTER, "", null, 1.4f));
+            place(r, y + 4 * h, y + 5 * h, 0);
+            return;
+        }
+        boolean laptop = wide;
         List<List<Key>> page5 = laptop ? laptopRows() : pageRows();
         for (int i = 0; i < 5; i++) place(page5.get(i), y + i * h, y + (i + 1) * h, laptop ? 12 : 10);
     }
@@ -200,28 +205,16 @@ final class BoardLayout {
 
     private List<List<Key>> pageRows() {
         List<List<Key>> out = new ArrayList<List<Key>>();
-        if (page == EMOJI) {
-            for (int i = 0; i < 4; i++) {
-                List<Key> r = new ArrayList<Key>();
-                for (int cp : EMO[i]) {
-                    String s = new String(Character.toChars(cp));
-                    r.add(new Key(Key.TEXT, cp < 0x10000 ? s + "\uFE0F" : s, null, 1));
-                }
-                if (i == 3) r.add(new Key(Key.BACKSPACE, "", null, 1));
-                out.add(r);
-            }
-        } else {
-            String[] src = page == LETTERS ? ABC : page == SYMBOLS ? SYM : SYM2;
-            out.add(chars(DIGITS, null));
-            out.add(chars(src[0], page == LETTERS ? HINTS[0] : null));
-            out.add(chars(src[1], page == LETTERS ? HINTS[1] : null));
-            List<Key> r = chars(src[2], page == LETTERS ? HINTS[2] : null);
-            r.add(0, page == LETTERS ? new Key(Key.SHIFT, "", null, 1.5f)
-                    : page == SYMBOLS ? new Key(Key.MORE, "~\u20AC\u00B0", null, 1.5f)
-                    : new Key(Key.SYMBOLS, "?123", null, 1.5f));
-            r.add(new Key(Key.BACKSPACE, "", null, 1.5f));
-            out.add(r);
-        }
+        String[] src = page == LETTERS ? ABC : page == SYMBOLS ? SYM : SYM2;
+        out.add(chars(DIGITS, null));
+        out.add(chars(src[0], page == LETTERS ? HINTS[0] : null));
+        out.add(chars(src[1], page == LETTERS ? HINTS[1] : null));
+        List<Key> r = chars(src[2], page == LETTERS ? HINTS[2] : null);
+        r.add(0, page == LETTERS ? new Key(Key.SHIFT, "", null, 1.5f)
+                : page == SYMBOLS ? new Key(Key.MORE, "~\u20AC\u00B0", null, 1.5f)
+                : new Key(Key.SYMBOLS, "?123", null, 1.5f));
+        r.add(new Key(Key.BACKSPACE, "", null, 1.5f));
+        out.add(r);
         List<Key> last = new ArrayList<Key>();
         last.add(page == LETTERS ? new Key(Key.SYMBOLS, "?123", null, 1.5f) : new Key(Key.ABC, "ABC", null, 1.5f));
         last.add(new Key(Key.EMOJI, "", null, 1));

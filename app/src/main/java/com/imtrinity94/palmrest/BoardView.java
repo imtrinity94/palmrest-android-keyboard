@@ -17,6 +17,8 @@ final class BoardView extends View {
         void onText(String s);
         void onKey(int code);
         void onSpaceHeld();
+        void onEmoji(String s);
+        java.util.List<String> recentEmoji();
         void onClip(Clip c);
         void onClipHeld(Clip c);
         boolean shifted();
@@ -67,7 +69,7 @@ final class BoardView extends View {
         }
     }
 
-    private static final int FREE = 0, KEY = 1, PAD = 2, BUTTON = 3, GRIP = 4, DIVIDER = 5, SETUP = 6, BACK = 7, CLOSE = 8, KEYS = 9, STRIP = 10;
+    private static final int FREE = 0, KEY = 1, PAD = 2, BUTTON = 3, GRIP = 4, DIVIDER = 5, SETUP = 6, BACK = 7, CLOSE = 8, KEYS = 9, STRIP = 10, EMO = 11;
     private static final int MAX = 12;
 
     final BoardLayout lay = new BoardLayout();
@@ -97,6 +99,7 @@ final class BoardView extends View {
         d = c.getResources().getDisplayMetrics().density;
         lay.density = d;
         pad = new PadGesture(d, out);
+        emoji = new EmojiGrid(d);
     }
 
     void apply(Colors c, Prefs s) {
@@ -201,14 +204,14 @@ final class BoardView extends View {
 
     @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); requestApplyInsets(); }
 
-    void setPage(int page) { if (lay.page != page) { lay.page = page; relayout(); } }
+    void setPage(int page) { if (lay.page != page) { lay.page = page; if (page == BoardLayout.EMOJI) emoji.scrollTo(0); relayout(); } }
 
     void setPadOpen(boolean open) { lay.padOpen = open; relayout(); }
 
     void relayout() {
         lay.width = getWidth(); lay.height = getHeight();
         hover = null;
-        if (lay.width > 0) lay.build();
+        if (lay.width > 0) { lay.build(); buildEmoji(); }
         if (placed != null) post(placed);
         invalidate();
     }
@@ -222,6 +225,71 @@ final class BoardView extends View {
 
     @Override protected void onDetachedFromWindow() { cancelAll(); super.onDetachedFromWindow(); }
 
+    // ---- emoji list ----
+
+    private EmojiGrid emoji;
+    private float emoX, emoY, emoLast, emoSpeed;
+    private long emoAt;
+    private String emoDown;
+    private boolean emoDrag;
+    private final Runnable glide = new Runnable() {
+        public void run() {
+            if (Math.abs(emoSpeed) < .04f * d || !emoji.scrollBy(emoSpeed * 16)) { emoSpeed = 0; invalidate(); return; }
+            emoSpeed *= .95f;
+            invalidate();
+            postOnAnimation(this);
+        }
+    };
+
+    private boolean emojiPage() { return lay.page == BoardLayout.EMOJI && !(lay.hasPad && !lay.wide); }
+
+    void buildEmoji() {
+        if (emojiPage()) { emoji.build(lay.emoL, lay.emoT, lay.emoR, lay.emoB, host.recentEmoji()); invalidate(); }
+    }
+
+    /** Scrolls the list if the pointer is over it. */
+    boolean emojiScroll(float x, float y, float dy) {
+        if (!emojiPage() || !emoji.inside(x, y)) return false;
+        emoji.scrollBy(-dy);
+        invalidate();
+        return true;
+    }
+
+    private void emoPress(final int id, float x, float y, long t) {
+        target[id] = EMO;
+        removeCallbacks(glide);
+        emoDrag = Math.abs(emoSpeed) > .1f * d;       // a touch that stops a moving list picks nothing
+        emoSpeed = 0;
+        emoX = x; emoY = emoLast = y; emoAt = t;
+        emoDown = emoDrag || emoji.choosing() ? null : emoji.at(x, y);
+        if (emoDown != null) timer(id, 380, new Runnable() { public void run() {
+            if (emoDown != null && emoji.openTones(emoDown, emoX, emoY)) { used[id] = true; emoDown = null; buzz(); invalidate(); }
+        } });
+    }
+
+    private void emoMove(int id, float y, long t) {
+        if (used[id] || emoji.choosing()) return;
+        if (!emoDrag && Math.abs(y - emoY) > 8 * d) { emoDrag = true; emoDown = null; stop(id); emoLast = y; emoAt = t; return; }
+        if (!emoDrag) return;
+        float v = (emoLast - y) / Math.max(4, t - emoAt);
+        emoSpeed = emoSpeed * .4f + v * .6f;
+        emoji.scrollBy(emoLast - y);
+        emoLast = y; emoAt = t;
+        invalidate();
+    }
+
+    private void emoUp(int id, float x, float y, long t, boolean held) {
+        String e = emoDown;
+        emoDown = null;
+        if (held) return;                              // the finger that opened the skin tones
+        if (emoji.choosing()) e = emoji.pickTone(x, y);
+        else if (emoDrag) {
+            if (t - emoAt < 60 && Math.abs(emoSpeed) > .15f * d) postOnAnimation(glide); else emoSpeed = 0;
+            return;
+        }
+        if (e != null) { buzz(); host.onEmoji(e); }
+    }
+
     // ---- drawing ----
 
     @Override protected void onDraw(Canvas c) {
@@ -229,6 +297,13 @@ final class BoardView extends View {
         p.setColor(col.bg);
         c.drawRect(0, 0, getWidth(), getHeight(), p);
         for (java.util.List<Key> r : lay.rows) for (Key k : r) drawKey(c, k);
+        if (emojiPage()) {
+            if (emoji.ready()) emoji.draw(c, p, col, emoDown, emoX, emoY, normal);
+            else {
+                p.setTypeface(normal); p.setTextAlign(Paint.Align.CENTER); p.setTextSize(15 * d); p.setColor(col.dim);
+                c.drawText("Loading emoji", (lay.emoL + lay.emoR) / 2, (lay.emoT + lay.emoB) / 2, p);
+            }
+        }
         if (lay.page == BoardLayout.CLIPS && lay.clipCount == 0 && !(lay.hasPad && !lay.wide)) {
             p.setTypeface(normal); p.setTextAlign(Paint.Align.CENTER); p.setTextSize(15 * d); p.setColor(col.dim);
             c.drawText("What you copy will show up here", (lay.keysL + lay.keysR) / 2, getHeight() * .48f, p);
@@ -259,14 +334,17 @@ final class BoardView extends View {
         if (k.card()) { drawCard(c, k, down); return; }
         int state = k.code == Key.SHIFT ? host.shiftState() : k.code == Key.CAPS ? (host.shiftState() == 2 ? 2 : 0) : k.code == Key.CTRL ? host.ctrlState()
                 : k.code == Key.PAD && lay.padOpen ? 1 : 0;
-        boolean emoji = lay.page == BoardLayout.EMOJI && k.code == Key.TEXT && k.text.length() > 1;
+        boolean cat = k.code >= Key.CAT;
+        if (cat && emoji.ready() && emoji.category() == k.code - Key.CAT) state = 1;
         // In the soft theme a single Shift only fills its arrow, so it does not flash at every new sentence.
-        boolean on = state > 0 && !(col.soft && k.code == Key.SHIFT && state == 1);
+        boolean on = state > 0 && !cat && !(col.soft && k.code == Key.SHIFT && state == 1);
         boolean blue = col.accent != 0 && (on || k.code == Key.ENTER);
         boolean punct = col.soft && k.code == Key.TEXT && k.hint == null && lay.page == BoardLayout.LETTERS
                 && (k.text.equals(".") || k.text.equals(lay.commaKey));
         boolean bare = col.soft && k.tool && !down && !on;
-        if (!bare) {
+        if (cat && !down) {              // the category you are in gets a quiet background
+            if (state > 0) { p.setColor(col.key); round(c, k.l, k.t, k.r, k.b, 7 * d); }
+        } else if (!bare) {
             p.setColor(down ? col.pressed : blue ? col.accent : on ? col.text : k.tool && col.chip != 0 ? col.chip : k.special() || punct ? col.fn : col.key);
             boolean pill = k.tool && col.chip != 0 || col.soft && (k.code == Key.ENTER || k.code == Key.SYMBOLS || k.code == Key.ABC || k.tool);
             round(c, k.l, k.t, k.r, k.b, pill ? Math.min(k.b - k.t, k.r - k.l) / 2 : 7 * d);
@@ -282,7 +360,7 @@ final class BoardView extends View {
             return;
         }
         String s = k.code == Key.TEXT && host.shifted() && lay.page == BoardLayout.LETTERS ? k.text.toUpperCase(java.util.Locale.ENGLISH) : k.text;
-        float size = k.code == Key.TEXT ? Math.min(emoji ? 25 * d : 22 * d, h * .52f) : Math.min(13 * d, h * .44f);
+        float size = k.code == Key.TEXT ? Math.min(22 * d, h * .52f) : cat ? Math.min(17 * d, h * .42f) : Math.min(13 * d, h * .44f);
         p.setTypeface(k.code == Key.TEXT ? normal : medium);
         p.setTextAlign(Paint.Align.CENTER);
         p.setTextSize(size);
@@ -376,6 +454,12 @@ final class BoardView extends View {
     /** The pointer clicked here. True if that was ours to handle, false if the phone should get the touch. */
     boolean pointerPress(float x, float y, boolean held) {
         if (x < 0 || y < 0 || x >= getWidth() || y >= getHeight()) return false;
+        if (emojiPage() && emoji.inside(x, y)) {
+            String e = emoji.choosing() ? emoji.pickTone(x, y) : emoji.at(x, y);
+            if (e != null && !(held && emoji.openTones(e, x, y))) { buzz(); host.onEmoji(e); }
+            invalidate();
+            return true;
+        }
         Key k = pointed(x, y);
         if (k == null) return y <= getHeight() - lay.low;   // the pad must never click itself
         flash = k;
@@ -412,7 +496,8 @@ final class BoardView extends View {
                 for (int n = 0; n < e.getPointerCount(); n++) {
                     int id = e.getPointerId(n);
                     if (id >= MAX) continue;
-                    if (target[id] == PAD || target[id] == STRIP) pad.move(id, e.getX(n), e.getY(n), t);
+                    if (target[id] == EMO) emoMove(id, e.getY(n), t);
+                    else if (target[id] == PAD || target[id] == STRIP) pad.move(id, e.getX(n), e.getY(n), t);
                     else if (target[id] == GRIP) {
                         if (lay.panel) host.onDragPad(1, rawX(e, n), rawY(e, n));
                         else { gripNow = e.getX(n); invalidate(); }
@@ -462,6 +547,7 @@ final class BoardView extends View {
             invalidate();
             return;
         }
+        if (emojiPage() && emoji.inside(x, y)) { if (!has(EMO)) emoPress(id, x, y, t); invalidate(); return; }
         if (lay.inDivider(x, y)) { if (!has(DIVIDER)) target[id] = DIVIDER; invalidate(); return; }
         final Key k = lay.keyAt(x, y);
         if (k == null) return;
@@ -494,6 +580,7 @@ final class BoardView extends View {
             stop(id);
             target[id] = FREE; keys[id] = null;
             if (was == KEY && !done) fire(k);
+            else if (was == EMO) emoUp(id, x, y, t, done);
             else if (was == GRIP) dropGrip();
             else if (was == DIVIDER) host.onRatio(lay.ratio);
             else if (was == SETUP) host.openSetup();
@@ -525,6 +612,7 @@ final class BoardView extends View {
     private void fire(Key k) {
         if (k.code == Key.TEXT) host.onText(host.shifted() && lay.page == BoardLayout.LETTERS
                 ? k.text.toUpperCase(java.util.Locale.ENGLISH) : k.text);
+        else if (k.code >= Key.CAT) { removeCallbacks(glide); emoSpeed = 0; emoji.jump(k.code - Key.CAT); }
         else if (k.card()) { Clip q = clipOf(k); if (q != null) host.onClip(q); }
         else host.onKey(k.code);
     }
@@ -535,6 +623,7 @@ final class BoardView extends View {
 
     private void cancelAll() {
         if (lay.panel && has(GRIP)) host.onDragPad(2, 0, 0);
+        emoDown = null; emoDrag = false; emoSpeed = 0;
         for (int i = 0; i < MAX; i++) { stop(i); target[i] = FREE; keys[i] = null; }
         pad.cancel();
         invalidate();

@@ -45,4 +45,6 @@ Copied text is kept in memory only, 12 items at most, and is gone when the keybo
 
 ## Build
 
+The emoji list comes from Unicode through [unicode-emoji-json](https://github.com/muan/unicode-emoji-json) (MIT); `tools/make-emoji.py` rebuilds it.
+
 `gradle assembleRelease`, or `tools/build-offline.sh` on Ubuntu without access to Google's servers. The signing key in `signing/` is for personal builds: make a new private one, and remove this one from the history, before making this repo public.
