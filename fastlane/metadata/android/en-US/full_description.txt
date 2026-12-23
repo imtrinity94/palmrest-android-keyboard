@@ -8,4 +8,6 @@ Completely free and safe to use. No ads, no account and no internet permission, 
 - A small floating button opens the trackpad from any app
 - Auto, Light, Dark, AMOLED dark and Graphite themes
 
+Privacy policy: https://palmrest-keyboard.vercel.app/privacy
+
 Tested on the Galaxy Z Fold 7. Needs Android 9 or later.
