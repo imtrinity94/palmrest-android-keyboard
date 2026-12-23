@@ -1,0 +1,11 @@
+Palmrest is an Android keyboard for foldables and tablets with a trackpad beside the keys, so the mouse and the keyboard are on screen together.
+
+Completely free and safe to use. No ads, no account and no internet permission, and the code is open to all.
+
+- Trackpad on the right, on the left, or in the middle with the keys split for two thumbs
+- On the cover screen, one key swaps the keys for the trackpad
+- Tap to click, hold for a long press, flick two fingers to scroll
+- A small floating button opens the trackpad from any app
+- Auto, Light, Dark, AMOLED dark and Graphite themes
+
+Tested on the Galaxy Z Fold 7. Needs Android 9 or later.
