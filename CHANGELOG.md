@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.15.0 (2026-12-23)
+
+- A calmer normal keyboard. Esc, Tab, Ctrl, Caps, Undo, Cut and the second Shift are gone from it, and the letters are wider when unfolded. The arrows stay.
+- Esc, Tab, Ctrl, Caps and the second Shift are still in terminal mode. Hold the gear key to turn that on or off for the app you are in; the >_ key now shows only there.
+- On the cover screen, the down arrow in the top row is gone. Hold the trackpad key to leave just the small pad.
+- Tap Shift twice to keep capitals on.
+- Fixed: holding the gear key did nothing when it was in the strip below the keys.
+
 ## 0.14.0 (2026-12-23)
 
 - New terminal mode: a PC keyboard in the apps you choose, such as a terminal, an SSH app or a remote desktop. Everywhere else the keyboard stays as it was. Choose the apps in the settings, or press the new >_ key while typing in one. Holding the gear key does the same.

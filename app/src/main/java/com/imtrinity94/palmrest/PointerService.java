@@ -440,6 +440,13 @@ public final class PointerService extends AccessibilityService {
     private final class LowTouch extends View {
         private float x0, y0;
         private boolean tap;
+        private final Runnable held = new Runnable() { public void run() {   // holding the gear key turns terminal mode on or off
+            BoardView b = lowBoard;
+            if (!tap || b == null) return;
+            tap = false;
+            b.lowReleased();
+            b.pointerPress(x0 + b.lay.lowL, y0 + b.lay.lowT, true);
+        } };
 
         LowTouch(Context c) { super(c); }
 
@@ -451,15 +458,19 @@ public final class PointerService extends AccessibilityService {
                 case MotionEvent.ACTION_DOWN:
                     x0 = e.getX(); y0 = e.getY(); tap = true;
                     b.lowPressed(bx, by);
+                    removeCallbacks(held);
+                    postDelayed(held, 500);
                     break;
                 case MotionEvent.ACTION_MOVE:          // a swipe up from here is still the way home
                     if (tap && Math.hypot(e.getX() - x0, e.getY() - y0) > 14 * d) { tap = false; b.lowReleased(); }
                     break;
                 case MotionEvent.ACTION_UP:
+                    removeCallbacks(held);
                     b.lowReleased();
                     if (tap) b.pointerPress(x0 + b.lay.lowL, y0 + b.lay.lowT, false);
                     break;
                 case MotionEvent.ACTION_CANCEL:
+                    removeCallbacks(held);
                     tap = false;
                     b.lowReleased();
                     break;

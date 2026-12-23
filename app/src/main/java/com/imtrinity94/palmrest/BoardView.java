@@ -495,6 +495,8 @@ final class BoardView extends View {
         Clip q = clipOf(k);
         if (held && k.hint != null) host.onText(k.hint);
         else if (held && k.code == Key.SPACE) host.onSpaceHeld();
+        else if (held && k.code == Key.SETTINGS) host.onKey(Key.TERM);
+        else if (held && k.code == Key.PAD) host.onKey(Key.HIDE);
         else if (held && k.card() && k.code != Key.CHIP) { if (q != null) host.onClipHeld(q); }
         else fire(k);
         invalidate();
@@ -590,8 +592,8 @@ final class BoardView extends View {
         buzz();
         if (now.repeats() && now.swipe) {      // wait, as this may become a swipe
             timer(id, 380, new Runnable() { public void run() { if (keys[id] == now) { used[id] = true; fire(now); timer(id, 45, this); } } });
-        } else if (now.code == Key.SETTINGS) {
-            timer(id, 500, new Runnable() { public void run() { used[id] = true; buzz(); host.onKey(Key.TERM); } });
+        } else if (now.code == Key.SETTINGS || now.code == Key.PAD) {     // held: terminal mode, or just the small pad
+            timer(id, 500, new Runnable() { public void run() { used[id] = true; buzz(); host.onKey(now.code == Key.PAD ? Key.HIDE : Key.TERM); } });
         } else if (now.repeats()) {
             fire(now); used[id] = true;
             timer(id, 380, new Runnable() { public void run() { if (keys[id] == now) { fire(now); timer(id, 45, this); } } });

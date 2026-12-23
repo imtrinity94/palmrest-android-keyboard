@@ -7,8 +7,8 @@ import java.util.List;
 final class BoardLayout {
     static final int LETTERS = 0, SYMBOLS = 1, MORE = 2, EMOJI = 3, CLIPS = 4, CARDS = 6;
     static final int LEFT = 0, MIDDLE = 1, RIGHT = 2;
-    static final float MIN_MID = 0.22f, MAX_MID = 0.40f, LEFT_UNITS = 6.5f, RIGHT_UNITS = 6;
-    static final float LOW_MIN_DP = 36, LOW_SIDE_DP = 80, WIDE_DP = 560, STRIP_DP = 44, TOP_DP = 38, MIN_RATIO = 0.24f, MAX_RATIO = 0.50f;
+    static final float MIN_MID = 0.22f, MAX_MID = 0.40f, LEFT_UNITS = 5.5f, RIGHT_UNITS = 6, UNITS = 11;
+    static final float LOW_MIN_DP = 36, LOW_SIDE_DP = 80, WIDE_DP = 560, STRIP_DP = 44, TOP_DP = 38, TOOL_DP = 72, MIN_RATIO = 0.24f, MAX_RATIO = 0.50f;
 
     private static final String DIGITS = "1234567890";
     private static final String[] ABC = {"qwertyuiop", "asdfghjkl", "zxcvbnm"};
@@ -124,10 +124,10 @@ final class BoardLayout {
         boolean laptop = wide;
         List<List<Key>> page5 = pc ? pcRows() : laptop ? laptopRows() : pageRows();
         if (split) {
-            for (int i = 0; i < 5; i++) placeSplit(page5.get(i), (pc ? PC_HALF : HALF)[i], y + i * h, y + (i + 1) * h);
+            for (int i = 0; i < 5; i++) placeSplit(page5.get(i), pc ? PC_HALF[i] : HALF[i] + (page5.get(i).get(0).code == Key.GAP ? 1 : 0), y + i * h, y + (i + 1) * h);
             return;
         }
-        for (int i = 0; i < 5; i++) place(page5.get(i), y + i * h, y + (i + 1) * h, pc ? PC_UNITS : laptop ? 12 : 10);
+        for (int i = 0; i < 5; i++) place(page5.get(i), y + i * h, y + (i + 1) * h, pc ? PC_UNITS : laptop ? UNITS : 10);
     }
 
     boolean hasLowRow() { return !panel && low >= LOW_MIN_DP * density; }
@@ -143,15 +143,15 @@ final class BoardLayout {
             r.add(new Key(Key.SETTINGS, "", null, 1));
             r.add(new Key(Key.TERM, "", null, 1));
         } else {
-            r.add(new Key(Key.UNDO, "Undo", null, 1));
-            r.add(new Key(Key.CUT, "Cut", null, 1));
             r.add(new Key(Key.COPY, "Copy", null, 1));
             r.add(new Key(Key.PASTE, "Paste", null, 1));
             r.add(new Key(Key.SETTINGS, "", null, 1));
-            r.add(new Key(Key.TERM, "", null, 1));
         }
         float l = keysL, rt = keysR;
-        keysL = LOW_SIDE_DP * density; keysR = width - LOW_SIDE_DP * density;
+        float sum = 0;
+        for (Key k : r) sum += k.weight;
+        float side = Math.max(LOW_SIDE_DP * density, (width - sum * TOOL_DP * density) / 2);   // a few keys stay together in the middle
+        keysL = side; keysR = width - side;
         for (Key k : r) k.tool = true;
         place(r, t, b, 0);
         lowL = r.get(0).l; lowR = r.get(r.size() - 1).r; lowT = t; lowB = b;
@@ -175,13 +175,10 @@ final class BoardLayout {
         }
         r.add(new Key(Key.EMOJI, "", null, 1));
         r.add(new Key(Key.CLIPS, "", null, 1));
-        r.add(new Key(Key.UNDO, "Undo", null, 1.2f));
-        r.add(new Key(Key.CUT, "Cut", null, 1.2f));
         r.add(new Key(Key.COPY, "Copy", null, 1.2f));
         r.add(new Key(Key.PASTE, "Paste", null, 1.2f));
         r.add(new Key(Key.MIC, "", null, 1));
         r.add(new Key(Key.SETTINGS, "", null, 1));
-        r.add(new Key(Key.TERM, "", null, 1));
         r.add(new Key(Key.HIDE, "", null, 1));
     }
 
@@ -270,7 +267,7 @@ final class BoardLayout {
         stripL = r - 36 * density; // one-finger scrolling, right of this line
     }
 
-    /** Unfolded: tools only, since the laptop keys sit around the letters. Cover: the laptop keys, as there is no room below. */
+    /** Unfolded: the tools, if there is no room below. Cover: arrows and the pad key, or in terminal mode Esc, Tab, Ctrl and Alt too. */
     private void addTopRow(float t, float b) {
         List<Key> r = new ArrayList<Key>();
         if (wide) tools(r);
@@ -286,17 +283,17 @@ final class BoardLayout {
             r.add(new Key(Key.PAD, "", null, 1));
             r.add(new Key(Key.HIDE, "", null, 1));
         } else {
-            r.add(new Key(Key.ESC, "Esc", null, 1.1f));
-            r.add(new Key(Key.TAB, "Tab", null, 1.1f));
-            r.add(new Key(Key.CTRL, "Ctrl", null, 1.1f));
             r.add(new Key(Key.LEFT, "", null, 1));
             r.add(new Key(Key.UP, "", null, 1));
             r.add(new Key(Key.DOWN, "", null, 1));
             r.add(new Key(Key.RIGHT, "", null, 1));
+            if (!hasLowRow()) {
+                r.add(new Key(Key.COPY, "Copy", null, 1));
+                r.add(new Key(Key.PASTE, "Paste", null, 1));
+                r.add(new Key(Key.SETTINGS, "", null, 1));
+            }
             r.add(new Key(Key.MIC, "", null, 1));
-            if (!hasLowRow()) r.add(new Key(Key.SETTINGS, "", null, 1));
-            r.add(new Key(Key.PAD, "", null, 1.1f));
-            r.add(new Key(Key.HIDE, "", null, 1));
+            r.add(new Key(Key.PAD, "", null, 1));
         }
         if (split) {
             for (Key k : r) k.tool = true;
@@ -308,39 +305,35 @@ final class BoardLayout {
     }
 
     /**
-     * The laptop arrangement, 12 units wide. Each letter row starts half a unit further in than the one above,
-     * and Up sits exactly over Down.
+     * The unfolded arrangement, 11 units wide: letters, digits and arrows, with Up exactly over Down.
+     * Esc, Tab, Ctrl and the rest of a laptop's keys are only in terminal mode.
      */
     private List<List<Key>> laptopRows() {
         boolean abc = page == LETTERS;
         String[] src = abc ? ABC : page == SYMBOLS ? SYM : SYM2;
         List<List<Key>> out = new ArrayList<List<Key>>();
         List<Key> r = chars(DIGITS, abc ? "!@#$%^&*()" : null);
-        r.add(0, new Key(Key.ESC, "Esc", null, 1));
         r.add(new Key(Key.BACKSPACE, "", null, 1));
         out.add(r);
         r = chars(src[0], abc ? HINTS[0] : null);
-        r.add(0, new Key(Key.TAB, "Tab", null, 1));
         r.add(abc ? new Key(Key.TEXT, "-", "_", 1) : new Key(Key.TEXT, page == SYMBOLS ? "|" : "\u221E", null, 1));
         out.add(r);
         r = chars(src[1], abc ? HINTS[1] : null);
-        float side = (12 - r.size()) / 2f;
-        r.add(0, new Key(Key.CAPS, "Caps", null, side));
-        r.add(new Key(Key.ENTER, "", null, side));
+        if (r.size() == 9) r.add(0, new Key(Key.GAP, "", null, .5f));
+        r.add(new Key(Key.ENTER, "", null, r.size() == 10 && abc ? 1.5f : 1));
         out.add(r);
         r = chars(src[2], abc ? HINTS[2] : null);
-        r.add(0, abc ? new Key(Key.SHIFT, "", null, 2) : page == SYMBOLS ? new Key(Key.MORE, "~\u20AC\u00B0", null, 2)
-                : new Key(Key.SYMBOLS, "?123", null, 2));
+        r.add(0, abc ? new Key(Key.SHIFT, "", null, 1) : page == SYMBOLS ? new Key(Key.MORE, "~\u20AC\u00B0", null, 1)
+                : new Key(Key.SYMBOLS, "?123", null, 1));
         r.add(abc ? new Key(Key.TEXT, "/", "?", 1) : new Key(Key.TEXT, page == SYMBOLS ? "$" : "\u00B5", null, 1));
         r.add(new Key(Key.UP, "", null, 1));
-        r.add(new Key(Key.SHIFT, "", null, 1));
+        r.add(new Key(Key.GAP, "", null, 1));
         out.add(r);
         r = new ArrayList<Key>();
-        r.add(new Key(Key.CTRL, "Ctrl", null, 1));
-        r.add(abc ? new Key(Key.SYMBOLS, "?123", null, 1.25f) : new Key(Key.ABC, "ABC", null, 1.25f));
+        r.add(abc ? new Key(Key.SYMBOLS, "?123", null, 1.5f) : new Key(Key.ABC, "ABC", null, 1.5f));
         r.add(new Key(Key.TEXT, commaKey, null, 1));
         r.add(new Key(Key.TEXT, "@", null, 1));
-        r.add(new Key(Key.SPACE, " ", null, 3.75f));
+        r.add(new Key(Key.SPACE, " ", null, 3.5f));
         r.add(new Key(Key.TEXT, ".", null, 1));
         r.add(new Key(Key.LEFT, "", null, 1));
         r.add(new Key(Key.DOWN, "", null, 1));
@@ -395,11 +388,11 @@ final class BoardLayout {
     }
 
     /** How many keys of each row belong to the left hand. */
-    private static final int[] HALF = {6, 6, 6, 5, 5};
+    private static final int[] HALF = {5, 5, 5, 5, 4};
 
     private void placeSplit(List<Key> r, int n, float t, float b) {
         for (int i = 0; i < r.size(); i++) if (r.get(i).code == Key.SPACE) {   // a space bar for each thumb
-            r.set(i, new Key(Key.SPACE, " ", null, pc ? 3 : LEFT_UNITS - 4.25f));
+            r.set(i, new Key(Key.SPACE, " ", null, pc ? 3 : LEFT_UNITS - 3.5f));
             r.add(i + 1, new Key(Key.SPACE, " ", null, pc ? 4 : 2));
             break;
         }
@@ -441,6 +434,7 @@ final class BoardLayout {
         Key hit = null;
         best = Float.MAX_VALUE;
         for (Key k : row) {
+            if (k.code == Key.GAP && page != CLIPS) continue;   // empty room belongs to the key beside it
             float dx = x < k.l ? k.l - x : x > k.r ? x - k.r : 0;
             if (dx < best) { best = dx; hit = k; }
         }

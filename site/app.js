@@ -10,7 +10,6 @@
     left: '<path d="M19 12H5M10 7l-5 5 5 5"/>', right: '<path d="M5 12h14M14 7l5 5-5 5"/>', up: '<path d="M12 19V5M7 10l5-5 5 5"/>', down: '<path d="M12 5v14M7 14l5 5 5-5"/>',
     smile: '<circle cx="12" cy="12" r="9"/><path d="M8 14c1.5 3 6.500 3 8 0M9 9.300v.1M15 9.300v.1"/>', clip: '<path d="M6 5h12v16H6zM9 4h6M9 11h6M9 15h6"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11c0 8 12 8 12 0M12 17.500V21"/>',
     gear: '<circle cx="12" cy="12" r="2.700"/><circle cx="12" cy="12" r="6.500"/><path d="M12 5.500V3M12 21v-2.500M5.500 12H3M21 12h-2.500M7.400 7.400L5.600 5.600M18.400 18.400l-1.800-1.800M16.600 7.400l1.800-1.800M5.600 18.400l1.800-1.800"/>',
-    term: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9.500l3 2.500-3 2.500M13 15h4"/>',
     pad: '<rect x="3" y="4.500" width="18" height="15" rx="2.500"/><path d="M3 14.500h18M12 14.500v5"/>', up2: '<path d="M6 15l6-6 6 6"/>', down2: '<path d="M6 9l6 6 6-6"/>'
   };
   function svg(n) { return '<svg viewBox="0 0 24 24">' + ICON[n] + '</svg>'; }
@@ -19,23 +18,25 @@
 
   // [id, width in key units]; the bar splits a row between two thumbs
   var WIDE = [
-    'esc:1 1:1 2:1 3:1 4:1 5:1 | 6:1 7:1 8:1 9:1 0:1 back:1', 'tab:1 q:1 w:1 e:1 r:1 t:1 | y:1 u:1 i:1 o:1 p:1 -:1',
-    'caps:1.5 a:1 s:1 d:1 f:1 g:1 | h:1 j:1 k:1 l:1 enter:1.5', 'shift:2 z:1 x:1 c:1 v:1 | b:1 n:1 m:1 /:1 up:1 shift2:1', 'ctrl:1 sym:1.25 ,:1 @:1 space:2.25 | space2:2 .:1 left:1 down:1 right:1'];
-  var TOOLS = 'smile:1 clip:1 undo:1.2 cut:1.2 copy:1.2 paste:1.2 mic:1 gear:1 term:1 pad:1';
+    '1:1 2:1 3:1 4:1 5:1 | 6:1 7:1 8:1 9:1 0:1 back:1', 'q:1 w:1 e:1 r:1 t:1 | y:1 u:1 i:1 o:1 p:1 -:1',
+    'gap:.5 a:1 s:1 d:1 f:1 g:1 | h:1 j:1 k:1 l:1 enter:1.5', 'shift:1 z:1 x:1 c:1 v:1 | b:1 n:1 m:1 /:1 up:1 gap:1', 'sym:1.5 ,:1 @:1 space:2 | space2:2 .:1 left:1 down:1 right:1'];
+  var WIDE5 = 'sym:1.5 ,:1 @:1 space:3.5 .:1 left:1 down:1 right:1';   // the last row when the space bar is in one piece
+  var TOOLS = 'smile:1 clip:1 copy:1.2 paste:1.2 mic:1 gear:1 pad:1';
   var COVER = ['1:1 2:1 3:1 4:1 5:1 6:1 7:1 8:1 9:1 0:1', 'q:1 w:1 e:1 r:1 t:1 y:1 u:1 i:1 o:1 p:1', 'a:1 s:1 d:1 f:1 g:1 h:1 j:1 k:1 l:1',
     'shift:1.5 z:1 x:1 c:1 v:1 b:1 n:1 m:1 back:1.5', 'sym:1.25 smile:.9 clip:.9 ,:.9 @:.9 space:3 .:.9 enter:1.25'];
-  var TOP = 'esc:1.1 tab:1.1 ctrl:1.1 left:1 up:1 down:1 right:1 mic:1 swap:1.2', LOW = 'undo:1 cut:1 copy:1 paste:1 gear:1 term:1';
+  var TOP = 'left:1 up:1 down:1 right:1 mic:1 swap:1', LOW = 'copy:1 paste:1 gear:1';
+  function aside(s, W, d) { var n = 0; row(s).forEach(function (k) { n += k[1]; }); return Math.max(80 * d, (W - n * 72 * d) / 2); }   // a few tools stay together in the middle
   function row(s) { return s.split(' ').filter(function (x) { return x !== '|'; }).map(function (x) { var i = x.lastIndexOf(':'); return [x.slice(0, i), +x.slice(i + 1)]; }); }
 
-  var NAMES = { esc: 'Esc', tab: 'Tab', caps: 'Caps', ctrl: 'Ctrl', sym: '?123', undo: 'Undo', cut: 'Cut', copy: 'Copy', paste: 'Paste' };
-  var ICONS = { back: 'back', enter: 'enter', shift: 'shift', shift2: 'shift', left: 'left', right: 'right', up: 'up', down: 'down', smile: 'smile', clip: 'clip', mic: 'mic', gear: 'gear', term: 'term', pad: 'pad', swap: 'pad' };
+  var NAMES = { sym: '?123', copy: 'Copy', paste: 'Paste' };
+  var ICONS = { back: 'back', enter: 'enter', shift: 'shift', shift2: 'shift', left: 'left', right: 'right', up: 'up', down: 'down', smile: 'smile', clip: 'clip', mic: 'mic', gear: 'gear', pad: 'pad', swap: 'pad' };
   var keys = {}, pad, emos, d = 1, wide = true;
-  var st = { pos: 2, shift: 0, ctrl: false, sym: false, page: 'keys', cover: true, small: false, sx: null, sy: null };
+  var st = { pos: 2, shift: 0, sym: false, page: 'keys', cover: true, small: false, sx: null, sy: null };
 
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; }
   function build() {
     var ids = {};
-    (WIDE.concat(TOOLS, COVER, TOP, LOW)).forEach(function (r) { row(r).forEach(function (k) { ids[k[0]] = 1; }); });
+    (WIDE.concat(TOOLS, COVER, TOP, LOW)).forEach(function (r) { row(r).forEach(function (k) { if (k[0] !== 'gap') ids[k[0]] = 1; }); });
     Object.keys(ids).forEach(function (id) {
       var b = el('button', 'k'); b.type = 'button'; b.tabIndex = -1; b.dataset.k = id;
       if (NAMES[id] || ICONS[id]) b.classList.add('fn');
@@ -54,14 +55,14 @@
       if (ICONS[id]) b.innerHTML = b.innerHTML || svg(ICONS[id]);
       else if (NAMES[id]) b.textContent = id === 'sym' && (st.sym || st.page === 'emoji') ? 'ABC' : NAMES[id];
       else if (one) { var c = st.sym && SYM[id] || (st.shift && letter ? id.toUpperCase() : id); b.textContent = c; if (!st.sym && HINT[id] && (wide || letter)) b.appendChild(el('small')).textContent = HINT[id]; }
-      b.classList.toggle('on', id.indexOf('shift') === 0 && st.shift > 0 || id === 'caps' && st.shift === 2 || id === 'ctrl' && st.ctrl || id === 'swap' && st.cover);
+      b.classList.toggle('on', id.indexOf('shift') === 0 && st.shift > 0 || id === 'swap' && st.cover);
     });
   }
-  function place(b, l, t, r, bt) { b.style.left = l + 'px'; b.style.top = t + 'px'; b.style.width = r - l + 'px'; b.style.height = bt - t + 'px'; b.classList.remove('gone'); }
+  function place(b, l, t, r, bt) { if (!b) return; b.style.left = l + 'px'; b.style.top = t + 'px'; b.style.width = r - l + 'px'; b.style.height = bt - t + 'px'; b.classList.remove('gone'); }
   function line(list, l, r, t, b, units, tool) {
     var sum = 0; list.forEach(function (k) { sum += k[1]; });
     var u = (r - l) / Math.max(units, sum), x = l + (r - l - sum * u) / 2;
-    list.forEach(function (k) { place(keys[k[0]], x + 2.5 * d, t + 3 * d, x + k[1] * u - 2.5 * d, b - 3 * d); keys[k[0]].classList.toggle('tool', !!tool); x += k[1] * u; });
+    list.forEach(function (k) { place(keys[k[0]], x + 2.5 * d, t + 3 * d, x + k[1] * u - 2.5 * d, b - 3 * d); if (keys[k[0]]) keys[k[0]].classList.toggle('tool', !!tool); x += k[1] * u; });
   }
   function layout(still) {
     var W = device.clientWidth;
@@ -76,7 +77,7 @@
       board.style.height = H + 'px';
       var pos = emoji && st.pos === 1 ? 2 : st.pos, gap = 14 * d, kl = p, kr = W - p, pl, pr;
       if (pos === 1) {
-        var pw = .3 * W, u = (kr - kl - pw - 2 * gap) / 12.5, a = kl + 6.5 * u, b2 = kr - 6 * u; pl = a + gap; pr = b2 - gap;
+        var pw = .3 * W, u = (kr - kl - pw - 2 * gap) / 11.5, a = kl + 5.5 * u, b2 = kr - 6 * u; pl = a + gap; pr = b2 - gap;
         WIDE.forEach(function (r, i) {
           var h = r.split(' | '), t = top + i * 50 * d, L = row(h[0]), R = row(h[1]), x = kl, sum = 0;
           L.forEach(function (k) { place(keys[k[0]], x + 2.5 * d, t + 3 * d, x + k[1] * u - 2.5 * d, t + 47 * d); x += k[1] * u; });
@@ -89,12 +90,12 @@
         WIDE.forEach(function (r, i) {
           var t = top + i * 50 * d;
           if (emoji && i < 4) return;
-          if (i === 4) r = 'ctrl:1 sym:1.25 ,:1 @:1 space:3.75 .:1 left:1 down:1 right:1';
-          line(row(r), kl, kr, t, t + 50 * d, 12);
+          if (i === 4) r = WIDE5;
+          line(row(r), kl, kr, t, t + 50 * d, 11);
         });
         if (!emoji) { var s = keys.space.style; place(keys.space2, parseFloat(s.left), parseFloat(s.top), parseFloat(s.left) + parseFloat(s.width), parseFloat(s.top) + parseFloat(s.height)); keys.space2.classList.add('gone'); }
       }
-      line(row(TOOLS), 80 * d, W - 80 * d, H - low, H - 12 * d, 0, true);
+      line(row(TOOLS), aside(TOOLS, W, d), W - aside(TOOLS, W, d), H - low, H - 12 * d, 0, true);
       if (st.small) {
         Object.keys(keys).forEach(function (k) { keys[k].classList.add('gone'); });
         var sw = 320 * d, sh = 225 * d, x0 = st.sx === null ? W - sw - 10 * d : st.sx, y0 = st.sy === null ? H - sh - 14 * d : st.sy;
@@ -108,7 +109,7 @@
       line(row(TOP), p, W - p, top, top + 40 * d, 0, true);
       var y = top + 40 * d;
       if (!st.cover) COVER.forEach(function (r, i) { if (!(emoji && i < 4)) line(row(r), p, W - p, y + i * 50 * d, y + (i + 1) * 50 * d, 10); });
-      line(row(LOW), 80 * d, W - 80 * d, H - low, H - 8 * d, 0, true);
+      line(row(LOW), aside(LOW, W, d), W - aside(LOW, W, d), H - low, H - 8 * d, 0, true);
       place(pad, p, y + 4 * d, W - p, bt); pad.classList.toggle('gone', !st.cover);
       place(emos, p, y, W - p, y + 200 * d);
     }
@@ -132,25 +133,19 @@
   }
   function put(c) { set(text + c); if (st.shift === 1) st.shift = 0; }
   function hit(id, hold) {
-    if (st.ctrl && /^[acvxz]$/.test(id)) { st.ctrl = false; id = { a: 'all', c: 'copy', v: 'paste', x: 'cut', z: 'undo' }[id]; if (id === 'all') id = ''; }
     if (id.length === 1) put(hold && HINT[id] ? HINT[id] : st.sym && SYM[id] || (st.shift && /[a-z]/.test(id) ? id.toUpperCase() : id));
     else if (id === 'space' || id === 'space2') put(' ');
     else if (id === 'back') set(Array.from(text).slice(0, -1).join(''));
     else if (id === 'enter') send();
     else if (id === 'shift' || id === 'shift2') st.shift = st.shift ? 0 : 1;
-    else if (id === 'caps') st.shift = st.shift === 2 ? 0 : 2;
-    else if (id === 'ctrl') st.ctrl = !st.ctrl;
     else if (id === 'sym') { if (st.page === 'emoji') { st.page = 'keys'; layout(); } else st.sym = !st.sym; }
     else if (id === 'smile') { st.page = st.page === 'emoji' ? 'keys' : 'emoji'; if (!wide) st.cover = false; layout(); }
     else if (id === 'swap') { st.cover = !st.cover; layout(); }
     else if (id === 'pad') { st.small = true; st.page = 'keys'; layout(); say('Just the trackpad. Drag it by its bar, or press Keys'); }
-    else if (id === 'undo') { if (past.length) { text = past.pop(); show(); } }
     else if (id === 'copy') { if (text) { clip = text; say('Copied'); } }
-    else if (id === 'cut') { if (text) { clip = text; set(''); say('Cut'); } }
     else if (id === 'paste') put(clip);
     else if (id === 'clip') { put(clip); say('In the app, this lists the last 12 things you copied'); }
-    else if (id === 'term') say('In the app, this gives the app you are in a PC keyboard');
-    else if (id === 'gear') say('In the app, this opens the Palmrest settings');
+    else if (id === 'gear') say('In the app, this opens the settings. Hold it for terminal mode');
     else if (id === 'mic') say('In the app, this starts your phone’s voice typing');
     faces();
   }
@@ -318,6 +313,7 @@
         var list = row(s), sum = 0; list.forEach(function (k) { sum += k[1]; });
         var w = (r - l) / Math.max(units, sum), x = l + (r - l - sum * w) / 2;
         list.forEach(function (k) {
+          if (k[0] === 'gap') { x += k[1] * w; return; }
           var id = k[0], n = el('span', 'k' + (NAMES[id] || ICONS[id] ? ' fn' : '') + (tool ? ' tool' : '') + (id === 'enter' || id === 'sym' ? ' ' + id : '') + (id === 'swap' && padOnly ? ' on' : ''));
           if (ICONS[id]) n.innerHTML = svg(ICONS[id]); else n.textContent = NAMES[id] || (id.indexOf('space') ? id : '');
           put(n, x + 2.5 * u, t + 3 * u, x + k[1] * w - 2.5 * u, bt - 3 * u); x += k[1] * w;
@@ -325,14 +321,14 @@
       }
       var pad2 = el('div', 'pad', '<div class="strip">' + svg('up2') + svg('down2') + '</div><div class="grip"></div><div class="pbs"><button type="button" tabindex="-1">Click</button><button type="button" tabindex="-1">Hold</button></div>');
       if (open) {
-        WIDE.forEach(function (r, i) { draw(i === 4 ? 'ctrl:1 sym:1.25 ,:1 @:1 space:3.75 .:1 left:1 down:1 right:1' : r, 5 * u, W * .64 - 14 * u, (6 + i * 50) * u, (56 + i * 50) * u, 12); });
-        draw(TOOLS, 80 * u, W - 80 * u, H - low, H - 12 * u, 0, true);
+        WIDE.forEach(function (r, i) { draw(i === 4 ? WIDE5 : r, 5 * u, W * .64 - 14 * u, (6 + i * 50) * u, (56 + i * 50) * u, 11); });
+        draw(TOOLS, aside(TOOLS, W, u), W - aside(TOOLS, W, u), H - low, H - 12 * u, 0, true);
         put(pad2, W * .64, 6 * u, W - 5 * u, H - low - 2 * u);
       } else {
         draw(TOP, 5 * u, W - 5 * u, 6 * u, 46 * u, 0, true);
         if (padOnly) put(pad2, 5 * u, 50 * u, W - 5 * u, H - low - 2 * u);
         else COVER.forEach(function (r, i) { draw(r, 5 * u, W - 5 * u, (46 + i * 50) * u, (96 + i * 50) * u, 10); });
-        draw(LOW, 80 * u, W - 80 * u, H - low, H - 8 * u, 0, true);
+        draw(LOW, aside(LOW, W, u), W - aside(LOW, W, u), H - low, H - 8 * u, 0, true);
       }
       return b;
     }

@@ -25,7 +25,7 @@ Open a Windows desktop in Microsoft's Windows App and use it like a laptop: poin
 
 ## Terminal mode
 
-A PC keyboard for terminals, SSH and remote desktops, only in the apps you choose. Tick them in the settings, or press the `>_` key while typing in one.
+A PC keyboard for terminals, SSH and remote desktops, only in the apps you choose. Tick them in the settings, or hold the gear key while typing in one. The normal keyboard leaves these keys out, so it stays simple.
 
 ![Terminal mode unfolded, with F1 to F12 and the symbols where a PC has them](docs/layout-terminal.png)
 
@@ -71,7 +71,7 @@ It needs Android 9 or later. The trackpad sits beside the keys on any screen at 
 | Drag the bar at the top of the pad | Moves the pad to the left, middle or right |
 | Drag the bar between pad and keys | Resizes |
 
-The key with a trackpad on it (the down arrow on the cover screen) leaves just a small pad, which you can drag anywhere by its top bar. The pad also stays if a click closes the keyboard. Its **Keys** button brings the keyboard back, even with no text box.
+The key with a trackpad on it (hold it on the cover screen) leaves just a small pad, which you can drag anywhere by its top bar. The pad also stays if a click closes the keyboard. Its **Keys** button brings the keyboard back, even with no text box.
 
 Android cancels an app's own touches while a real finger is on the screen. That is why scrolls and drags happen when you let go, not live.
 

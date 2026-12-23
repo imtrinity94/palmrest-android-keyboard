@@ -86,14 +86,14 @@ public final class SetupActivity extends Activity {
                 + "One finger on the strip at the right edge of the pad scrolls too, once you let go.\n"
                 + "Keep Click pressed and move to swipe or drag. Keep Hold pressed and move to select text or move an icon.\n"
                 + "Drag the small bar at the top of the pad to the left, middle or right. Drag the bar between pad and keys to resize.\n"
-                + "On the cover screen, the last key in the top row swaps the keys for the pad.\n"
-                + "The key with a trackpad on it (on the cover screen, the down arrow) leaves just the small pad. Drag it anywhere by the bar at its top. Its Keys button brings the keyboard back.\n"
+                + "On the cover screen, the trackpad key swaps the keys for the pad.\n"
+                + "The key with a trackpad on it leaves just the small pad. On the cover screen, hold it for that. Drag it anywhere by the bar at its top. Its Keys button brings the keyboard back.\n"
                 + "If a click closes the keyboard, the small pad stays too.\n"
                 + "On the emoji page, scroll or tap a category. Hold a hand or person for skin tones.\n"
                 + "The clipboard key shows what you copied. Tap to paste, hold to remove.\n"
                 + "The pointer can press the keyboard's own keys too. The key under it lights up.\n"
-                + "The gear key opens these settings.\n"
-                + "The key with >_ on it, or holding the gear key, turns terminal mode on or off for the app you are in. There, tap Ctrl, Alt or Shift for one key, or twice to keep it on. Tap Win twice for the Windows key by itself.\n"
+                + "The gear key opens these settings.\nTap Shift twice to keep capitals on.\n"
+                + "Hold the gear key to turn terminal mode on or off for the app you are in. It adds Esc, Tab, Ctrl, Alt and more. There, tap Ctrl, Alt or Shift for one key, or twice to keep it on. Tap Win twice for the Windows key by itself.\n"
                 + "Hold the space bar to change keyboards.", 15, ink, false);
 
         settings = heading("Settings");
