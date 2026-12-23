@@ -82,8 +82,13 @@ public final class PalmrestIme extends InputMethodService {
 
     static BoardView.Colors colors(Context c, Prefs p) {
         boolean night = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        if (p.theme() == 3) return BoardView.Colors.graphite();
-        return p.theme() == 1 || (p.theme() == 0 && night) ? BoardView.Colors.dark() : BoardView.Colors.light();
+        switch (p.theme()) {
+            case 1: return BoardView.Colors.amoled();
+            case 2: return BoardView.Colors.light();
+            case 3: return BoardView.Colors.graphite();
+            case 4: return BoardView.Colors.dark();
+            default: return night ? BoardView.Colors.dark() : BoardView.Colors.light();
+        }
     }
 
     @Override public void onCreate() { super.onCreate(); live = this; prefs = new Prefs(this);

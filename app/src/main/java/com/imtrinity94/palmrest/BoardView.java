@@ -38,8 +38,15 @@ final class BoardView extends View {
         int bg, key, fn, pressed, text, dim, pad, line;
         int accent, accentInk;    // Enter and keys that are switched on; 0 means plain black and white
         boolean soft;             // round Enter and ?123, and tools without key shapes
+        int chip;                 // round tools in this colour; 0 means they look like other keys
         boolean lightBar;         // dark system icons under the keyboard
         static Colors dark() {
+            Colors c = new Colors();
+            c.bg = 0xFF000000; c.key = 0xFF3A3A3C; c.fn = 0xFF171719; c.pressed = 0xFF636366; c.text = 0xFFFFFFFF;
+            c.dim = 0xFFB0B0B5; c.pad = 0xFF171719; c.line = 0xFF3A3A3C; c.chip = 0xFF2D2D2F;
+            return c;
+        }
+        static Colors amoled() {
             Colors c = new Colors();
             c.bg = 0xFF000000; c.key = 0xFF1D1D1F; c.fn = 0xFF0F0F10; c.pressed = 0xFF48484C; c.text = 0xFFF5F5F5;
             c.dim = 0xFF8E8E93; c.pad = 0xFF0C0C0D; c.line = 0xFF2C2C2F;
@@ -260,8 +267,8 @@ final class BoardView extends View {
                 && (k.text.equals(".") || k.text.equals(lay.commaKey));
         boolean bare = col.soft && k.tool && !down && !on;
         if (!bare) {
-            p.setColor(down ? col.pressed : blue ? col.accent : on ? col.text : k.special() || punct ? col.fn : col.key);
-            boolean pill = col.soft && (k.code == Key.ENTER || k.code == Key.SYMBOLS || k.code == Key.ABC || k.tool);
+            p.setColor(down ? col.pressed : blue ? col.accent : on ? col.text : k.tool && col.chip != 0 ? col.chip : k.special() || punct ? col.fn : col.key);
+            boolean pill = k.tool && col.chip != 0 || col.soft && (k.code == Key.ENTER || k.code == Key.SYMBOLS || k.code == Key.ABC || k.tool);
             round(c, k.l, k.t, k.r, k.b, pill ? Math.min(k.b - k.t, k.r - k.l) / 2 : 7 * d);
         }
         int ink = down ? col.text : blue ? col.accentInk : on ? col.bg : col.text;

@@ -17,7 +17,7 @@ final class Prefs {
     int speed() { return p.getInt(SPEED, 50); }        // 0..100
     int height() { return p.getInt(HEIGHT, 1); }       // 0 short, 1 normal, 2 tall
     boolean haptic() { return p.getBoolean(HAPTIC, true); }
-    int theme() { return p.getInt(THEME, 0); }         // 0 system, 1 black, 2 light, 3 graphite
+    int theme() { return p.getInt(THEME, 0); }         // 0 system, 1 AMOLED dark, 2 light, 3 graphite, 4 dark
     boolean clips() { return p.getBoolean(CLIPS, true); }
     boolean shots() { return p.getBoolean(SHOTS, false); }
     boolean button() { return p.getBoolean(BUTTON, true); }

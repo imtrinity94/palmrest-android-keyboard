@@ -100,7 +100,8 @@ public final class SetupActivity extends Activity {
         });
         col.addView(s, wide(8));
         choice("Keyboard height", Prefs.HEIGHT, prefs.height(), new String[]{"Short", "Normal", "Tall"});
-        choice("Colours", Prefs.THEME, prefs.theme(), new String[]{"Auto", "Black", "Light", "Graphite"});
+        choice("Theme", Prefs.THEME, prefs.theme(), new String[]{"Auto", "Light", "Dark", "AMOLED dark", "Graphite"}, new int[]{0, 2, 4, 1, 3});
+        text("Auto follows your phone: Light by day, Dark at night.", 13, dim, false);
         toggle("Use the strip below the keys", Prefs.LOW, prefs.low());
         toggle("Vibrate on key press", Prefs.HAPTIC, prefs.haptic());
         toggle("Keep the pad open when a click closes the keyboard", Prefs.KEEP, prefs.keepPad());
@@ -215,13 +216,21 @@ public final class SetupActivity extends Activity {
         return s;
     }
 
-    private void choice(String label, final String key, int now, String[] names) {
+    private void choice(String label, String key, int now, String[] names) {
+        int[] same = new int[names.length];
+        for (int i = 0; i < same.length; i++) same[i] = i;
+        choice(label, key, now, names, same);
+    }
+
+    /** values: what is stored for each name, so names can be reordered without changing anyone's choice. */
+    private void choice(String label, final String key, int now, String[] names, final int[] values) {
         TextView l = text(label, 16, ink, false);
         l.setPadding(0, px(12), 0, 0);
         LinearLayout row = new LinearLayout(this);
         final TextView[] all = new TextView[names.length];
         for (int i = 0; i < names.length; i++) {
             final int n = i;
+            if (i == 3) { col.addView(row, wide(8)); row = new LinearLayout(this); } // three to a line fits the cover screen
             TextView t = make(names[i], 14, ink, true);
             t.setPadding(px(14), px(10), px(14), px(10));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
@@ -229,12 +238,14 @@ public final class SetupActivity extends Activity {
             row.addView(t, lp);
             all[i] = t;
             t.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { 
-                prefs.set(key, n);
+                prefs.set(key, values[n]);
                 pick(all, n);
                 if (PointerService.instance != null) PointerService.instance.restyle();
             } });
         }
-        pick(all, now);
+        int at = 0;
+        for (int i = 0; i < values.length; i++) if (values[i] == now) at = i;
+        pick(all, at);
         col.addView(row, wide(8));
     }
 

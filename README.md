@@ -33,6 +33,10 @@ Android cancels an app's own touches while a real finger is on the screen. That 
 
 A small round button opens the trackpad from any app. In the Palmrest app you choose whether a tap opens just the trackpad or the whole keyboard with it; holding the button opens the other one. The trackpad works with any keyboard, but the keyboard option needs Palmrest to be the one in use.
 
+## Themes
+
+Auto, Light, Dark, AMOLED dark and Graphite. Auto follows the phone and uses Light or Dark.
+
 ## Privacy
 
 The app has no internet permission. The pointer service does not ask to read the screen. Nothing you type is stored.

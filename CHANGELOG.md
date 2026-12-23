@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1 (2026-12-23)
+
+- New Dark theme: brighter grey keys on black, with round tools.
+- The black theme is now called AMOLED dark. Auto uses the new Dark theme when the phone is in dark mode.
+
 ## 0.9.0 (2026-12-23)
 
 - New Graphite theme: soft dark grey keys, a round blue Enter key and tools without key shapes. Choose it under Colours.
