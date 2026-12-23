@@ -36,16 +36,26 @@ final class BoardView extends View {
 
     static final class Colors {
         int bg, key, fn, pressed, text, dim, pad, line;
+        int accent, accentInk;    // Enter and keys that are switched on; 0 means plain black and white
+        boolean soft;             // round Enter and ?123, and tools without key shapes
+        boolean lightBar;         // dark system icons under the keyboard
         static Colors dark() {
             Colors c = new Colors();
             c.bg = 0xFF000000; c.key = 0xFF1D1D1F; c.fn = 0xFF0F0F10; c.pressed = 0xFF48484C; c.text = 0xFFF5F5F5;
             c.dim = 0xFF8E8E93; c.pad = 0xFF0C0C0D; c.line = 0xFF2C2C2F;
             return c;
         }
+        static Colors graphite() {
+            Colors c = new Colors();
+            c.bg = 0xFF1E1F21; c.key = 0xFF38393B; c.fn = 0xFF454746; c.pressed = 0xFF5E6062; c.text = 0xFFE3E3E3;
+            c.dim = 0xFFB4B6B8; c.pad = 0xFF28292B; c.line = 0xFF404245;
+            c.accent = 0xFFA8C8FB; c.accentInk = 0xFF062D6E; c.soft = true;
+            return c;
+        }
         static Colors light() {
             Colors c = new Colors();
             c.bg = 0xFFE4E5E9; c.key = 0xFFFFFFFF; c.fn = 0xFFD2D4DA; c.pressed = 0xFFB4B7BF; c.text = 0xFF111113;
-            c.dim = 0xFF6A6C73; c.pad = 0xFFF1F2F5; c.line = 0xFFC3C6CE;
+            c.dim = 0xFF6A6C73; c.pad = 0xFFF1F2F5; c.line = 0xFFC3C6CE; c.lightBar = true;
             return c;
         }
     }
@@ -243,9 +253,18 @@ final class BoardView extends View {
         int state = k.code == Key.SHIFT ? host.shiftState() : k.code == Key.CAPS ? (host.shiftState() == 2 ? 2 : 0) : k.code == Key.CTRL ? host.ctrlState()
                 : k.code == Key.PAD && lay.padOpen ? 1 : 0;
         boolean emoji = lay.page == BoardLayout.EMOJI && k.code == Key.TEXT && k.text.length() > 1;
-        p.setColor(down ? col.pressed : state > 0 ? col.text : k.special() ? col.fn : col.key);
-        round(c, k.l, k.t, k.r, k.b, 7 * d);
-        int ink = state > 0 && !down ? col.bg : col.text;
+        // In the soft theme a single Shift only fills its arrow, so it does not flash at every new sentence.
+        boolean on = state > 0 && !(col.soft && k.code == Key.SHIFT && state == 1);
+        boolean blue = col.accent != 0 && (on || k.code == Key.ENTER);
+        boolean punct = col.soft && k.code == Key.TEXT && k.hint == null && lay.page == BoardLayout.LETTERS
+                && (k.text.equals(".") || k.text.equals(lay.commaKey));
+        boolean bare = col.soft && k.tool && !down && !on;
+        if (!bare) {
+            p.setColor(down ? col.pressed : blue ? col.accent : on ? col.text : k.special() || punct ? col.fn : col.key);
+            boolean pill = col.soft && (k.code == Key.ENTER || k.code == Key.SYMBOLS || k.code == Key.ABC || k.tool);
+            round(c, k.l, k.t, k.r, k.b, pill ? Math.min(k.b - k.t, k.r - k.l) / 2 : 7 * d);
+        }
+        int ink = down ? col.text : blue ? col.accentInk : on ? col.bg : col.text;
         float x = (k.l + k.r) / 2, y = (k.t + k.b) / 2, h = k.b - k.t;
         p.setColor(ink);
         if (state == 2) round(c, x - 7 * d, k.b - 5 * d, x + 7 * d, k.b - 3 * d, d);

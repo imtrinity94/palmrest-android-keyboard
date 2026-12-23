@@ -100,7 +100,7 @@ public final class SetupActivity extends Activity {
         });
         col.addView(s, wide(8));
         choice("Keyboard height", Prefs.HEIGHT, prefs.height(), new String[]{"Short", "Normal", "Tall"});
-        choice("Colours", Prefs.THEME, prefs.theme(), new String[]{"Same as phone", "Black", "Light"});
+        choice("Colours", Prefs.THEME, prefs.theme(), new String[]{"Auto", "Black", "Light", "Graphite"});
         toggle("Use the strip below the keys", Prefs.LOW, prefs.low());
         toggle("Vibrate on key press", Prefs.HAPTIC, prefs.haptic());
         toggle("Keep the pad open when a click closes the keyboard", Prefs.KEEP, prefs.keepPad());
@@ -228,7 +228,11 @@ public final class SetupActivity extends Activity {
             lp.rightMargin = px(8);
             row.addView(t, lp);
             all[i] = t;
-            t.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { prefs.set(key, n); pick(all, n); } });
+            t.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { 
+                prefs.set(key, n);
+                pick(all, n);
+                if (PointerService.instance != null) PointerService.instance.restyle();
+            } });
         }
         pick(all, now);
         col.addView(row, wide(8));

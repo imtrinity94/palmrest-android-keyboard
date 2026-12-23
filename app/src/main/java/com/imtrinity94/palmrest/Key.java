@@ -13,6 +13,7 @@ final class Key {
     final String hint;
     final float weight;
     float l, t, r, b;
+    boolean tool;   // in the tools row, which some themes draw without key shapes
 
     Key(int code, String text, String hint, float weight) {
         this.code = code; this.text = text; this.hint = hint; this.weight = weight;

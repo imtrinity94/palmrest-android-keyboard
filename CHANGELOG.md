@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0 (2026-12-23)
+
+- New Graphite theme: soft dark grey keys, a round blue Enter key and tools without key shapes. Choose it under Colours.
+- "Same as phone" is now called Auto.
+
 ## 0.8.1 (2026-12-22)
 
 - Fixed: the tools in the strip under the keys did not react to a finger, only to the pointer. If the pointer service is off, they go back above the keys.

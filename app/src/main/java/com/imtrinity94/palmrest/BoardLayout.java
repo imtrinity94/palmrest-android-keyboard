@@ -113,6 +113,7 @@ final class BoardLayout {
         }
         float l = keysL, rt = keysR;
         keysL = LOW_SIDE_DP * density; keysR = width - LOW_SIDE_DP * density;
+        for (Key k : r) k.tool = true;
         place(r, t, b, 0);
         lowL = r.get(0).l; lowR = r.get(r.size() - 1).r; lowT = t; lowB = b;
         keysL = l; keysR = rt;
@@ -152,6 +153,7 @@ final class BoardLayout {
             r.add(new Key(Key.PAD, "", null, 1.1f));
             r.add(new Key(Key.HIDE, "", null, 1));
         }
+        for (Key k : r) k.tool = true;
         place(r, t, b, 0);
     }
 

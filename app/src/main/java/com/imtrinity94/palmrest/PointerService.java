@@ -501,6 +501,9 @@ public final class PointerService extends AccessibilityService {
         try { wm.addView(b, lp); button = b; buttonAt = lp; } catch (RuntimeException ignored) { }
     }
 
+    /** After a change in the settings screen. */
+    void restyle() { removeButton(); updateButton(); }
+
     private void removeButton() {
         if (button == null) return;
         try { wm.removeView(button); } catch (RuntimeException ignored) { }

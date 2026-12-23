@@ -82,6 +82,7 @@ public final class PalmrestIme extends InputMethodService {
 
     static BoardView.Colors colors(Context c, Prefs p) {
         boolean night = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        if (p.theme() == 3) return BoardView.Colors.graphite();
         return p.theme() == 1 || (p.theme() == 0 && night) ? BoardView.Colors.dark() : BoardView.Colors.light();
     }
 
@@ -133,7 +134,7 @@ public final class PalmrestIme extends InputMethodService {
         board.useLowStrip(low);
         View v = w.getDecorView();
         int light = 0x10; // View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-        v.setSystemUiVisibility(c.bg == 0xFF000000 ? v.getSystemUiVisibility() & ~light : v.getSystemUiVisibility() | light);
+        v.setSystemUiVisibility(!c.lightBar ? v.getSystemUiVisibility() & ~light : v.getSystemUiVisibility() | light);
     }
 
     /** With swipe gestures the strip under a keyboard is mostly empty. With three buttons it is full. */
