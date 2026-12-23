@@ -5,6 +5,7 @@
 An Android keyboard for foldables and tablets with a trackpad beside the keys, so the mouse and the keyboard are on screen together.
 
 <a href="https://rookieenough.github.io/Orion-Data/app/?id=palmrest-android-keyboard"><img src="https://raw.githubusercontent.com/RookieEnough/Orion-Store/main/assets/orion-badge.png" height="60" alt="Get it on Orion Store"></a>
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/imtrinity94/palmrest-android-keyboard"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" height="60" alt="Add to Obtainium"></a>
 
 ![Palmrest on a Galaxy Z Fold 7](docs/screenshot-unfolded.jpg)
 
