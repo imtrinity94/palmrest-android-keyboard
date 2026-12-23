@@ -62,4 +62,4 @@ The first version on Google Play. A keyboard with a trackpad and mouse pointer, 
 
 ## Picture descriptions (140 at most each)
 
-See the file names in the pictures folder. Each description is in `alt-text.txt` beside them.
+They are in `alt-text.txt`.

@@ -1,0 +1,10 @@
+phone-1: An unfolded phone with a message open above the Palmrest keyboard, its trackpad beside the keys and a mouse pointer on screen.
+phone-2: A phone where the trackpad has replaced the keys below a message, with a mouse pointer above it.
+phone-3: The Palmrest keyboard on a phone, with a number row, letters and arrow keys, below a message.
+phone-4: A small floating trackpad over the phone's Settings, with a mouse pointer.
+phone-5: A terminal on an unfolded phone, with a PC keyboard layout and a trackpad.
+phone-6: A number pad below a phone number box.
+tablet-1: A tablet with messages open above the Palmrest keyboard and its trackpad.
+tablet-2: A small floating trackpad over Settings on a tablet, with a mouse pointer.
+tablet-3: A terminal on a tablet, with a PC keyboard layout and a trackpad.
+tablet-4: A number pad and trackpad below a phone number box on a tablet.
