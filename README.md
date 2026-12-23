@@ -19,6 +19,12 @@ On the cover screen, one key swaps the keys for the trackpad:
 
 <img src="docs/layout-cover.png" width="420" alt="The keyboard on the cover screen">
 
+## A Windows PC on your phone
+
+Open a Windows desktop in Microsoft's Windows App and use it like a laptop: point and click with the trackpad and type on the keys, with the desktop still in view. This is a real Windows Server desktop on a Galaxy Z Fold 7. The grey row above the keys belongs to the Windows App.
+
+![A Windows Server desktop above the Palmrest keyboard and trackpad](docs/remote-desktop.jpg)
+
 ## Devices
 
 | Device | Layout | Tested |
