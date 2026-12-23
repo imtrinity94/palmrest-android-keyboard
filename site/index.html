@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en" data-theme="amoled">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Palmrest: an Android keyboard with a trackpad</title>
+<meta name="description" content="A free Android keyboard for foldables and tablets with a trackpad and mouse pointer built in. Try it in your browser.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://SITE_HOST/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Palmrest: an Android keyboard with a trackpad">
+<meta property="og:description" content="Point, click and scroll in any app without putting the keyboard away. Free, for foldables and tablets.">
+<meta property="og:image" content="https://SITE_HOST/social.png">
+<meta property="og:url" content="https://SITE_HOST/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.png">
+<link rel="preload" href="/fonts/metropolis-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#features">Skip the demo</a>
+
+<header class="top">
+  <a class="brand" href="/"><img src="/icon.png" width="28" height="28" alt=""> Palmrest</a>
+  <nav><a href="#features">What it does</a><a href="#install">Set it up</a><a href="https://github.com/imtrinity94/palmrest-android-keyboard">Code</a></nav>
+</header>
+
+<main>
+<section class="hero">
+  <div class="say">
+    <h1>Your foldable already has room for a mouse.</h1>
+    <div class="lead">
+      <p>Palmrest is a free Android keyboard with a trackpad built in. Point, click and scroll in any app without putting the keyboard away.</p>
+      <p class="go"><a class="btn main" data-apk href="https://github.com/imtrinity94/palmrest-android-keyboard/releases/latest">Download the APK</a><span class="req">Android 9 or later</span></p>
+    </div>
+  </div>
+
+  <div class="device" id="device" role="group" aria-label="Working demo of the Palmrest keyboard and trackpad">
+    <div class="screen" id="screen">
+      <ul class="tasks" id="tasks" aria-label="Things to try">
+        <li data-t="move">Move the pointer with the pad</li>
+        <li data-t="type">Press a key with the pointer</li>
+        <li data-t="send">Send a message</li>
+        <li data-t="scroll">Scroll the chat</li>
+        <li data-t="place">Drag the bar on top of the pad</li>
+      </ul>
+      <div class="chat">
+        <div class="feed" id="feed" tabindex="0" aria-label="Chat">
+          <p>Where did the keyboard go?</p>
+          <p class="me">I hid it to tap a link.</p>
+          <p>And now you need it back.</p>
+          <p class="me">Every single time.</p>
+          <p>There is a trackpad next to it now.</p>
+          <p class="me">Next to the keys?</p>
+          <p>Move over it and see.</p>
+        </div>
+        <div class="write" id="write"><span id="text"></span><i class="caret" aria-hidden="true"></i><span class="ph" id="ph">Point at the keys to type</span><button type="button" id="send" tabindex="-1">Send</button></div>
+      </div>
+      <div class="themes" id="themes" role="group" aria-label="Theme">
+        <button type="button" data-set="light">Light</button>
+        <button type="button" data-set="dark">Dark</button>
+        <button type="button" data-set="amoled" aria-pressed="true">AMOLED dark</button>
+        <button type="button" data-set="graphite">Graphite</button>
+      </div>
+      <div class="toast" id="toast" role="status"></div>
+    </div>
+    <div class="board" id="board" aria-hidden="true"></div>
+    <svg class="pointer" id="pointer" viewBox="-2 -2 20 28" aria-hidden="true"><path d="M0 0V20.6L4.8 16.3 8.2 24 11.5 22.6 8.4 14.9 14.6 14.6Z"/></svg>
+  </div>
+  <p class="hint" id="hint">Move over the trackpad and click. The arrow is yours.</p>
+</section>
+
+<section class="features" id="features">
+  <h2>What it does</h2>
+  <p class="sub">Point at a block, or tap it, to play it again.</p>
+  <svg width="0" height="0" class="defs" aria-hidden="true"><symbol id="a" viewBox="-1 -1 17 27" overflow="visible"><path class="arrow" d="M0 0V20.6L4.8 16.3 8.2 24 11.5 22.6 8.4 14.9 14.6 14.6Z"/></symbol></svg>
+  <div class="keys">
+    <article class="cap w5" tabindex="0" data-a="press">
+      <svg viewBox="0 0 260 120" aria-hidden="true"><rect class="f" x="10" y="8" width="240" height="30" rx="7"/><text class="t tx1" x="22" y="29">h</text><text class="t tx2" x="33" y="29">i</text>
+      <g><rect class="k" x="38" y="52" width="40" height="40" rx="7"/><rect class="k k1" x="84" y="52" width="40" height="40" rx="7"/><rect class="k k2" x="130" y="52" width="40" height="40" rx="7"/><rect class="k" x="176" y="52" width="40" height="40" rx="7"/><text class="t c" x="58" y="78">g</text><text class="t c" x="104" y="78">h</text><text class="t c" x="150" y="78">i</text><text class="t c" x="196" y="78">j</text></g><use class="ptr" href="#a" x="0" y="0" width="15" height="24"/></svg>
+      <h3>Press keys with the pointer</h3><p>Need two letters? Point at them. Your hand stays on the pad.</p>
+    </article>
+    <article class="cap w4" tabindex="0" data-a="place">
+      <svg viewBox="0 0 260 120" aria-hidden="true"><g class="ga"><rect class="k" x="10" y="12" width="78" height="20" rx="5"/><rect class="k" x="10" y="36" width="78" height="20" rx="5"/><rect class="k" x="10" y="60" width="78" height="20" rx="5"/><rect class="k" x="10" y="84" width="78" height="20" rx="5"/></g><g class="gb"><rect class="k" x="92" y="12" width="78" height="20" rx="5"/><rect class="k" x="92" y="36" width="78" height="20" rx="5"/><rect class="k" x="92" y="60" width="78" height="20" rx="5"/><rect class="k" x="92" y="84" width="78" height="20" rx="5"/></g><g class="gp"><rect class="p" x="176" y="12" width="74" height="92" rx="9"/><rect class="i" x="203" y="19" width="20" height="3" rx="1.5"/></g></svg>
+      <h3>Left, middle or right</h3><p>Drag the pad where you want it. In the middle, the keys split for your thumbs.</p>
+    </article>
+    <article class="cap w3" tabindex="0" data-a="scroll">
+      <svg viewBox="0 0 180 120" aria-hidden="true"><clipPath id="c1"><rect x="10" y="10" width="92" height="100" rx="8"/></clipPath><rect class="f" x="10" y="10" width="92" height="100" rx="8"/><g clip-path="url(#c1)"><g class="list"><rect class="k" x="18" y="20" width="76" height="22" rx="5"/><rect class="k" x="18" y="48" width="60" height="22" rx="5"/><rect class="k" x="18" y="76" width="76" height="22" rx="5"/><rect class="k" x="18" y="104" width="52" height="22" rx="5"/><rect class="k" x="18" y="132" width="76" height="22" rx="5"/><rect class="i" x="18" y="160" width="68" height="22" rx="5"/></g></g><rect class="p" x="116" y="10" width="54" height="100" rx="9"/><path class="l" d="M148 20V100"/><circle class="i dot" cx="159" cy="84" r="6"/></svg>
+      <h3>Scroll with one finger</h3><p>Slide on the strip at the edge of the pad. The page moves when you lift.</p>
+    </article>
+
+    <article class="cap w3" tabindex="0" data-a="select">
+      <svg viewBox="0 0 180 120" aria-hidden="true"><rect class="hl" x="18" y="34" width="118" height="20" rx="3"/><text class="t" x="20" y="49">select this text</text><rect class="k" x="20" y="66" width="130" height="8" rx="4"/><rect class="k" x="20" y="82" width="92" height="8" rx="4"/><use class="ptr" href="#a" width="15" height="24"/></svg>
+      <h3>Drag and select</h3><p>Keep Hold pressed and move to select text or shift an icon.</p>
+    </article>
+    <article class="cap w5" tabindex="0" data-a="float">
+      <svg viewBox="0 0 260 120" aria-hidden="true"><rect class="f" x="10" y="8" width="240" height="104" rx="10"/><rect class="k" x="24" y="22" width="120" height="10" rx="5"/><rect class="k" x="24" y="40" width="90" height="10" rx="5"/><g class="fp"><rect class="p" x="150" y="50" width="88" height="54" rx="8"/><rect class="i" x="184" y="56" width="20" height="3" rx="1.5"/><path class="l" d="M150 88H238M194 88V104"/></g><g class="fb"><circle class="p" cx="226" cy="60" r="15"/><path class="s" d="M218 54H234V66H218ZM218 62H234M226 62V66"/></g></svg>
+      <h3>A trackpad from any app</h3><p>Tap the floating button and the pad opens alone. It works with whichever keyboard you use.</p>
+    </article>
+    <article class="cap w4" tabindex="0" data-a="clip">
+      <svg viewBox="0 0 260 120" aria-hidden="true"><rect class="f" x="10" y="8" width="240" height="26" rx="7"/><text class="t pasted" x="22" y="26">Meet at 4 pm</text><g class="chip"><rect class="k" x="10" y="44" width="240" height="26" rx="7"/><text class="t d" x="22" y="62">Paste</text><text class="t" x="66" y="62">Meet at 4 pm</text></g><rect class="k" x="10" y="80" width="56" height="30" rx="6"/><rect class="k" x="71" y="80" width="56" height="30" rx="6"/><rect class="k" x="132" y="80" width="56" height="30" rx="6"/><rect class="k" x="193" y="80" width="57" height="30" rx="6"/></svg>
+      <h3>Clipboard at hand</h3><p>What you just copied waits above the keys. Pictures and screenshots too.</p>
+    </article>
+
+    <article class="cap w4" tabindex="0" data-a="keys">
+      <svg viewBox="0 0 260 120" aria-hidden="true"><g class="kc"><rect class="k" x="40" y="30" width="84" height="56" rx="10"/><text class="t c b" x="82" y="64">Ctrl</text></g><g class="kv"><rect class="k" x="136" y="30" width="84" height="56" rx="10"/><text class="t c b" x="178" y="64">C</text></g></svg>
+      <h3>Laptop keys</h3><p>Ctrl, Tab, Esc, two Shifts and a full set of arrows. Ctrl+C does what you expect.</p>
+    </article>
+    <article class="cap w3" tabindex="0" data-a="emoji">
+      <svg viewBox="0 0 180 120" aria-hidden="true"><clipPath id="c2"><rect x="10" y="8" width="160" height="104" rx="8"/></clipPath><g clip-path="url(#c2)"><g class="emo"><text x="18" y="36">😀 😂 😍 😎</text><text x="18" y="74">👍 👋 🙏 💪</text><text x="18" y="112">🐶 🦊 🐼 🦉</text><text x="18" y="150">🍕 🥭 ☕ 🍰</text><text x="18" y="188">✈️ 🚲 🏔️ 🌙</text></g></g></svg>
+      <h3>Every emoji</h3><p>All of them, by category, with your recent ones first.</p>
+    </article>
+    <article class="cap w5" tabindex="0" data-a="cover">
+      <svg viewBox="0 0 260 120" aria-hidden="true"><rect class="f" x="82" y="4" width="96" height="112" rx="12"/><g class="ck"><rect class="k" x="90" y="60" width="24" height="14" rx="3"/><rect class="k" x="118" y="60" width="24" height="14" rx="3"/><rect class="k" x="146" y="60" width="24" height="14" rx="3"/><rect class="k" x="90" y="78" width="24" height="14" rx="3"/><rect class="k" x="118" y="78" width="24" height="14" rx="3"/><rect class="k" x="146" y="78" width="24" height="14" rx="3"/><rect class="k" x="90" y="96" width="80" height="14" rx="3"/></g><rect class="p cp" x="90" y="60" width="80" height="50" rx="7"/><rect class="k" x="90" y="16" width="60" height="7" rx="3.5"/><rect class="k" x="90" y="29" width="44" height="7" rx="3.5"/><use class="ptr" href="#a" width="15" height="24"/></svg>
+      <h3>Folded works too</h3><p>On the cover screen, one key swaps the keys for the pad and back.</p>
+    </article>
+
+    <a class="cap space" data-apk href="https://github.com/imtrinity94/palmrest-android-keyboard/releases/latest"><span>Download the APK</span></a>
+  </div>
+</section>
+
+<section class="plain" id="install">
+  <h2>Set it up in three steps</h2>
+  <ol>
+    <li><h3>Turn on the keyboard</h3><p>Install the APK, open Palmrest and switch it on. Android shows the same warning for every keyboard.</p></li>
+    <li><h3>Choose it</h3><p>Pick Palmrest as the keyboard to use.</p></li>
+    <li><h3>Turn on the pointer</h3><p>It is in Accessibility, under Installed apps. If the name is grey, tap it once, then open App info for Palmrest, tap the three dots and choose Allow restricted settings.</p></li>
+  </ol>
+</section>
+
+<section class="plain two">
+  <div>
+    <h2>It keeps to itself</h2>
+    <p>Palmrest has no internet permission, so nothing you type can leave through it. The pointer can touch the screen for you but never asks to read it. Copied text stays in memory and is gone when the keyboard restarts. Copied pictures stay in its private storage until you clear them.</p>
+  </div>
+  <div>
+    <h2>Where it runs</h2>
+    <table>
+      <tr><th scope="row">Galaxy Z Fold 7</th><td>Tested</td></tr>
+      <tr><th scope="row">Other foldables</th><td>Should work, not tested yet</td></tr>
+      <tr><th scope="row">Tablets</th><td>Should work, not tested yet</td></tr>
+      <tr><th scope="row">Ordinary phones</th><td>One key swaps keys and pad, not tested yet</td></tr>
+    </table>
+    <p><a href="https://github.com/imtrinity94/palmrest-android-keyboard/issues">Tell us how it runs on yours</a></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>Palmrest is free and open source under the MIT licence, made by <a href="https://github.com/imtrinity94">Mayank Goyal</a>.</p>
+  <p><a href="https://github.com/imtrinity94/palmrest-android-keyboard">Code on GitHub</a> <a href="https://github.com/imtrinity94/palmrest-android-keyboard/blob/main/CHANGELOG.md">What changed</a></p>
+</footer>
+<script src="/app.js" defer></script>
+</body>
+</html>
