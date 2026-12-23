@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.2 (2026-12-23)
+
+- Terminal mode sends its keys the way a plugged-in keyboard does, with each key's position on a PC keyboard. This is meant to help Ctrl shortcuts, Esc and the F keys in remote desktop apps.
+
 ## 0.16.1 (2026-12-23)
 
 - Unfolded, Tab is now a small key at the left edge, beside A and above Shift. Enter keeps its size.

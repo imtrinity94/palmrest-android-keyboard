@@ -16,6 +16,7 @@ import android.provider.Settings;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.view.KeyCharacterMap;
+import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.Window;
@@ -264,10 +265,60 @@ public final class PalmrestIme extends InputMethodService {
         win = 0;
     }
 
-    private static void one(InputConnection ic, long t, int action, int code, int meta) {
+    private void one(InputConnection ic, long t, int action, int code, int meta) {
         ic.sendKeyEvent(new KeyEvent(t, SystemClock.uptimeMillis(), action, code, 0, meta,
-                KeyCharacterMap.VIRTUAL_KEYBOARD, 0, KeyEvent.FLAG_SOFT_KEYBOARD | KeyEvent.FLAG_KEEP_TOUCH_MODE));
+                KeyCharacterMap.VIRTUAL_KEYBOARD, term ? scan(code) : 0,
+                term ? KeyEvent.FLAG_KEEP_TOUCH_MODE : KeyEvent.FLAG_SOFT_KEYBOARD | KeyEvent.FLAG_KEEP_TOUCH_MODE, InputDevice.SOURCE_KEYBOARD));
     }
+
+    /**
+     * Where the key sits on a PC keyboard (Linux key codes). Remote desktop apps can pass the position on to the PC,
+     * which is what shortcuts need, but only when the key press carries one, as those of a plugged-in keyboard do.
+     */
+    static int scan(int code) {
+        if (code >= KeyEvent.KEYCODE_A && code <= KeyEvent.KEYCODE_Z)
+            return LETTER_SCAN[code - KeyEvent.KEYCODE_A];
+        if (code >= KeyEvent.KEYCODE_1 && code <= KeyEvent.KEYCODE_9) return 2 + code - KeyEvent.KEYCODE_1;
+        if (code >= KeyEvent.KEYCODE_F1 && code <= KeyEvent.KEYCODE_F10) return 59 + code - KeyEvent.KEYCODE_F1;
+        switch (code) {
+            case KeyEvent.KEYCODE_0: return 11;
+            case KeyEvent.KEYCODE_F11: return 87;
+            case KeyEvent.KEYCODE_F12: return 88;
+            case KeyEvent.KEYCODE_ESCAPE: return 1;
+            case KeyEvent.KEYCODE_MINUS: return 12;
+            case KeyEvent.KEYCODE_EQUALS: return 13;
+            case KeyEvent.KEYCODE_DEL: return 14;
+            case KeyEvent.KEYCODE_TAB: return 15;
+            case KeyEvent.KEYCODE_LEFT_BRACKET: return 26;
+            case KeyEvent.KEYCODE_RIGHT_BRACKET: return 27;
+            case KeyEvent.KEYCODE_ENTER: return 28;
+            case KeyEvent.KEYCODE_CTRL_LEFT: return 29;
+            case KeyEvent.KEYCODE_SEMICOLON: return 39;
+            case KeyEvent.KEYCODE_APOSTROPHE: return 40;
+            case KeyEvent.KEYCODE_GRAVE: return 41;
+            case KeyEvent.KEYCODE_SHIFT_LEFT: return 42;
+            case KeyEvent.KEYCODE_BACKSLASH: return 43;
+            case KeyEvent.KEYCODE_COMMA: return 51;
+            case KeyEvent.KEYCODE_PERIOD: return 52;
+            case KeyEvent.KEYCODE_SLASH: return 53;
+            case KeyEvent.KEYCODE_ALT_LEFT: return 56;
+            case KeyEvent.KEYCODE_SPACE: return 57;
+            case KeyEvent.KEYCODE_MOVE_HOME: return 102;
+            case KeyEvent.KEYCODE_DPAD_UP: return 103;
+            case KeyEvent.KEYCODE_PAGE_UP: return 104;
+            case KeyEvent.KEYCODE_DPAD_LEFT: return 105;
+            case KeyEvent.KEYCODE_DPAD_RIGHT: return 106;
+            case KeyEvent.KEYCODE_MOVE_END: return 107;
+            case KeyEvent.KEYCODE_DPAD_DOWN: return 108;
+            case KeyEvent.KEYCODE_PAGE_DOWN: return 109;
+            case KeyEvent.KEYCODE_INSERT: return 110;
+            case KeyEvent.KEYCODE_FORWARD_DEL: return 111;
+            case KeyEvent.KEYCODE_META_LEFT: return 125;
+            default: return 0;
+        }
+    }
+
+    private static final int[] LETTER_SCAN = {30, 48, 46, 32, 18, 33, 34, 35, 23, 36, 37, 38, 50, 49, 24, 25, 16, 19, 31, 20, 22, 47, 17, 45, 21, 44};
 
     private int meta() {
         return (ctrl > 0 ? KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON : 0)
