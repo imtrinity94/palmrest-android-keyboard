@@ -31,7 +31,10 @@ class PadHost implements BoardView.Host {
     public void onClipHeld(Clip c) { }
     public boolean shifted() { return false; }
     public int shiftState() { return 0; }
+    public boolean symbolsShifted() { return false; }
     public int ctrlState() { return 0; }
+    public int altState() { return 0; }
+    public int winState() { return 0; }
     public boolean pointerReady() { return PointerService.instance != null; }
     public boolean isOwnTouch(float x, float y) {
         return PointerService.instance != null && PointerService.instance.isOwnTouch(x, y);

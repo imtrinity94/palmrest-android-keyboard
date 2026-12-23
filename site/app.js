@@ -10,6 +10,7 @@
     left: '<path d="M19 12H5M10 7l-5 5 5 5"/>', right: '<path d="M5 12h14M14 7l5 5-5 5"/>', up: '<path d="M12 19V5M7 10l5-5 5 5"/>', down: '<path d="M12 5v14M7 14l5 5 5-5"/>',
     smile: '<circle cx="12" cy="12" r="9"/><path d="M8 14c1.5 3 6.500 3 8 0M9 9.300v.1M15 9.300v.1"/>', clip: '<path d="M6 5h12v16H6zM9 4h6M9 11h6M9 15h6"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11c0 8 12 8 12 0M12 17.500V21"/>',
     gear: '<circle cx="12" cy="12" r="2.700"/><circle cx="12" cy="12" r="6.500"/><path d="M12 5.500V3M12 21v-2.500M5.500 12H3M21 12h-2.500M7.400 7.400L5.600 5.600M18.400 18.400l-1.800-1.800M16.600 7.400l1.800-1.800M5.600 18.400l1.800-1.800"/>',
+    term: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9.500l3 2.500-3 2.500M13 15h4"/>',
     pad: '<rect x="3" y="4.500" width="18" height="15" rx="2.500"/><path d="M3 14.500h18M12 14.500v5"/>', up2: '<path d="M6 15l6-6 6 6"/>', down2: '<path d="M6 9l6 6 6-6"/>'
   };
   function svg(n) { return '<svg viewBox="0 0 24 24">' + ICON[n] + '</svg>'; }
@@ -20,14 +21,14 @@
   var WIDE = [
     'esc:1 1:1 2:1 3:1 4:1 5:1 | 6:1 7:1 8:1 9:1 0:1 back:1', 'tab:1 q:1 w:1 e:1 r:1 t:1 | y:1 u:1 i:1 o:1 p:1 -:1',
     'caps:1.5 a:1 s:1 d:1 f:1 g:1 | h:1 j:1 k:1 l:1 enter:1.5', 'shift:2 z:1 x:1 c:1 v:1 | b:1 n:1 m:1 /:1 up:1 shift2:1', 'ctrl:1 sym:1.25 ,:1 @:1 space:2.25 | space2:2 .:1 left:1 down:1 right:1'];
-  var TOOLS = 'smile:1 clip:1 undo:1.2 cut:1.2 copy:1.2 paste:1.2 mic:1 gear:1 pad:1';
+  var TOOLS = 'smile:1 clip:1 undo:1.2 cut:1.2 copy:1.2 paste:1.2 mic:1 gear:1 term:1 pad:1';
   var COVER = ['1:1 2:1 3:1 4:1 5:1 6:1 7:1 8:1 9:1 0:1', 'q:1 w:1 e:1 r:1 t:1 y:1 u:1 i:1 o:1 p:1', 'a:1 s:1 d:1 f:1 g:1 h:1 j:1 k:1 l:1',
     'shift:1.5 z:1 x:1 c:1 v:1 b:1 n:1 m:1 back:1.5', 'sym:1.25 smile:.9 clip:.9 ,:.9 @:.9 space:3 .:.9 enter:1.25'];
-  var TOP = 'esc:1.1 tab:1.1 ctrl:1.1 left:1 up:1 down:1 right:1 mic:1 swap:1.2', LOW = 'undo:1 cut:1 copy:1 paste:1 gear:1';
+  var TOP = 'esc:1.1 tab:1.1 ctrl:1.1 left:1 up:1 down:1 right:1 mic:1 swap:1.2', LOW = 'undo:1 cut:1 copy:1 paste:1 gear:1 term:1';
   function row(s) { return s.split(' ').filter(function (x) { return x !== '|'; }).map(function (x) { var i = x.lastIndexOf(':'); return [x.slice(0, i), +x.slice(i + 1)]; }); }
 
   var NAMES = { esc: 'Esc', tab: 'Tab', caps: 'Caps', ctrl: 'Ctrl', sym: '?123', undo: 'Undo', cut: 'Cut', copy: 'Copy', paste: 'Paste' };
-  var ICONS = { back: 'back', enter: 'enter', shift: 'shift', shift2: 'shift', left: 'left', right: 'right', up: 'up', down: 'down', smile: 'smile', clip: 'clip', mic: 'mic', gear: 'gear', pad: 'pad', swap: 'pad' };
+  var ICONS = { back: 'back', enter: 'enter', shift: 'shift', shift2: 'shift', left: 'left', right: 'right', up: 'up', down: 'down', smile: 'smile', clip: 'clip', mic: 'mic', gear: 'gear', term: 'term', pad: 'pad', swap: 'pad' };
   var keys = {}, pad, emos, d = 1, wide = true;
   var st = { pos: 2, shift: 0, ctrl: false, sym: false, page: 'keys', cover: true, small: false, sx: null, sy: null };
 
@@ -148,6 +149,7 @@
     else if (id === 'cut') { if (text) { clip = text; set(''); say('Cut'); } }
     else if (id === 'paste') put(clip);
     else if (id === 'clip') { put(clip); say('In the app, this lists the last 12 things you copied'); }
+    else if (id === 'term') say('In the app, this gives the app you are in a PC keyboard');
     else if (id === 'gear') say('In the app, this opens the Palmrest settings');
     else if (id === 'mic') say('In the app, this starts your phone’s voice typing');
     faces();

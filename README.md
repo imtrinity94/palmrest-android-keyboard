@@ -7,7 +7,7 @@ An Android keyboard for foldables and tablets with a trackpad beside the keys, s
 <a href="https://rookieenough.github.io/Orion-Data/app/?id=palmrest-android-keyboard"><img src="https://raw.githubusercontent.com/RookieEnough/Orion-Store/main/assets/orion-badge.png" height="60" alt="Get it on Orion Store"></a>
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/imtrinity94/palmrest-android-keyboard"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" height="60" alt="Add to Obtainium"></a>
 
-![Palmrest on a Galaxy Z Fold 7](docs/screenshot-unfolded.jpg)
+![The trackpad moves the pointer to the Start button of a Windows desktop on a Galaxy Z Fold 7, and a click opens the Start menu](docs/windows.webp)
 
 ![The unfolded keyboard with the trackpad on the right](docs/layout.png)
 
@@ -21,9 +21,23 @@ On the cover screen, one key swaps the keys for the trackpad:
 
 ## A Windows PC on your phone
 
-Open a Windows desktop in Microsoft's Windows App and use it like a laptop: point and click with the trackpad and type on the keys, with the desktop still in view. This is a real Windows Server desktop on a Galaxy Z Fold 7. The grey row above the keys belongs to the Windows App.
+Open a Windows desktop in Microsoft's Windows App and use it like a laptop: point and click with the trackpad and type on the keys, with the desktop still in view. It is a real Windows Server desktop on a Galaxy Z Fold 7. The grey row above the keys belongs to the Windows App. The moving picture at the top is made from two screenshots of it.
 
-![A Windows Server desktop above the Palmrest keyboard and trackpad](docs/remote-desktop.jpg)
+## Terminal mode
+
+A PC keyboard for terminals, SSH and remote desktops, only in the apps you choose. Tick them in the settings, or press the `>_` key while typing in one.
+
+![Terminal mode unfolded, with F1 to F12 and the symbols where a PC has them](docs/layout-terminal.png)
+
+On the cover screen the letters keep their size, and two rows of extra keys sit above them. Swipe the second row for more: symbols, Home and End, then F1 to F12.
+
+<img src="docs/layout-terminal-cover.png" width="420" alt="Terminal mode on the cover screen">
+
+- Tap Ctrl, Alt or Shift for the next key only, or twice to keep it on. They combine, as in Ctrl+Shift+C.
+- Tap Win and then a key for a Windows shortcut, or Win twice for the Windows key by itself.
+- No automatic capitals, and no full stop from a double space.
+
+Which shortcuts work is up to the app: some ignore Alt, the Windows key or the F keys.
 
 ## Devices
 

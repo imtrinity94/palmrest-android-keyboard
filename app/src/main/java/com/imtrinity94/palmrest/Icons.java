@@ -76,6 +76,12 @@ final class Icons {
                     c.drawLine(x + dx * s * .75f, y + dy * s * .75f, x + dx * s, y + dy * s, p);
                 }
                 break;
+            case Key.TERM:
+                box.set(x - s * 1.1f, y - s * .85f, x + s * 1.1f, y + s * .85f);
+                c.drawRoundRect(box, s * .25f, s * .25f, p);
+                chevron(c, p, x - s * .15f, y - s * .05f, s * .38f, 1, 0);
+                c.drawLine(x + s * .15f, y + s * .4f, x + s * .65f, y + s * .4f, p);
+                break;
             case Key.PAD:
                 box.set(x - s * 1.1f, y - s * .8f, x + s * 1.1f, y + s * .8f);
                 c.drawRoundRect(box, s * .25f, s * .25f, p);

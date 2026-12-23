@@ -8,6 +8,8 @@
 
     <queries>
         <intent><action android:name="android.view.InputMethod" /></intent>
+        <!-- The apps on your home screen, for the terminal mode list. -->
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
     </queries>
 
     <application
@@ -27,6 +29,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name="com.imtrinity94.palmrest.TermAppsActivity"
+            android:exported="false"
+            android:label="Terminal mode"
+            android:resizeableActivity="true"
+            android:windowSoftInputMode="adjustResize" />
 
         <service
             android:name="com.imtrinity94.palmrest.PalmrestIme"

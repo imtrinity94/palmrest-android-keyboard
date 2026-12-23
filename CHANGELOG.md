@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.0 (2026-12-23)
+
+- New terminal mode: a PC keyboard in the apps you choose, such as a terminal, an SSH app or a remote desktop. Everywhere else the keyboard stays as it was. Choose the apps in the settings, or press the new >_ key while typing in one. Holding the gear key does the same.
+- Unfolded, it has the layout of a PC keyboard: F1 to F12, Del, and every symbol where a PC has it, with Shift for the second one. Home, End, PgUp, PgDn and Ins are in the row of tools.
+- On the cover screen the letters stay the same size, with two rows of extra keys above them. Swipe the second row, or tap its last key, for symbols, Home and End, and F1 to F12.
+- Ctrl, Alt and Shift work for one key, or stay on after a double tap, and can be combined. Tap Win and then a key for a Windows shortcut, or tap Win twice for the Windows key by itself.
+- Terminal mode never adds capitals or full stops by itself, and Ctrl+C, Ctrl+Z and the others always reach the app.
+
 ## 0.13.0 (2026-12-23)
 
 - Keyboard height is now set separately for the cover screen (or an ordinary phone) and for the unfolded screen, with two new sizes: Extra short and Extra tall. The unfolded screen keeps your present height until you change it.

@@ -23,7 +23,10 @@ final class BoardView extends View {
         void onClipHeld(Clip c);
         boolean shifted();
         int shiftState();   // 0 off, 1 next letter, 2 locked
+        boolean symbolsShifted();   // Shift is on, and not just Caps
         int ctrlState();
+        int altState();
+        int winState();
         boolean pointerReady();
         boolean isOwnTouch(float rawX, float rawY);
         void openSetup();
@@ -89,6 +92,7 @@ final class BoardView extends View {
     private final int[] target = new int[MAX];
     private final Key[] keys = new Key[MAX];
     private final boolean[] used = new boolean[MAX];   // the key already did its job
+    private final float[] startX = new float[MAX];
     private final Runnable[] timers = new Runnable[MAX];
     private float gripFrom, gripNow;
     private final int[] loc = new int[2];
@@ -206,6 +210,22 @@ final class BoardView extends View {
     @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); requestApplyInsets(); }
 
     void setPage(int page) { if (lay.page != page) { lay.page = page; if (page == BoardLayout.EMOJI) emoji.scrollTo(0); relayout(); } }
+
+    /** Terminal mode on or off. It needs more height, so the keyboard is measured again. */
+    void setTerm(boolean on) {
+        if (lay.term == on) return;
+        lay.term = on; lay.extra = 0;
+        if (lay.page != BoardLayout.LETTERS) lay.page = BoardLayout.LETTERS;
+        requestLayout();
+        relayout();
+    }
+
+    /** What a character key types right now. */
+    private String typed(Key k) {
+        if (lay.page != BoardLayout.LETTERS) return k.text;
+        if (lay.pc && k.hint != null) return host.symbolsShifted() ? k.hint : k.text;
+        return host.shifted() ? k.text.toUpperCase(java.util.Locale.ENGLISH) : k.text;
+    }
 
     void setPadOpen(boolean open) { lay.padOpen = open; relayout(); }
 
@@ -338,8 +358,9 @@ final class BoardView extends View {
         }
         if (k.card()) { drawCard(c, k, down); return; }
         int state = k.code == Key.SHIFT ? host.shiftState() : k.code == Key.CAPS ? (host.shiftState() == 2 ? 2 : 0) : k.code == Key.CTRL ? host.ctrlState()
-                : k.code == Key.PAD && lay.padOpen ? 1 : 0;
-        boolean cat = k.code >= Key.CAT;
+                : k.code == Key.ALT ? host.altState() : k.code == Key.WIN ? host.winState()
+                : k.code == Key.PAD && lay.padOpen || k.code == Key.TERM && lay.term ? 1 : 0;
+        boolean cat = k.category();
         if (cat && emoji.ready() && emoji.category() == k.code - Key.CAT) state = 1;
         // In the soft theme a single Shift only fills its arrow, so it does not flash at every new sentence.
         boolean on = state > 0 && !cat && !(col.soft && k.code == Key.SHIFT && state == 1);
@@ -364,7 +385,7 @@ final class BoardView extends View {
             Icons.draw(c, p, k.code == Key.HIDE && lay.wide ? Key.PAD : k.code, x, y, Math.min(8.5f * d, h * .27f), k.code == Key.SHIFT && state > 0);
             return;
         }
-        String s = k.code == Key.TEXT && host.shifted() && lay.page == BoardLayout.LETTERS ? k.text.toUpperCase(java.util.Locale.ENGLISH) : k.text;
+        String s = k.code == Key.TEXT ? typed(k) : k.text;
         float size = k.code == Key.TEXT ? Math.min(22 * d, h * .52f) : cat ? Math.min(17 * d, h * .42f) : Math.min(13 * d, h * .44f);
         p.setTypeface(k.code == Key.TEXT ? normal : medium);
         p.setTextAlign(Paint.Align.CENTER);
@@ -375,7 +396,7 @@ final class BoardView extends View {
         if (k.hint != null && h > 30 * d) {
             p.setColor(col.dim);
             p.setTextSize(9.5f * d);
-            c.drawText(k.hint, k.r - 7 * d, k.t + 11 * d, p);
+            c.drawText(s.equals(k.hint) ? k.text : k.hint, k.r - 7 * d, k.t + 11 * d, p);
         }
     }
 
@@ -508,6 +529,10 @@ final class BoardView extends View {
                         else { gripNow = e.getX(n); invalidate(); }
                     }
                     else if (target[id] == DIVIDER) divide(e.getX(n));
+                    else if (target[id] == KEY && !used[id] && keys[id].swipe && Math.abs(e.getX(n) - startX[id]) > 28 * d) {
+                        used[id] = true; stop(id);
+                        turn(e.getX(n) < startX[id] ? 1 : -1);
+                    }
                 }
                 break;
             case MotionEvent.ACTION_POINTER_UP:
@@ -561,9 +586,13 @@ final class BoardView extends View {
         // Firing can change the page, so look the key up again.
         final Key now = lay.keyAt(x, y);
         if (now == null || now.code == Key.GAP) return;
-        target[id] = KEY; keys[id] = now;
+        target[id] = KEY; keys[id] = now; startX[id] = x;
         buzz();
-        if (now.repeats()) {
+        if (now.repeats() && now.swipe) {      // wait, as this may become a swipe
+            timer(id, 380, new Runnable() { public void run() { if (keys[id] == now) { used[id] = true; fire(now); timer(id, 45, this); } } });
+        } else if (now.code == Key.SETTINGS) {
+            timer(id, 500, new Runnable() { public void run() { used[id] = true; buzz(); host.onKey(Key.TERM); } });
+        } else if (now.repeats()) {
             fire(now); used[id] = true;
             timer(id, 380, new Runnable() { public void run() { if (keys[id] == now) { fire(now); timer(id, 45, this); } } });
         } else if (now.hint != null) {
@@ -622,12 +651,15 @@ final class BoardView extends View {
     }
 
     private void fire(Key k) {
-        if (k.code == Key.TEXT) host.onText(host.shifted() && lay.page == BoardLayout.LETTERS
-                ? k.text.toUpperCase(java.util.Locale.ENGLISH) : k.text);
-        else if (k.code >= Key.CAT) { removeCallbacks(glide); emoSpeed = 0; emoji.jump(k.code - Key.CAT); }
+        if (k.code == Key.TEXT) host.onText(typed(k));
+        else if (k.code == Key.NEXT) turn(1);
+        else if (k.category()) { removeCallbacks(glide); emoSpeed = 0; emoji.jump(k.code - Key.CAT); }
         else if (k.card()) { Clip q = clipOf(k); if (q != null) host.onClip(q); }
         else host.onKey(k.code);
     }
+
+    /** The next or previous set of extra keys. */
+    private void turn(int by) { int n = lay.extras(); lay.extra = (lay.extra + by + n) % n; relayout(); }
 
     private void timer(int id, long ms, Runnable r) { timers[id] = r; postDelayed(r, ms); }
 

@@ -93,9 +93,13 @@ public final class SetupActivity extends Activity {
                 + "The clipboard key shows what you copied. Tap to paste, hold to remove.\n"
                 + "The pointer can press the keyboard's own keys too. The key under it lights up.\n"
                 + "The gear key opens these settings.\n"
+                + "The key with >_ on it, or holding the gear key, turns terminal mode on or off for the app you are in. There, tap Ctrl, Alt or Shift for one key, or twice to keep it on. Tap Win twice for the Windows key by itself.\n"
                 + "Hold the space bar to change keyboards.", 15, ink, false);
 
         settings = heading("Settings");
+        step(-1, "Terminal mode", "Choose the apps that get a PC keyboard with Ctrl, Alt, F1 to F12 and symbols in their usual places, such as a terminal or remote desktop.", new Runnable() {
+            public void run() { open(new Intent(SetupActivity.this, TermAppsActivity.class)); }
+        });
         text("Pointer speed", 16, ink, false);
         SeekBar s = new SeekBar(this);
         s.setMax(100); s.setProgress(prefs.speed());

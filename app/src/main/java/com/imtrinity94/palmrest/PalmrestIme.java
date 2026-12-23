@@ -33,9 +33,11 @@ public final class PalmrestIme extends InputMethodService {
 
     private BoardView board;
     private Prefs prefs;
-    private int shift, ctrl;          // 0 off, 1 next key only, 2 locked
+    private int shift, ctrl, alt, win;  // 0 off, 1 next key only, 2 locked
+    private boolean term;             // the app you are typing in has terminal mode
+    private boolean capsOnly;         // locked with Caps, which on a PC layout leaves the symbols alone
     private boolean shiftByHand, padOpen;
-    private long shiftAt, ctrlAt, spaceAt;
+    private long shiftAt, ctrlAt, altAt, spaceAt;
     private int type;
     private ClipStore store;
 
@@ -44,8 +46,30 @@ public final class PalmrestIme extends InputMethodService {
     /** A setting changed. Shows it at once if the keyboard is open. */
     static void restyle() {
         if (live == null || live.board == null) return;
+        live.findMode();
         live.style();
         live.board.requestLayout();
+    }
+
+    /** Terminal mode follows the app that has the text box. */
+    private void findMode() {
+        EditorInfo e = getCurrentInputEditorInfo();
+        term = e != null && e.packageName != null && prefs.termApps().contains(e.packageName);
+        board.setTerm(term);
+        if (!term) alt = win = 0;
+    }
+
+    private void toggleTerm(BoardView v) {
+        EditorInfo e = getCurrentInputEditorInfo();
+        if (e == null || e.packageName == null) return;
+        prefs.term(e.packageName, !term);
+        shift = ctrl = alt = win = 0; shiftByHand = capsOnly = false;
+        if (board != null) findMode();
+        if (v != board) v.setTerm(term);
+        CharSequence name = e.packageName;
+        try { name = getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(e.packageName, 0)); } catch (Exception ignored) { }
+        Toast.makeText(this, "Terminal mode is " + (term ? "on" : "off") + " for " + name, Toast.LENGTH_SHORT).show();
+        autoCaps();
     }
 
     private void redraw() {
@@ -82,6 +106,7 @@ public final class PalmrestIme extends InputMethodService {
         h.view = v;
         v.lay.floating = true;
         v.lay.padOpen = live.padOpen;
+        v.lay.term = live.term;
         v.setClips(live.store.items, null);
         v.apply(colors(c, live.prefs), live.prefs);
         return v;
@@ -161,7 +186,8 @@ public final class PalmrestIme extends InputMethodService {
         super.onStartInputView(info, restarting);
         type = info.inputType;
         if (!restarting) {
-            shift = ctrl = 0; shiftByHand = false;
+            shift = ctrl = alt = win = 0; shiftByHand = capsOnly = false;
+            findMode();
             int cls = type & InputType.TYPE_MASK_CLASS;
             boolean digits = cls == InputType.TYPE_CLASS_NUMBER || cls == InputType.TYPE_CLASS_PHONE || cls == InputType.TYPE_CLASS_DATETIME;
             board.lay.page = digits ? BoardLayout.SYMBOLS : BoardLayout.LETTERS;
@@ -208,7 +234,7 @@ public final class PalmrestIme extends InputMethodService {
         if (shift == 2 || shiftByHand || board == null) return;
         InputConnection ic = getCurrentInputConnection();
         EditorInfo e = getCurrentInputEditorInfo();
-        int caps = ic == null || e == null || e.inputType == InputType.TYPE_NULL ? 0 : ic.getCursorCapsMode(e.inputType);
+        int caps = ic == null || e == null || term || e.inputType == InputType.TYPE_NULL ? 0 : ic.getCursorCapsMode(e.inputType);
         shift = caps != 0 ? 1 : 0;
         redraw();
     }
@@ -219,13 +245,23 @@ public final class PalmrestIme extends InputMethodService {
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
         long t = SystemClock.uptimeMillis();
-        boolean c = (meta & KeyEvent.META_CTRL_ON) != 0, s = (meta & KeyEvent.META_SHIFT_ON) != 0;
-        if (c) one(ic, t, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_CTRL_LEFT, meta);
-        if (s) one(ic, t, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_SHIFT_LEFT, meta);
+        for (int i = 0; i < MODS.length; i++) if ((meta & MODS[i]) != 0) one(ic, t, KeyEvent.ACTION_DOWN, MOD_KEYS[i], meta);
         one(ic, t, KeyEvent.ACTION_DOWN, code, meta);
         one(ic, t, KeyEvent.ACTION_UP, code, meta);
-        if (s) one(ic, t, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_SHIFT_LEFT, 0);
-        if (c) one(ic, t, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_CTRL_LEFT, 0);
+        for (int i = MODS.length - 1; i >= 0; i--) if ((meta & MODS[i]) != 0) one(ic, t, KeyEvent.ACTION_UP, MOD_KEYS[i], 0);
+    }
+
+    private static final int[] MODS = {KeyEvent.META_CTRL_ON, KeyEvent.META_ALT_ON, KeyEvent.META_META_ON, KeyEvent.META_SHIFT_ON},
+            MOD_KEYS = {KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_ALT_LEFT, KeyEvent.KEYCODE_META_LEFT, KeyEvent.KEYCODE_SHIFT_LEFT};
+
+    /** Ctrl, Alt or the Windows key is on, so the next key is a shortcut and not text. */
+    private boolean held() { return ctrl > 0 || alt > 0 || win > 0; }
+
+    /** The next key was typed: let go of what was only on for that one. */
+    private void letGo() {
+        if (ctrl == 1) ctrl = 0;
+        if (alt == 1) alt = 0;
+        win = 0;
     }
 
     private static void one(InputConnection ic, long t, int action, int code, int meta) {
@@ -235,7 +271,9 @@ public final class PalmrestIme extends InputMethodService {
 
     private int meta() {
         return (ctrl > 0 ? KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON : 0)
-                | (shift > 0 && (shiftByHand || shift == 2) ? KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON : 0);
+                | (alt > 0 ? KeyEvent.META_ALT_ON | KeyEvent.META_ALT_LEFT_ON : 0)
+                | (win > 0 ? KeyEvent.META_META_ON | KeyEvent.META_META_LEFT_ON : 0)
+                | (shift > 0 && (shiftByHand || shift == 2) && !(term && capsOnly) ? KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON : 0);
     }
 
     private void menu(int id) {
@@ -245,7 +283,7 @@ public final class PalmrestIme extends InputMethodService {
 
     private void shortcut(String s) {
         char ch = Character.toLowerCase(s.charAt(0));
-        if (!raw()) {
+        if (!raw() && !term) {
             switch (ch) {
                 case 'a': menu(android.R.id.selectAll); return;
                 case 'c': menu(android.R.id.copy); return;
@@ -261,7 +299,7 @@ public final class PalmrestIme extends InputMethodService {
     }
 
     private void afterKey() {
-        if (ctrl == 1) ctrl = 0;
+        letGo();
         if (shift == 1) { shift = 0; shiftByHand = false; }
         autoCaps();
         redraw();
@@ -272,7 +310,7 @@ public final class PalmrestIme extends InputMethodService {
         if (ic == null) return;
         long now = SystemClock.uptimeMillis();
         int v = type & InputType.TYPE_MASK_VARIATION;
-        boolean prose = (type & InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_TEXT
+        boolean prose = !term && (type & InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_TEXT
                 && (type & InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) == 0
                 && v != InputType.TYPE_TEXT_VARIATION_PASSWORD && v != InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
                 && v != InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD && v != InputType.TYPE_TEXT_VARIATION_URI
@@ -309,12 +347,13 @@ public final class PalmrestIme extends InputMethodService {
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
         // At either end of the text an arrow would jump out of the box and close the keyboard.
-        if (!raw() && ctrl == 0 && TextUtils.isEmpty(ic.getSelectedText(0))) {
+        if (!raw() && !term && ctrl == 0 && TextUtils.isEmpty(ic.getSelectedText(0))) {
             if (code == KeyEvent.KEYCODE_DPAD_LEFT && TextUtils.isEmpty(ic.getTextBeforeCursor(1, 0))) return;
             if (code == KeyEvent.KEYCODE_DPAD_RIGHT && TextUtils.isEmpty(ic.getTextAfterCursor(1, 0))) return;
         }
         press(code, meta());
-        if (ctrl == 1) { ctrl = 0; redraw(); }
+        letGo();
+        redraw();
     }
 
     private void paste(Clip c) {
@@ -381,12 +420,15 @@ public final class PalmrestIme extends InputMethodService {
 
         @Override public boolean shifted() { return shift > 0; }
         @Override public int shiftState() { return shift; }
+        @Override public boolean symbolsShifted() { return shift > 0 && !capsOnly; }
         @Override public int ctrlState() { return ctrl; }
+        @Override public int altState() { return alt; }
+        @Override public int winState() { return win; }
 
         @Override public void onText(String s) {
             if (nowhere()) return;
             InputConnection ic = getCurrentInputConnection();
-            if (ctrl > 0 && s.length() == 1) shortcut(s);
+            if (held() && s.length() == 1) shortcut(s);
             else ic.commitText(s, 1);
             afterKey();
         }
@@ -394,8 +436,10 @@ public final class PalmrestIme extends InputMethodService {
         @Override public void onKey(int code) {
             long now = SystemClock.uptimeMillis();
             boolean types = code == Key.BACKSPACE || code == Key.ENTER || code == Key.SPACE || code == Key.ESC || code == Key.TAB
-                    || (code >= Key.UNDO && code <= Key.MIC) || code == Key.CUT;
+                    || (code >= Key.UNDO && code <= Key.MIC) || code == Key.CUT
+                    || code == Key.TERM || code >= Key.HOME;
             if (types && nowhere()) return;
+            if (code > Key.F) { press(KeyEvent.KEYCODE_F1 + code - Key.F - 1, meta()); afterKey(); return; }
             switch (code) {
                 case Key.SHIFT:
                     if (shift == 2) shift = 0;
@@ -405,15 +449,31 @@ public final class PalmrestIme extends InputMethodService {
                     if (shift == 1 && now - shiftAt < 400) shift = 2;
                     shiftAt = now;
                     shiftByHand = shift > 0;
+                    capsOnly = false;
                     break;
                 case Key.CTRL:
                     ctrl = ctrl == 0 ? 1 : ctrl == 1 && now - ctrlAt < 400 ? 2 : 0;
                     ctrlAt = now;
                     break;
-                case Key.BACKSPACE: press(KeyEvent.KEYCODE_DEL, ctrl > 0 ? meta() : 0); if (ctrl == 1) ctrl = 0; break;
+                case Key.ALT:
+                    alt = alt == 0 ? 1 : alt == 1 && now - altAt < 400 ? 2 : 0;
+                    altAt = now;
+                    break;
+                case Key.WIN:             // with the next key, or by itself on a second tap, which opens the Start menu
+                    if (win == 0) win = 1;
+                    else { win = 0; if (!nowhere()) press(KeyEvent.KEYCODE_META_LEFT, 0); }
+                    break;
+                case Key.TERM: toggleTerm(view); break;
+                case Key.HOME: arrow(KeyEvent.KEYCODE_MOVE_HOME); break;
+                case Key.END: arrow(KeyEvent.KEYCODE_MOVE_END); break;
+                case Key.PAGE_UP: arrow(KeyEvent.KEYCODE_PAGE_UP); break;
+                case Key.PAGE_DOWN: arrow(KeyEvent.KEYCODE_PAGE_DOWN); break;
+                case Key.INSERT: press(KeyEvent.KEYCODE_INSERT, meta()); afterKey(); break;
+                case Key.DELETE: press(KeyEvent.KEYCODE_FORWARD_DEL, meta()); letGo(); break;
+                case Key.BACKSPACE: press(KeyEvent.KEYCODE_DEL, held() ? meta() : 0); letGo(); break;
                 case Key.ENTER: enter(); afterKey(); break;
                 case Key.SPACE:
-                    if (ctrl > 0) press(KeyEvent.KEYCODE_SPACE, meta()); else space();
+                    if (held()) press(KeyEvent.KEYCODE_SPACE, meta()); else space();
                     afterKey();
                     if (view.lay.page == BoardLayout.SYMBOLS && (type & InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_TEXT)
                         view.setPage(BoardLayout.LETTERS);
@@ -425,7 +485,7 @@ public final class PalmrestIme extends InputMethodService {
                 case Key.ESC: press(KeyEvent.KEYCODE_ESCAPE, meta()); afterKey(); break;
                 case Key.TAB: press(KeyEvent.KEYCODE_TAB, meta()); afterKey(); break;
                 case Key.UNDO: if (raw()) press(KeyEvent.KEYCODE_Z, KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON); else menu(android.R.id.undo); break;
-                case Key.CAPS: shift = shift == 2 ? 0 : 2; shiftByHand = shift > 0; break;
+                case Key.CAPS: shift = shift == 2 ? 0 : 2; shiftByHand = capsOnly = shift > 0; break;
                 case Key.CUT: menu(android.R.id.cut); break;
                 case Key.COPY: menu(android.R.id.copy); break;
                 case Key.PASTE: menu(android.R.id.paste); break;
@@ -489,6 +549,10 @@ public final class PalmrestIme extends InputMethodService {
             float want = (new float[]{264, 296, 330, 232, 364})[prefs.height(width >= BoardLayout.WIDE_DP * d)] * d;
             float strip = view != null && view.lay.strip ? BoardLayout.STRIP_DP * d : 0;
             float low = view != null ? view.lay.low : 0;
+            if (view != null && view.lay.term) {      // one more row than usual, or two when unfolded with no room below
+                boolean two = width < BoardLayout.WIDE_DP * d || !view.lay.hasLowRow();
+                return (int) (Math.min(want + (two ? BoardLayout.TOP_DP * d : 0), s.y * .62f) + strip + low);
+            }
             boolean moved = view != null && view.lay.hasLowRow() && width >= BoardLayout.WIDE_DP * d; // the tools row went down
             return (int) (Math.min(want, s.y * .56f) - (moved ? BoardLayout.TOP_DP * d : 0) + strip + low);
         }

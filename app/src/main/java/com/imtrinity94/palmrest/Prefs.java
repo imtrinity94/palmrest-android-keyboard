@@ -7,7 +7,7 @@ import android.content.SharedPreferences;
 final class Prefs {
     static final String LEFT = "padLeft", RATIO = "padRatio", SPEED = "speed", HEIGHT = "height", HEIGHT_WIDE = "heightWide",
             HAPTIC = "haptic", THEME = "theme", KEEP = "keepPad", CLIPS = "clips", SHOTS = "shots",
-            BUTTON = "button", OPENS = "opens", LOW = "low", POS = "padPos", MID = "midRatio";
+            BUTTON = "button", OPENS = "opens", LOW = "low", POS = "padPos", MID = "midRatio", TERM = "termApps";
     private final SharedPreferences p;
 
     Prefs(Context c) { p = c.getSharedPreferences("palmrest", Context.MODE_PRIVATE); }
@@ -43,6 +43,13 @@ final class Prefs {
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < l.size() && i < 32; i++) b.append(l.get(i)).append(' ');
         p.edit().putString("recentEmoji", b.toString()).apply();
+    }
+    /** The apps that get terminal mode, by package name. */
+    java.util.Set<String> termApps() { return new java.util.HashSet<String>(p.getStringSet(TERM, new java.util.HashSet<String>())); }
+    void term(String app, boolean on) {
+        java.util.Set<String> s = termApps();
+        if (on) s.add(app); else s.remove(app);
+        p.edit().putStringSet(TERM, s).apply();
     }
     boolean keepPad() { return p.getBoolean(KEEP, true); }
 
