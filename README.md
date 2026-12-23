@@ -4,6 +4,14 @@ An Android keyboard for Samsung Fold phones with a trackpad beside the keys, so 
 
 ![The unfolded keyboard with the trackpad on the right](docs/layout.png)
 
+The trackpad can also sit on the left, or in the middle with the keys split for two thumbs:
+
+![The trackpad in the middle](docs/layout-middle.png)
+
+On the cover screen, one key swaps the keys for the trackpad:
+
+<img src="docs/layout-cover.png" width="420" alt="The keyboard on the cover screen">
+
 ## Install
 
 1. Download the APK from [Releases](../../releases/latest), install it and open Palmrest.
@@ -48,3 +56,7 @@ Copied text is kept in memory only, 12 items at most, and is gone when the keybo
 The emoji list comes from Unicode through [unicode-emoji-json](https://github.com/muan/unicode-emoji-json) (MIT); `tools/make-emoji.py` rebuilds it.
 
 `gradle assembleRelease`, or `tools/build-offline.sh` on Ubuntu without access to Google's servers. Both give a test build. Released versions are signed on GitHub with a private key that is not in this repo.
+
+## Licence
+
+[MIT](LICENSE). The emoji list is from unicode-emoji-json, copyright (c) 2019 Mu-An Chiou, also MIT.
