@@ -24,6 +24,8 @@
   var TOOLS = 'smile:1 clip:1 copy:1.2 paste:1.2 mic:1 gear:1 pad:1';
   var COVER = ['1:1 2:1 3:1 4:1 5:1 6:1 7:1 8:1 9:1 0:1', 'q:1 w:1 e:1 r:1 t:1 y:1 u:1 i:1 o:1 p:1', 'a:1 s:1 d:1 f:1 g:1 h:1 j:1 k:1 l:1',
     'shift:1.5 z:1 x:1 c:1 v:1 b:1 n:1 m:1 back:1.5', 'sym:1.25 smile:.9 ,:.9 @:.9 space:3.9 .:.9 enter:1.25'];
+  // The cover screen's five rows, in dp: Gboard's proportions, as in BoardLayout.java at Normal height.
+  var ROWS = [0, 49.96, 103.68, 157.4, 211.12, 267], SIDE = 1.9;
   var TOP = 'left:1 up:1 down:1 right:1 mic:1 swap:1', LOW = 'clip:1 copy:1 paste:1 gear:1';
   function aside(s, W, d) { var n = 0; row(s).forEach(function (k) { n += k[1]; }); return Math.max(80 * d, (W - n * 72 * d) / 2); }   // a few tools stay together in the middle
   function row(s) { return s.split(' ').filter(function (x) { return x !== '|'; }).map(function (x) { var i = x.lastIndexOf(':'); return [x.slice(0, i), +x.slice(i + 1)]; }); }
@@ -60,15 +62,16 @@
   }
   function place(b, l, t, r, bt) { if (!b) return; b.style.left = l + 'px'; b.style.top = t + 'px'; b.style.width = r - l + 'px'; b.style.height = bt - t + 'px'; b.classList.remove('gone'); }
   function line(list, l, r, t, b, units, tool) {
+    var gx = (wide ? 2.5 : 2.7) * d, gy = (units === 10 ? 4.4 : 3) * d;
     var sum = 0; list.forEach(function (k) { sum += k[1]; });
     var u = (r - l) / Math.max(units, sum), x = l + (r - l - sum * u) / 2;
-    list.forEach(function (k) { place(keys[k[0]], x + 2.5 * d, t + 3 * d, x + k[1] * u - 2.5 * d, b - 3 * d); if (keys[k[0]]) keys[k[0]].classList.toggle('tool', !!tool); x += k[1] * u; });
+    list.forEach(function (k) { place(keys[k[0]], x + gx, t + gy, x + k[1] * u - gx, b - gy); if (keys[k[0]]) keys[k[0]].classList.toggle('tool', !!tool); x += k[1] * u; });
   }
   function layout(still) {
     var W = device.clientWidth;
     wide = W >= 560;
     d = W / (wide ? 832 : 411);   // 832 dp is the unfolded Fold 7 in the screenshot beside it
-    device.style.setProperty('--d', d + 'px');
+    device.style.setProperty('--d', d + 'px'); board.classList.toggle('slim', !wide);
     if (still) device.classList.add('still');
     Object.keys(keys).forEach(function (k) { keys[k].classList.add('gone'); });
     var H, low = (wide ? 56 : 50) * d, p = 5 * d, top = 6 * d, bt, emoji = st.page === 'emoji';
@@ -104,14 +107,14 @@
       } else place(pad, pl, top, pr, bt);
       place(emos, kl, top, kr, top + 4 * 50 * d);
     } else {
-      H = (6 + 40 + 5 * 50 + 2) * d + low; bt = H - low - 2 * d;
+      p = SIDE * d; H = (6 + 40 + ROWS[5] + 2) * d + low; bt = H - low - 2 * d;
       board.style.height = H + 'px';
       line(row(TOP), p, W - p, top, top + 40 * d, 0, true);
       var y = top + 40 * d;
-      if (!st.cover) COVER.forEach(function (r, i) { if (!(emoji && i < 4)) line(row(r), p, W - p, y + i * 50 * d, y + (i + 1) * 50 * d, 10); });
+      if (!st.cover) COVER.forEach(function (r, i) { if (!(emoji && i < 4)) line(row(r), p, W - p, y + ROWS[i] * d, y + ROWS[i + 1] * d, 10); });
       line(row(LOW), aside(LOW, W, d), W - aside(LOW, W, d), H - low, H - 8 * d, 0, true);
-      place(pad, p, y + 4 * d, W - p, bt); pad.classList.toggle('gone', !st.cover);
-      place(emos, p, y, W - p, y + 200 * d);
+      place(pad, 5 * d, y + 4 * d, W - 5 * d, bt); pad.classList.toggle('gone', !st.cover);
+      place(emos, p, y, W - p, y + ROWS[4] * d);
     }
     emos.classList.toggle('gone', !emoji || st.small || !wide && st.cover);
     pad.querySelector('[data-p=keys]').hidden = !(st.small && wide);
@@ -308,17 +311,17 @@
     var stage = $('stage'), views = $('views'), HALF = 306, HIGH = 690, THICK = 12, CORNER = 22, now = 0, cover = 0, frame = 0;
     var body, swing, left, right, back, at = 1; // at: 0 is fully open, 1 is fully closed
     function mini(open, padOnly) {
-      var W = open ? 600 : 294, u = W / (open ? 750 : 411), low = (open ? 56 : 50) * u, H = (open ? 258 : 298) * u + low, b = el('div', 'board');
+      var W = open ? 600 : 294, u = W / (open ? 750 : 411), low = (open ? 56 : 50) * u, H = (open ? 258 : 48 + ROWS[5]) * u + low, b = el('div', 'board');
       b.style.setProperty('--d', u + 'px'); b.style.height = H + 'px';
       function put(node, l, t, r, bt) { node.style.cssText = 'left:' + l + 'px;top:' + t + 'px;width:' + (r - l) + 'px;height:' + (bt - t) + 'px'; b.appendChild(node); }
       function draw(s, l, r, t, bt, units, tool) {
         var list = row(s), sum = 0; list.forEach(function (k) { sum += k[1]; });
-        var w = (r - l) / Math.max(units, sum), x = l + (r - l - sum * w) / 2;
+        var w = (r - l) / Math.max(units, sum), gx = (open ? 2.5 : 2.7) * u, gy = (units === 10 ? 4.4 : 3) * u, x = l + (r - l - sum * w) / 2;
         list.forEach(function (k) {
           if (k[0] === 'gap') { x += k[1] * w; return; }
           var id = k[0], n = el('span', 'k' + (NAMES[id] || ICONS[id] ? ' fn' : '') + (tool ? ' tool' : '') + (id === 'enter' || id === 'sym' ? ' ' + id : '') + (id === 'swap' && padOnly ? ' on' : ''));
           if (ICONS[id]) n.innerHTML = svg(ICONS[id]); else n.textContent = NAMES[id] || (id.indexOf('space') ? id : '');
-          put(n, x + 2.5 * u, t + 3 * u, x + k[1] * w - 2.5 * u, bt - 3 * u); x += k[1] * w;
+          put(n, x + gx, t + gy, x + k[1] * w - gx, bt - gy); x += k[1] * w;
         });
       }
       var pad2 = el('div', 'pad', '<div class="strip">' + svg('up2') + svg('down2') + '</div><div class="grip"></div><div class="pbs"><button type="button" tabindex="-1">Click</button><button type="button" tabindex="-1">Hold</button></div>');
@@ -327,9 +330,9 @@
         draw(TOOLS, aside(TOOLS, W, u), W - aside(TOOLS, W, u), H - low, H - 12 * u, 0, true);
         put(pad2, W * .64, 6 * u, W - 5 * u, H - low - 2 * u);
       } else {
-        draw(TOP, 5 * u, W - 5 * u, 6 * u, 46 * u, 0, true);
+        draw(TOP, SIDE * u, W - SIDE * u, 6 * u, 46 * u, 0, true);
         if (padOnly) put(pad2, 5 * u, 50 * u, W - 5 * u, H - low - 2 * u);
-        else COVER.forEach(function (r, i) { draw(r, 5 * u, W - 5 * u, (46 + i * 50) * u, (96 + i * 50) * u, 10); });
+        else COVER.forEach(function (r, i) { draw(r, SIDE * u, W - SIDE * u, (46 + ROWS[i]) * u, (46 + ROWS[i + 1]) * u, 10); });
         draw(LOW, aside(LOW, W, u), W - aside(LOW, W, u), H - low, H - 8 * u, 0, true);
       }
       return b;

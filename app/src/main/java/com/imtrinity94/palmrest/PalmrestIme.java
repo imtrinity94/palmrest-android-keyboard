@@ -605,7 +605,9 @@ public final class PalmrestIme extends InputMethodService {
             float d = getResources().getDisplayMetrics().density;
             Point s = new Point();
             ((WindowManager) getSystemService(WINDOW_SERVICE)).getDefaultDisplay().getRealSize(s);
-            float want = (new float[]{264, 296, 330, 232, 364})[prefs.height(width >= BoardLayout.WIDE_DP * d)] * d;
+            boolean wide = width >= BoardLayout.WIDE_DP * d;
+            // On a narrow screen, Normal gives keys as high as Gboard's.
+            float want = (wide ? new float[]{264, 296, 330, 232, 364} : new float[]{284, 313, 340, 254, 364})[prefs.height(wide)] * d;
             float strip = view != null && view.lay.strip ? BoardLayout.STRIP_DP * d : 0;
             float low = view != null ? view.lay.low : 0;
             if (view != null && view.lay.term) {      // one more row than usual, or two when unfolded with no room below

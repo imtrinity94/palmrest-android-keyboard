@@ -36,6 +36,10 @@ final class BoardLayout {
     boolean wide, hasPad;
     boolean pc;                     // the PC layout is showing, where Shift types the small character on a key
     private float leftUnits, rightUnits;
+    private float gapX, gapY;       // half the room between keys
+    /** Narrow screens: how the height is shared by the five rows, and how much of a row is room between keys. As on Gboard. */
+    private static final float[] SHARE = {.93f, 1, 1, 1, 1.04f};
+    private static final float ROOM = .163f, SIDE_DP = 1.9f, NARROW_GAP_DP = 2.7f;
     float padL, padT, padR, padB, gripB, buttonsT, stripL, divL, divR, div2L, div2R;
     boolean split;                  // the pad is in the middle and the keys are in two halves
     private float innerL, innerR;   // where the halves end
@@ -51,7 +55,8 @@ final class BoardLayout {
         pc = term && wide;
         if (pc && (page == SYMBOLS || page == MORE)) page = LETTERS;   // everything is on one page there
         leftUnits = pc ? 7 : LEFT_UNITS; rightUnits = pc ? 9 : RIGHT_UNITS;
-        keysL = pad; keysR = width - pad;
+        keysL = wide || panel ? pad : SIDE_DP * d; keysR = width - keysL;
+        gapX = (wide || panel ? 2.5f : NARROW_GAP_DP) * d; gapY = 3 * d;
         divL = divR = div2L = div2R = -1;
         // Emoji, copied things and the number pad need one area, so there the pad waits on the right.
         split = wide && pos == MIDDLE && page != EMOJI && page != CLIPS && page != NUMS;
@@ -98,6 +103,7 @@ final class BoardLayout {
         }
         if (page == NUMS) {
             List<List<Key>> pad4 = numberRows();
+            if (!wide) gapY = 4.2f * d;
             float nh = (bottom - y) / 4f, units = Math.max(4, (keysR - keysL) / (NUM_DP * d));
             for (int i = 0; i < 4; i++) place(pad4.get(i), y + i * nh, y + (i + 1) * nh, units);
             return;
@@ -136,7 +142,15 @@ final class BoardLayout {
             for (int i = 0; i < 5; i++) placeSplit(page5.get(i), pc ? PC_HALF[i] : HALF[i] + (page5.get(i).get(0).code == Key.TAB ? 1 : 0), y + i * h, y + (i + 1) * h);
             return;
         }
-        for (int i = 0; i < 5; i++) place(page5.get(i), y + i * h, y + (i + 1) * h, pc ? PC_UNITS : laptop ? UNITS : 10);
+        if (wide) {
+            for (int i = 0; i < 5; i++) place(page5.get(i), y + i * h, y + (i + 1) * h, pc ? PC_UNITS : UNITS);
+            return;
+        }
+        float all = 0;
+        for (float s : SHARE) all += s;
+        float unit = (bottom - y) / all;
+        gapY = unit * ROOM / 2;
+        for (int i = 0; i < 5; i++) { place(page5.get(i), y, y + unit * SHARE[i], 10); y += unit * SHARE[i]; }
     }
 
     boolean hasLowRow() { return !panel && low >= LOW_MIN_DP * density; }
@@ -417,7 +431,7 @@ final class BoardLayout {
         float sum = 0;
         for (Key k : r) sum += k.weight;
         float total = Math.max(units, sum), u = (keysR - keysL) / total;
-        float x = keysL + (total - sum) * u / 2, gx = 2.5f * density, gy = 3 * density;
+        float x = keysL + (total - sum) * u / 2, gx = gapX, gy = gapY;
         for (Key k : r) {
             k.l = x + gx; k.r = x + k.weight * u - gx; k.t = t + gy; k.b = b - gy;
             x += k.weight * u;

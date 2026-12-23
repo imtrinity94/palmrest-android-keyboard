@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.18.0 (2026-12-23)
+
+- On the cover screen and ordinary phones, the keys now have the proportions of Gboard's: more room between rows, a slightly lower number row, wider keys with slimmer side margins, and larger, brighter corner symbols.
+- The Normal height there now gives keys as high as Gboard's. All five heights keep these proportions.
+
 ## 0.17.0 (2026-12-23)
 
 - A phone-style number pad opens by itself in boxes that only take numbers, such as amounts, codes, phone numbers and dates. ABC brings the letters back, and ?123 returns to the pad.

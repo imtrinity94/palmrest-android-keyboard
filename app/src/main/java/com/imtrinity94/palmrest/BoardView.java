@@ -346,6 +346,11 @@ final class BoardView extends View {
         c.drawRoundRect(box, rad, rad, p);
     }
 
+    /** Halfway between two colours. */
+    private static int mix(int a, int b) {
+        return 0xFF000000 | ((a >> 16 & 255) + (b >> 16 & 255)) / 2 << 16 | ((a >> 8 & 255) + (b >> 8 & 255)) / 2 << 8 | ((a & 255) + (b & 255)) / 2;
+    }
+
     private boolean has(int t) { for (int x : target) if (x == t) return true; return false; }
 
     private void drawKey(Canvas c, Key k) {
@@ -387,7 +392,7 @@ final class BoardView extends View {
         }
         String s = k.code == Key.TEXT ? typed(k) : k.text;
         boolean one = k.code == Key.TEXT && k.text.length() == 1;
-        float size = one ? Math.min((lay.page == BoardLayout.NUMS ? 27 : 22) * d, h * .52f) : cat ? Math.min(17 * d, h * .42f) : Math.min(13 * d, h * .44f);
+        float size = one ? Math.min((lay.page == BoardLayout.NUMS ? 27 : lay.wide ? 22 : 23) * d, h * .52f) : cat ? Math.min(17 * d, h * .42f) : Math.min(13 * d, h * .44f);
         p.setTypeface(one ? normal : medium);
         p.setTextAlign(Paint.Align.CENTER);
         p.setTextSize(size);
@@ -395,9 +400,9 @@ final class BoardView extends View {
         if (tw > fit) p.setTextSize(size * fit / tw);
         c.drawText(s, x, y - (p.ascent() + p.descent()) / 2, p);
         if (k.hint != null && h > 30 * d) {
-            p.setColor(col.dim);
-            p.setTextSize(9.5f * d);
-            c.drawText(s.equals(k.hint) ? k.text : k.hint, k.r - 7 * d, k.t + 11 * d, p);
+            p.setColor(lay.wide ? col.dim : mix(col.dim, col.text));
+            p.setTextSize((lay.wide ? 9.5f : 12) * d);
+            c.drawText(s.equals(k.hint) ? k.text : k.hint, k.r - 7 * d, k.t + (lay.wide ? 11 : 12.5f) * d, p);
         }
     }
 
