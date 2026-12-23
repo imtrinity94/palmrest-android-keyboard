@@ -161,7 +161,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 40px;p
 @media (max-width:640px){
   body{font-size:16px}.top nav a:not(:last-child){display:none}
   .top,main>section,footer{width:calc(100% - 28px)}
-  .go{gap:10px 8px}.btn{padding:12px 15px;font-size:15.5px}.req{width:100%}
+  .brand{font-size:17px;white-space:nowrap}.go{gap:10px 8px}.btn{padding:12px 15px;font-size:15.5px}.req{width:100%}
   .say{padding:8px 0 22px}.device{width:100%;max-width:440px;border-radius:24px}
   .screen{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:262px;padding:14px 14px 10px;gap:10px}
   .tasks{display:none}.themes{order:-1;display:flex;gap:6px}.themes button{height:34px;padding:0 9px;font-size:13px;flex:auto;text-align:center}
