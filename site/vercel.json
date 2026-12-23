@@ -1,5 +1,6 @@
 {
   "redirects": [
+    { "source": "/", "has": [{ "type": "host", "value": "palmrest-zeta.vercel.app" }], "destination": "https://palmrest-keyboard.vercel.app/", "permanent": false },
     { "source": "/:path*", "has": [{ "type": "host", "value": "palmrest-zeta.vercel.app" }], "destination": "https://palmrest-keyboard.vercel.app/:path*", "permanent": false }
   ],
   "headers": [
