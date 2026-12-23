@@ -304,11 +304,12 @@
   });
 
   /* ---- the phone that folds: both layouts, drawn with the same key tables as the demo ---- */
+  // The halves have the Fold 7's shape: a 9:21 cover screen, and two of them side by side when open.
   (function () {
-    var stage = $('stage'), views = $('views'), HALF = 340, HIGH = 612, THICK = 12, CORNER = 22, now = 0, cover = 0, frame = 0;
+    var stage = $('stage'), views = $('views'), HALF = 306, HIGH = 690, THICK = 12, CORNER = 22, now = 0, cover = 0, frame = 0;
     var body, swing, left, right, back, at = 1; // at: 0 is fully open, 1 is fully closed
     function mini(open, padOnly) {
-      var W = open ? 668 : 328, u = W / (open ? 832 : 411), low = (open ? 56 : 50) * u, H = (open ? 258 : 298) * u + low, b = el('div', 'board');
+      var W = open ? 600 : 294, u = W / (open ? 750 : 411), low = (open ? 56 : 50) * u, H = (open ? 258 : 298) * u + low, b = el('div', 'board');
       b.style.setProperty('--d', u + 'px'); b.style.height = H + 'px';
       function put(node, l, t, r, bt) { node.style.cssText = 'left:' + l + 'px;top:' + t + 'px;width:' + (r - l) + 'px;height:' + (bt - t) + 'px'; b.appendChild(node); }
       function draw(s, l, r, t, bt, units, tool) {
@@ -356,7 +357,7 @@
     }
     function pose(c) {
       at = c;
-      var w = stage.clientWidth, so = Math.min(1, w / 690), sc = Math.min(1, w / 350, Math.max(so, .8)), s = so + (sc - so) * c, tilt = Math.sin(c * Math.PI);
+      var w = stage.clientWidth, fit = Math.max(.72, Math.min(1, (innerHeight - 120) / HIGH)), so = Math.min(fit, w / 624), sc = Math.min(fit, w / 320, Math.max(so, .8)), s = so + (sc - so) * c, tilt = Math.sin(c * Math.PI);
       stage.style.height = Math.round(HIGH * Math.max(so, sc)) + 'px';
       body.style.transform = 'translateY(' + HIGH * (Math.max(so, sc) - s) / 2 + 'px) scale3d(' + s + ',' + s + ',' + s + ') translate3d(' + -HALF / 2 * c + 'px,0,' + -THICK * c + 'px)';
       swing.style.transform = 'rotateY(' + 180 * c + 'deg)';
