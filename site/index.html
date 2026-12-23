@@ -17,6 +17,7 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/metropolis-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/remote-desktop.webp" as="image" type="image/webp" fetchpriority="high">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -38,6 +39,12 @@
     </div>
   </div>
 
+  <div class="pair">
+  <figure class="real" id="remote">
+    <div class="shot"><i class="side vol"></i><i class="side pow"></i><div class="phone"><img src="/remote-desktop.webp" width="1600" height="1382" fetchpriority="high" alt="A Windows Server desktop with the Start menu open on an unfolded Galaxy Z Fold 7, with the Palmrest keyboard and trackpad below it"></div></div>
+    <figcaption><b>A whole PC on your foldable.</b> A real Windows Server desktop on a Galaxy Z Fold 7, through Microsoft's Windows App. The grey row of keys is part of that app.</figcaption>
+  </figure>
+  <div class="live">
   <div class="device" id="device" role="group" aria-label="Working demo of the Palmrest keyboard and trackpad">
     <div class="screen" id="screen">
       <ul class="tasks" id="tasks" aria-label="Things to try">
@@ -70,7 +77,9 @@
     <div class="board" id="board" aria-hidden="true"></div>
     <svg class="pointer" id="pointer" viewBox="-2 -2 20 28" aria-hidden="true"><path d="M0 0V20.6L4.8 16.3 8.2 24 11.5 22.6 8.4 14.9 14.6 14.6Z"/></svg>
   </div>
-  <p class="hint" id="hint">Move over the trackpad and click. The arrow is yours.</p>
+  <p class="hint"><b>Try the keyboard.</b> <span id="hint">Move over the trackpad and click. The arrow is yours.</span></p>
+  </div>
+  </div>
 </section>
 
 <section class="features" id="features">
@@ -120,15 +129,6 @@
 
     <a class="cap space" data-apk href="https://github.com/imtrinity94/palmrest-android-keyboard/releases/latest"><span>Download the APK</span></a>
   </div>
-</section>
-
-<section class="plain remote" id="remote">
-  <div>
-    <h2>A whole PC on your foldable</h2>
-    <p>Open a Windows desktop in Microsoft's Windows App and use it like a laptop: point and click with the trackpad, type on the keys, and still see the whole screen.</p>
-    <p>This is a real Windows Server desktop on a Galaxy Z Fold 7. The grey row above the keys belongs to the Windows App.</p>
-  </div>
-  <img src="/remote-desktop.webp" width="1600" height="1382" loading="lazy" alt="A Windows Server desktop with the Start menu open on an unfolded phone, with the Palmrest keyboard and trackpad below it">
 </section>
 
 <section class="plain" id="install">
