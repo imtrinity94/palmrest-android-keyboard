@@ -23,6 +23,12 @@ On the cover screen, one key swaps the keys for the trackpad:
 
 Open a Windows desktop in Microsoft's Windows App and use it like a laptop: point and click with the trackpad and type on the keys, with the desktop still in view. It is a real Windows Server desktop on a Galaxy Z Fold 7. The grey row above the keys belongs to the Windows App. The moving picture at the top is made from two screenshots of it.
 
+## Number pad
+
+In a box that only takes numbers, such as an amount, a code or a phone number, a phone-style number pad opens by itself. ABC brings the letters back.
+
+<img src="docs/number-pad.png" width="640" alt="The number pad for amounts and for phone numbers">
+
 ## Terminal mode
 
 A PC keyboard for terminals, SSH and remote desktops, only in the apps you choose. Tick them in the settings, or hold the gear key while typing in one. The normal keyboard leaves these keys out, so it stays simple.

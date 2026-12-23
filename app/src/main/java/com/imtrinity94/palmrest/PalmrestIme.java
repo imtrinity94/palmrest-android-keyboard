@@ -183,6 +183,11 @@ public final class PalmrestIme extends InputMethodService {
         return mode >= 2 || (id != 0 && getResources().getInteger(id) == 2);
     }
 
+    /** The page a box starts on: the number pad where only numbers fit, but not in terminal mode, which has its own keys. */
+    private static int home(BoardView v) {
+        return v.lay.numbers == 0 ? BoardLayout.LETTERS : v.lay.term ? BoardLayout.SYMBOLS : BoardLayout.NUMS;
+    }
+
     @Override public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
         type = info.inputType;
@@ -190,8 +195,9 @@ public final class PalmrestIme extends InputMethodService {
             shift = ctrl = alt = win = 0; shiftByHand = capsOnly = false;
             findMode();
             int cls = type & InputType.TYPE_MASK_CLASS;
-            boolean digits = cls == InputType.TYPE_CLASS_NUMBER || cls == InputType.TYPE_CLASS_PHONE || cls == InputType.TYPE_CLASS_DATETIME;
-            board.lay.page = digits ? BoardLayout.SYMBOLS : BoardLayout.LETTERS;
+            board.lay.numbers = cls == InputType.TYPE_CLASS_NUMBER ? BoardLayout.NUMBER : cls == InputType.TYPE_CLASS_PHONE ? BoardLayout.PHONE
+                    : cls == InputType.TYPE_CLASS_DATETIME ? BoardLayout.DATE : 0;
+            board.lay.page = home(board);
         }
         int v = type & InputType.TYPE_MASK_VARIATION;
         boolean text = (type & InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_TEXT;
@@ -529,9 +535,11 @@ public final class PalmrestIme extends InputMethodService {
                     if (view.lay.page == BoardLayout.SYMBOLS && (type & InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_TEXT)
                         view.setPage(BoardLayout.LETTERS);
                     break;
-                case Key.SYMBOLS: view.setPage(BoardLayout.SYMBOLS); break;
+                case Key.SYMBOLS: view.setPage(view.lay.page == BoardLayout.LETTERS && view.lay.numbers != 0 ? home(view) : BoardLayout.SYMBOLS); break;
                 case Key.MORE: view.setPage(BoardLayout.MORE); break;
-                case Key.ABC: view.setPage(BoardLayout.LETTERS); break;
+                case Key.ABC:     // from emoji or copied things, back to the numbers if that is what the box takes
+                    view.setPage(view.lay.page == BoardLayout.EMOJI || view.lay.page == BoardLayout.CLIPS ? home(view) : BoardLayout.LETTERS);
+                    break;
                 case Key.EMOJI: view.setPage(view.lay.page == BoardLayout.EMOJI ? BoardLayout.LETTERS : BoardLayout.EMOJI); break;
                 case Key.ESC: press(KeyEvent.KEYCODE_ESCAPE, meta()); afterKey(); break;
                 case Key.TAB: press(KeyEvent.KEYCODE_TAB, meta()); afterKey(); break;
@@ -579,7 +587,7 @@ public final class PalmrestIme extends InputMethodService {
             paste(c);
             if (store.fresh() == c) store.dropFresh();
             show();
-            if (view.lay.page == BoardLayout.CLIPS) view.setPage(BoardLayout.LETTERS);
+            if (view.lay.page == BoardLayout.CLIPS) view.setPage(home(view));
             afterKey();
         }
 

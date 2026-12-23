@@ -5,10 +5,11 @@ import java.util.List;
 
 /** Works out where the keys and the trackpad go for a given size. No Android code in here. */
 final class BoardLayout {
-    static final int LETTERS = 0, SYMBOLS = 1, MORE = 2, EMOJI = 3, CLIPS = 4, CARDS = 6;
+    static final int LETTERS = 0, SYMBOLS = 1, MORE = 2, EMOJI = 3, CLIPS = 4, NUMS = 5, CARDS = 6;
+    static final int NUMBER = 1, PHONE = 2, DATE = 3;   // kinds of boxes that only take numbers
     static final int LEFT = 0, MIDDLE = 1, RIGHT = 2;
     static final float MIN_MID = 0.22f, MAX_MID = 0.40f, LEFT_UNITS = 5.75f, RIGHT_UNITS = 6, UNITS = 11;
-    static final float LOW_MIN_DP = 36, LOW_SIDE_DP = 80, WIDE_DP = 560, STRIP_DP = 44, TOP_DP = 38, TOOL_DP = 72, MIN_RATIO = 0.24f, MAX_RATIO = 0.50f;
+    static final float LOW_MIN_DP = 36, LOW_SIDE_DP = 80, WIDE_DP = 560, STRIP_DP = 44, TOP_DP = 38, TOOL_DP = 72, NUM_DP = 104, MIN_RATIO = 0.24f, MAX_RATIO = 0.50f;
 
     private static final String DIGITS = "1234567890";
     private static final String[] ABC = {"qwertyuiop", "asdfghjkl", "zxcvbnm"};
@@ -19,6 +20,7 @@ final class BoardLayout {
     // in
     float width, height, density = 1;
     int page = LETTERS;
+    int numbers;              // what the box takes, if it only takes numbers: NUMBER, PHONE or DATE
     int pos = RIGHT;          // where the pad sits when unfolded
     boolean term;             // terminal mode: a PC layout when unfolded, two rows of extra keys on a narrow screen
     int extra;                // which set of extra keys shows on a narrow screen
@@ -51,8 +53,8 @@ final class BoardLayout {
         leftUnits = pc ? 7 : LEFT_UNITS; rightUnits = pc ? 9 : RIGHT_UNITS;
         keysL = pad; keysR = width - pad;
         divL = divR = div2L = div2R = -1;
-        // Emoji and copied things need one wide area, so there the pad waits on the right.
-        split = wide && pos == MIDDLE && page != EMOJI && page != CLIPS;
+        // Emoji, copied things and the number pad need one area, so there the pad waits on the right.
+        split = wide && pos == MIDDLE && page != EMOJI && page != CLIPS && page != NUMS;
         float top = 6 * d, bottom = height - (low > 0 ? low + 2 * d : 6 * d);
         boolean lowRow = hasLowRow();
 
@@ -85,12 +87,19 @@ final class BoardLayout {
         }
         float lap = lowRow && wide ? 0 : Math.min(TOP_DP * d, (bottom - top) * 0.16f);
         if (term) lap = Math.min(TOP_DP * d, (bottom - top) * 0.13f);
+        if (page == NUMS && lowRow && !hasPad) lap = 0;   // just the numbers
         if (lap > 0 && !(pc && lowRow)) { addTopRow(top, top + lap); top += lap; }
         if (term) { if (pc) addFunctionRow(top, top + lap); else addExtraRow(top, top + lap); top += lap; }
         if (lowRow) addLowRow(height - low, height - 12 * d);
         float y = top;
         if (hasPad && !wide) {
             setPad(pad, y + 4 * d, width - pad, bottom, false);
+            return;
+        }
+        if (page == NUMS) {
+            List<List<Key>> pad4 = numberRows();
+            float nh = (bottom - y) / 4f, units = Math.max(4, (keysR - keysL) / (NUM_DP * d));
+            for (int i = 0; i < 4; i++) place(pad4.get(i), y + i * nh, y + (i + 1) * nh, units);
             return;
         }
         float h = (bottom - y) / 5f;
@@ -147,7 +156,7 @@ final class BoardLayout {
             r.add(new Key(Key.CLIPS, "", null, 1));
             r.add(new Key(Key.COPY, "Copy", null, 1));
             r.add(new Key(Key.PASTE, "Paste", null, 1));
-            r.add(new Key(Key.SETTINGS, "", null, 1));
+            r.add(new Key(page == NUMS && !hasPad ? Key.PAD : Key.SETTINGS, "", null, 1));   // the pad key is on top otherwise
         }
         float l = keysL, rt = keysR;
         float sum = 0;
@@ -340,6 +349,32 @@ final class BoardLayout {
         r.add(new Key(Key.LEFT, "", null, 1));
         r.add(new Key(Key.DOWN, "", null, 1));
         r.add(new Key(Key.RIGHT, "", null, 1));
+        out.add(r);
+        return out;
+    }
+
+    /** A phone's number pad, 4 units wide, with the few signs that suit the box. */
+    private List<List<Key>> numberRows() {
+        List<List<Key>> out = new ArrayList<List<Key>>();
+        List<Key> r = chars("123", null);
+        r.add(new Key(Key.BACKSPACE, "", null, 1));
+        out.add(r);
+        r = chars("456", null);
+        if (numbers == DATE) { r.add(new Key(Key.TEXT, "/", null, .5f)); r.add(new Key(Key.TEXT, "-", null, .5f)); }
+        else r.add(new Key(Key.TEXT, numbers == PHONE ? "+" : "-", null, 1));
+        out.add(r);
+        r = chars("789", null);
+        if (numbers == NUMBER) r.add(new Key(Key.TEXT, ",", null, 1));
+        else {
+            r.add(new Key(Key.TEXT, numbers == PHONE ? "*" : ":", null, .5f));
+            r.add(new Key(Key.TEXT, numbers == PHONE ? "#" : ".", null, .5f));
+        }
+        out.add(r);
+        r = new ArrayList<Key>();
+        r.add(new Key(Key.ABC, "ABC", null, 1));
+        r.add(new Key(Key.TEXT, "0", null, 1));
+        r.add(numbers == NUMBER ? new Key(Key.TEXT, ".", null, 1) : new Key(Key.SPACE, " ", null, 1));
+        r.add(new Key(Key.ENTER, "", null, 1));
         out.add(r);
         return out;
     }

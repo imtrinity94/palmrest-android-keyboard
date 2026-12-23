@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.0 (2026-12-23)
+
+- A phone-style number pad opens by itself in boxes that only take numbers, such as amounts, codes, phone numbers and dates. ABC brings the letters back, and ?123 returns to the pad.
+
 ## 0.16.2 (2026-12-23)
 
 - Terminal mode sends its keys the way a plugged-in keyboard does, with each key's position on a PC keyboard. This is meant to help Ctrl shortcuts, Esc and the F keys in remote desktop apps.

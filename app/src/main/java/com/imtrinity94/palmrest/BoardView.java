@@ -387,7 +387,7 @@ final class BoardView extends View {
         }
         String s = k.code == Key.TEXT ? typed(k) : k.text;
         boolean one = k.code == Key.TEXT && k.text.length() == 1;
-        float size = one ? Math.min(22 * d, h * .52f) : cat ? Math.min(17 * d, h * .42f) : Math.min(13 * d, h * .44f);
+        float size = one ? Math.min((lay.page == BoardLayout.NUMS ? 27 : 22) * d, h * .52f) : cat ? Math.min(17 * d, h * .42f) : Math.min(13 * d, h * .44f);
         p.setTypeface(one ? normal : medium);
         p.setTextAlign(Paint.Align.CENTER);
         p.setTextSize(size);
