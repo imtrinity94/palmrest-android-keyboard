@@ -65,42 +65,42 @@
   function layout(still) {
     var W = device.clientWidth;
     wide = W >= 560;
-    d = W / (wide ? 748 : 411);
+    d = W / (wide ? 832 : 411);   // 832 dp is the unfolded Fold 7 in the screenshot beside it
     device.style.setProperty('--d', d + 'px');
     if (still) device.classList.add('still');
     Object.keys(keys).forEach(function (k) { keys[k].classList.add('gone'); });
-    var H, low = 50 * d, p = 5 * d, top = 6 * d, bt, emoji = st.page === 'emoji';
+    var H, low = (wide ? 56 : 50) * d, p = 5 * d, top = 6 * d, bt, emoji = st.page === 'emoji';
     if (wide) {
-      H = (6 + 5 * 47 + 2) * d + low; bt = H - low - 2 * d;
+      H = (6 + 5 * 50 + 2) * d + low; bt = H - low - 2 * d;
       board.style.height = H + 'px';
       var pos = emoji && st.pos === 1 ? 2 : st.pos, gap = 14 * d, kl = p, kr = W - p, pl, pr;
       if (pos === 1) {
         var pw = .3 * W, u = (kr - kl - pw - 2 * gap) / 12.5, a = kl + 6.5 * u, b2 = kr - 6 * u; pl = a + gap; pr = b2 - gap;
         WIDE.forEach(function (r, i) {
-          var h = r.split(' | '), t = top + i * 47 * d, L = row(h[0]), R = row(h[1]), x = kl, sum = 0;
-          L.forEach(function (k) { place(keys[k[0]], x + 2.5 * d, t + 3 * d, x + k[1] * u - 2.5 * d, t + 44 * d); x += k[1] * u; });
+          var h = r.split(' | '), t = top + i * 50 * d, L = row(h[0]), R = row(h[1]), x = kl, sum = 0;
+          L.forEach(function (k) { place(keys[k[0]], x + 2.5 * d, t + 3 * d, x + k[1] * u - 2.5 * d, t + 47 * d); x += k[1] * u; });
           R.forEach(function (k) { sum += k[1]; }); x = kr - sum * u;
-          R.forEach(function (k) { place(keys[k[0]], x + 2.5 * d, t + 3 * d, x + k[1] * u - 2.5 * d, t + 44 * d); x += k[1] * u; });
+          R.forEach(function (k) { place(keys[k[0]], x + 2.5 * d, t + 3 * d, x + k[1] * u - 2.5 * d, t + 47 * d); x += k[1] * u; });
         });
       } else {
         var w = .36 * W;
         if (pos === 0) { pl = p; pr = w; kl = w + gap; } else { pl = W - w; pr = W - p; kr = pl - gap; }
         WIDE.forEach(function (r, i) {
-          var t = top + i * 47 * d;
+          var t = top + i * 50 * d;
           if (emoji && i < 4) return;
           if (i === 4) r = 'ctrl:1 sym:1.25 ,:1 @:1 space:3.75 .:1 left:1 down:1 right:1';
-          line(row(r), kl, kr, t, t + 47 * d, 12);
+          line(row(r), kl, kr, t, t + 50 * d, 12);
         });
         if (!emoji) { var s = keys.space.style; place(keys.space2, parseFloat(s.left), parseFloat(s.top), parseFloat(s.left) + parseFloat(s.width), parseFloat(s.top) + parseFloat(s.height)); keys.space2.classList.add('gone'); }
       }
-      line(row(TOOLS), 80 * d, W - 80 * d, H - low, H - 8 * d, 0, true);
+      line(row(TOOLS), 80 * d, W - 80 * d, H - low, H - 12 * d, 0, true);
       if (st.small) {
         Object.keys(keys).forEach(function (k) { keys[k].classList.add('gone'); });
         var sw = 320 * d, sh = 225 * d, x0 = st.sx === null ? W - sw - 10 * d : st.sx, y0 = st.sy === null ? H - sh - 14 * d : st.sy;
         st.sx = Math.max(6, Math.min(W - sw - 6, x0)); st.sy = Math.max(6 - screen.offsetHeight, Math.min(H - sh - 8, y0));
         place(pad, st.sx, st.sy, st.sx + sw, st.sy + sh);
       } else place(pad, pl, top, pr, bt);
-      place(emos, kl, top, kr, top + 4 * 47 * d);
+      place(emos, kl, top, kr, top + 4 * 50 * d);
     } else {
       H = (6 + 40 + 5 * 50 + 2) * d + low; bt = H - low - 2 * d;
       board.style.height = H + 'px';
@@ -195,7 +195,7 @@
   function theme(n) {
     document.documentElement.dataset.theme = n;
     document.querySelectorAll('#themes button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.set === n); });
-    document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+    document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--page').trim();
   }
 
   /* ---- fingers and mice on the pad ---- */
@@ -302,6 +302,111 @@
     c.addEventListener('pointerenter', play); c.addEventListener('focus', play); c.addEventListener('click', play);
     if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); play(); } }, { threshold: .7 }); io.observe(c); }
   });
+
+  /* ---- the phone that folds: both layouts, drawn with the same key tables as the demo ---- */
+  (function () {
+    var stage = $('stage'), views = $('views'), HALF = 340, HIGH = 612, THICK = 12, CORNER = 22, now = 0, cover = 0, frame = 0;
+    var body, swing, left, right, back, at = 1; // at: 0 is fully open, 1 is fully closed
+    function mini(open, padOnly) {
+      var W = open ? 668 : 328, u = W / (open ? 832 : 411), low = (open ? 56 : 50) * u, H = (open ? 258 : 298) * u + low, b = el('div', 'board');
+      b.style.setProperty('--d', u + 'px'); b.style.height = H + 'px';
+      function put(node, l, t, r, bt) { node.style.cssText = 'left:' + l + 'px;top:' + t + 'px;width:' + (r - l) + 'px;height:' + (bt - t) + 'px'; b.appendChild(node); }
+      function draw(s, l, r, t, bt, units, tool) {
+        var list = row(s), sum = 0; list.forEach(function (k) { sum += k[1]; });
+        var w = (r - l) / Math.max(units, sum), x = l + (r - l - sum * w) / 2;
+        list.forEach(function (k) {
+          var id = k[0], n = el('span', 'k' + (NAMES[id] || ICONS[id] ? ' fn' : '') + (tool ? ' tool' : '') + (id === 'enter' || id === 'sym' ? ' ' + id : '') + (id === 'swap' && padOnly ? ' on' : ''));
+          if (ICONS[id]) n.innerHTML = svg(ICONS[id]); else n.textContent = NAMES[id] || (id.indexOf('space') ? id : '');
+          put(n, x + 2.5 * u, t + 3 * u, x + k[1] * w - 2.5 * u, bt - 3 * u); x += k[1] * w;
+        });
+      }
+      var pad2 = el('div', 'pad', '<div class="strip">' + svg('up2') + svg('down2') + '</div><div class="grip"></div><div class="pbs"><button type="button" tabindex="-1">Click</button><button type="button" tabindex="-1">Hold</button></div>');
+      if (open) {
+        WIDE.forEach(function (r, i) { draw(i === 4 ? 'ctrl:1 sym:1.25 ,:1 @:1 space:3.75 .:1 left:1 down:1 right:1' : r, 5 * u, W * .64 - 14 * u, (6 + i * 50) * u, (56 + i * 50) * u, 12); });
+        draw(TOOLS, 80 * u, W - 80 * u, H - low, H - 12 * u, 0, true);
+        put(pad2, W * .64, 6 * u, W - 5 * u, H - low - 2 * u);
+      } else {
+        draw(TOP, 5 * u, W - 5 * u, 6 * u, 46 * u, 0, true);
+        if (padOnly) put(pad2, 5 * u, 50 * u, W - 5 * u, H - low - 2 * u);
+        else COVER.forEach(function (r, i) { draw(r, 5 * u, W - 5 * u, (46 + i * 50) * u, (96 + i * 50) * u, 10); });
+        draw(LOW, 80 * u, W - 80 * u, H - low, H - 8 * u, 0, true);
+      }
+      return b;
+    }
+    function phone(v) {
+      var f = el('div', 'fdev' + (v === 2 ? '' : ' one')), s = el('div', 'fscr', '<i class="fcam"></i><div class="fnote"><strong>Trip plan</strong>' +
+        (v ? '<mark>Meet at the station at 4 pm.</mark>' : 'Meet at the station at 4 pm.') + ' Tickets are in the shared folder.<br>Bring the charger' + (v === 2 ? ' and the small tripod. Dinner is booked for eight, so there is time to drop the bags first.' : '.') + '</div>');
+      if (v) { var a = el('div', '', '<svg class="fptr" viewBox="-2 -2 20 28" style="' + (v === 2 ? 'left:404px;top:140px' : 'left:206px;top:150px') + '"><path d="M0 0V20.6L4.8 16.3 8.2 24 11.5 22.6 8.4 14.9 14.6 14.6Z"/></svg>'); s.appendChild(a.firstChild); }
+      s.appendChild(mini(v === 2, v === 1)); s.appendChild(el('div', 'fshade')); f.appendChild(s); return f;
+    }
+    function half(cls, v) { var h = el('div', 'fhalf ' + cls); h.appendChild(phone(v)); return h; }
+    // Strips standing around the outline of one half give the phone its thickness. The left half is a mirror image.
+    function edge(parent, mirror) {
+      var pts = [[0, 0]], a, n;
+      for (a = -90; a <= 0; a += 15) pts.push([HALF - CORNER + CORNER * Math.cos(a * Math.PI / 180), CORNER + CORNER * Math.sin(a * Math.PI / 180)]);
+      for (a = 0; a <= 90; a += 15) pts.push([HALF - CORNER + CORNER * Math.cos(a * Math.PI / 180), HIGH - CORNER + CORNER * Math.sin(a * Math.PI / 180)]);
+      pts.push([0, HIGH], [0, 0]);
+      for (n = 1; n < pts.length; n++) {
+        var x1 = pts[n - 1][0], y1 = pts[n - 1][1], x2 = pts[n][0], y2 = pts[n][1], e = el('div', 'fedge');
+        if (mirror) { x1 = HALF - x1; x2 = HALF - x2; }
+        e.style.width = Math.hypot(x2 - x1, y2 - y1) + .5 + 'px';
+        e.style.transform = 'translate3d(' + x1 + 'px,' + y1 + 'px,0) rotateZ(' + Math.atan2(y2 - y1, x2 - x1) + 'rad) rotateX(-90deg)';
+        parent.appendChild(e);
+      }
+    }
+    function pose(c) {
+      at = c;
+      var w = stage.clientWidth, so = Math.min(1, w / 690), sc = Math.min(1, w / 350, Math.max(so, .8)), s = so + (sc - so) * c, tilt = Math.sin(c * Math.PI);
+      stage.style.height = Math.round(HIGH * Math.max(so, sc)) + 'px';
+      body.style.transform = 'translateY(' + HIGH * (Math.max(so, sc) - s) / 2 + 'px) scale3d(' + s + ',' + s + ',' + s + ') translate3d(' + -HALF / 2 * c + 'px,0,' + -THICK * c + 'px)';
+      swing.style.transform = 'rotateY(' + 180 * c + 'deg)';
+      left.style.setProperty('--shade', .38 * tilt); back.style.setProperty('--shade', .3 * tilt); right.style.setProperty('--shade', .32 * c);
+    }
+    function pick(v) {
+      if (v === now) return;
+      if (v < 2 && v !== cover) { cover = v; var b = half('fcover', v); swing.replaceChild(b, back); back = b; }
+      now = v;
+      views.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.v === v)); });
+      var from = at, to = v === 2 ? 0 : 1, t0 = null;
+      cancelAnimationFrame(frame);
+      if (from === to) { pose(at); return; }
+      frame = requestAnimationFrame(function step(t) {
+        if (t0 === null) t0 = t;
+        var k = Math.min(1, (t - t0) / 1200), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        pose(from + (to - from) * e);
+        if (k < 1) frame = requestAnimationFrame(step);
+      });
+    }
+    body = el('div', 'fbody'); swing = el('div', 'fswing');
+    var side = el('div', 'fside');
+    left = half('fleft', 2); right = half('fright', 2); back = half('fcover', 0);
+    side.appendChild(right); edge(side, false); swing.appendChild(left); swing.appendChild(back); edge(swing, true);
+    [[92, 84], [196, 48]].forEach(function (x) { var b = el('i', 'fbtn'); b.style.top = x[0] + 'px'; b.style.height = x[1] + 'px'; side.appendChild(b); });
+    body.appendChild(side); body.appendChild(swing); stage.appendChild(body); pose(1);
+    addEventListener('resize', function () { pose(at); });
+    // A press always plays the fold, even with "reduce motion" on: it is short, and the reader asked for it.
+    var tour = [];
+    views.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; tour.forEach(clearTimeout); pick(+b.dataset.v); });
+    // Once, on arrival, it goes through the three views by itself.
+    if (!calm && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        if (!es[0].isIntersecting) return; io.disconnect();
+        tour = [setTimeout(function () { pick(1); }, 1500), setTimeout(function () { pick(2); }, 3200)];
+      }, { threshold: .6 });
+      io.observe(stage);
+    }
+  })();
+
+  /* ---- the taskbar: the time, and which part of the page is open ---- */
+  function tick() { var n = new Date(); $('clock').textContent = n.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '\n' + n.toLocaleDateString(); }
+  tick(); setInterval(tick, 5000);
+  var tabs = [].slice.call(document.querySelectorAll('.apps a[href^="#"]'));
+  function here() {
+    var at = tabs[0];
+    tabs.forEach(function (t) { if (document.querySelector(t.hash).getBoundingClientRect().top < innerHeight * .45) at = t; });
+    tabs.forEach(function (t) { t.classList.toggle('here', t === at); if (t === at) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); });
+  }
+  addEventListener('scroll', here, { passive: true }); here();
 
   /* ---- point the buttons straight at the newest APK; the releases page is the fallback ---- */
   fetch('https://api.github.com/repos/imtrinity94/palmrest-android-keyboard/releases/latest').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Palmrest: an Android keyboard with a trackpad</title>
 <meta name="description" content="A completely free and safe Android keyboard for foldables and tablets, with a trackpad and mouse pointer built in. Try it in your browser.">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#060a14">
 <link rel="canonical" href="https://palmrest-keyboard.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Palmrest: an Android keyboard with a trackpad">
@@ -17,43 +17,55 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/metropolis-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/remote-desktop.webp" as="image" type="image/webp" fetchpriority="high">
+<link rel="preload" href="/remote-desktop.webp?2" as="image" type="image/webp" fetchpriority="high">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<a class="skip" href="#features">Skip the demo</a>
-
-<header class="top">
-  <a class="brand" href="/"><img src="/icon.svg" width="40" height="40" alt=""> Palmrest Android Keyboard</a>
-  <nav><a href="#features">What it does</a><a href="#install">Set it up</a><a href="https://github.com/imtrinity94/palmrest-android-keyboard">Code</a></nav>
-</header>
-
+<a class="skip" href="#uses">Skip the demo</a>
+<svg width="0" height="0" class="defs" aria-hidden="true"><symbol id="a" viewBox="-1 -1 17 27" overflow="visible"><path class="arrow" d="M0 0V20.6L4.8 16.3 8.2 24 11.5 22.6 8.4 14.9 14.6 14.6Z"/></symbol>
+  <symbol id="i-pc" viewBox="0 0 24 24"><path d="M3 5h18v11H3zM8 20h8M12 16v4"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M10 5v14"/></symbol>
+  <symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></symbol>
+  <symbol id="i-term" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 10l3 2.500L7 15M12.500 15H17"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v13"/></symbol>
+  <symbol id="i-tiles" viewBox="0 0 24 24"><path d="M4 4h9v7H4zM16 4h4v7h-4zM4 14h4v6H4zM11 14h9v6h-9z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10.500l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 11h14v9H5zM8 11V8c0-5 8-5 8 0v3"/></symbol>
+  <symbol id="i-fold" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM12 4v16"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></symbol>
+</svg>
 <main>
-<section class="hero">
+<section class="hero" id="top">
   <div class="say">
-    <h1>Your foldable already has room for a mouse.</h1>
+    <div>
+      <p class="brand"><img src="/icon.svg" width="48" height="48" alt=""> Palmrest Android Keyboard</p>
+      <h1>Room for a mouse.<svg viewBox="-1 -1 17 27" aria-hidden="true"><path d="M0 0V20.600L4.800 16.300 8.200 24 11.500 22.600 8.400 14.900 14.600 14.600Z"/></svg></h1>
+    </div>
     <div class="lead">
-      <p>Palmrest is an Android keyboard with a trackpad built in. Point, click and scroll in any app without putting the keyboard away.</p>
+      <p class="what">Palmrest is an Android keyboard with a trackpad built in, made for foldables and tablets. Point, click and scroll in any app without putting the keyboard away.</p>
+      <div>
+      <p class="go"><a class="btn main" data-apk href="https://github.com/imtrinity94/palmrest-android-keyboard/releases/latest">Download the APK</a><a class="btn alt" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/imtrinity94/palmrest-android-keyboard">Add to Obtainium</a></p>
       <p class="safe"><b>Completely free and safe to use.</b> No ads, no account, no internet access.</p>
-      <p class="go"><a class="btn main" data-apk href="https://github.com/imtrinity94/palmrest-android-keyboard/releases/latest">Download the APK</a><a class="btn alt" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/imtrinity94/palmrest-android-keyboard">Add to Obtainium</a><span class="req">Android 9 or later</span></p>
+      <p class="req">Android 9 or later</p>
+      </div>
     </div>
   </div>
 
   <div class="pair">
-  <figure class="real" id="remote">
-    <div class="shot"><i class="side vol"></i><i class="side pow"></i><div class="phone"><img src="/remote-desktop.webp" width="1600" height="1382" fetchpriority="high" alt="A Windows Server desktop with the Start menu open on an unfolded Galaxy Z Fold 7, with the Palmrest keyboard and trackpad below it"></div></div>
-    <figcaption><b>A whole PC on your foldable.</b> A real Windows Server desktop on a Galaxy Z Fold 7, through Microsoft's Windows App. The grey row of keys is part of that app.</figcaption>
+  <figure class="real">
+    <div class="shot"><i class="side vol"></i><i class="side pow"></i><div class="phone"><img src="/remote-desktop.webp?2" width="1600" height="1442" fetchpriority="high" alt="A Windows Server desktop on an unfolded Galaxy Z Fold 7, with the Palmrest keyboard and trackpad below it"></div></div>
+    <figcaption><b>The real thing.</b> A Windows desktop on a Galaxy Z Fold 7, through Microsoft's Windows App. The grey row of keys is part of that app.</figcaption>
   </figure>
   <div class="live">
   <div class="device" id="device" role="group" aria-label="Working demo of the Palmrest keyboard and trackpad">
     <div class="screen" id="screen">
-      <ul class="tasks" id="tasks" aria-label="Things to try">
-        <li data-t="move">Move the pointer with the pad</li>
-        <li data-t="type">Press a key with the pointer</li>
-        <li data-t="send">Send a message</li>
-        <li data-t="scroll">Scroll the chat</li>
-        <li data-t="place">Drag the bar on top of the pad</li>
-      </ul>
+      <div class="themes" id="themes" role="group" aria-label="Theme">
+        <button type="button" data-set="light">Light</button>
+        <button type="button" data-set="dark">Dark</button>
+        <button type="button" data-set="amoled" aria-pressed="true">AMOLED dark</button>
+        <button type="button" data-set="graphite">Graphite</button>
+      </div>
       <div class="chat">
         <div class="feed" id="feed" tabindex="0" aria-label="Chat">
           <p>Where did the keyboard go?</p>
@@ -66,26 +78,81 @@
         </div>
         <div class="write" id="write"><span id="text"></span><i class="caret" aria-hidden="true"></i><span class="ph" id="ph">Point at the keys to type</span><button type="button" id="send" tabindex="-1">Send</button></div>
       </div>
-      <div class="themes" id="themes" role="group" aria-label="Theme">
-        <button type="button" data-set="light">Light</button>
-        <button type="button" data-set="dark">Dark</button>
-        <button type="button" data-set="amoled" aria-pressed="true">AMOLED dark</button>
-        <button type="button" data-set="graphite">Graphite</button>
-      </div>
       <div class="toast" id="toast" role="status"></div>
     </div>
     <div class="board" id="board" aria-hidden="true"></div>
-    <svg class="pointer" id="pointer" viewBox="-2 -2 20 28" aria-hidden="true"><path d="M0 0V20.6L4.8 16.3 8.2 24 11.5 22.6 8.4 14.9 14.6 14.6Z"/></svg>
+    <svg class="pointer"<svg class="pointer" id="pointer" viewBox="-2 -2 20 28" aria-hidden="true"><path d="M0 0V20.6L4.8 16.3 8.2 24 11.5 22.6 8.4 14.9 14.6 14.6Z"/></svg>
   </div>
+
   <p class="hint"><b>Try the keyboard.</b> <span id="hint">Move over the trackpad and click. The arrow is yours.</span></p>
+  <ul class="tasks" id="tasks" aria-label="Things to try">
+    <li data-t="move">Move the pointer with the pad</li>
+    <li data-t="type">Press a key with the pointer</li>
+    <li data-t="send">Send a message</li>
+    <li data-t="scroll">Scroll the chat</li>
+    <li data-t="place">Drag the bar on top of the pad</li>
+  </ul>
   </div>
   </div>
 </section>
 
+<section class="uses" id="uses">
+  <h2>What people use a mouse for</h2>
+  <p class="sub">On a phone, these are the jobs where a fingertip gets in the way.</p>
+  <div class="cases">
+    <article class="win case wide" id="remote">
+      <div class="bar"><svg class="ic" aria-hidden="true"><use href="#i-pc"/></svg><span>Remote desktop</span><svg class="ctl" viewBox="0 0 100 12" aria-hidden="true"><path d="M2 6h10M45 1.500h9v9h-9zM88 1.500l9 9M97 1.500l-9 9"/></svg></div>
+      <div class="txt"><h3>Run your PC from your phone</h3><p>Open your computer in a remote desktop app and work on it like a laptop. Menus, tiny icons and right-hand corners are easy to hit, and the desktop stays in view while you type.</p><p>Shown here: a Windows server in the Windows App, with its Start menu opened using the trackpad.</p></div><img src="/start-menu.webp" width="1400" height="573" loading="lazy" alt="The Start menu open on a Windows Server desktop, with a mouse pointer over the list of apps">
+    </article>
+    <article class="win case ">
+      <div class="bar"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg><span>Notes</span><svg class="ctl" viewBox="0 0 100 12" aria-hidden="true"><path d="M2 6h10M45 1.500h9v9h-9zM88 1.500l9 9M97 1.500l-9 9"/></svg></div>
+      <div class="art"><svg viewBox="0 0 360 190" aria-hidden="true"><text x="28" y="48" class="big">Trip plan</text><rect class="sel" x="26" y="66" width="190" height="24" rx="3"/><text x="28" y="84">Meet at the station at 4 pm</text><rect class="ln" x="28" y="106" width="270" height="7" rx="3.500"/><rect class="ln" x="28" y="124" width="236" height="7" rx="3.500"/><rect class="ln" x="28" y="142" width="150" height="7" rx="3.500"/><use class="cur" href="#a" x="214" y="78" width="15" height="24"/></svg></div>
+      <div class="txt"><h3>Write and edit</h3><p>Keep Hold pressed and move to select a phrase. Then Ctrl+C, or Copy in the row below the keys.</p></div>
+    </article>
+    <article class="win case ">
+      <div class="bar"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg><span>Budget</span><svg class="ctl" viewBox="0 0 100 12" aria-hidden="true"><path d="M2 6h10M45 1.500h9v9h-9zM88 1.500l9 9M97 1.500l-9 9"/></svg></div>
+      <div class="art"><svg viewBox="0 0 360 190" aria-hidden="true"><rect class="cell hd" x="28" y="26" width="102" height="36"/><text x="40" y="49">Item</text><rect class="cell hd" x="130" y="26" width="102" height="36"/><text x="142" y="49">Plan</text><rect class="cell hd" x="232" y="26" width="102" height="36"/><text x="244" y="49">Spent</text><rect class="cell" x="28" y="62" width="102" height="36"/><text x="40" y="85">Hotel</text><rect class="cell" x="130" y="62" width="102" height="36"/><text x="142" y="85">4,200</text><rect class="cell" x="232" y="62" width="102" height="36"/><text x="244" y="85">3,950</text><rect class="cell" x="28" y="98" width="102" height="36"/><text x="40" y="121">Train</text><rect class="cell" x="130" y="98" width="102" height="36"/><text x="142" y="121">1,100</text><rect class="cell" x="232" y="98" width="102" height="36"/><text x="244" y="121">1,240</text><rect class="cell" x="28" y="134" width="102" height="36"/><text x="40" y="157">Food</text><rect class="cell" x="130" y="134" width="102" height="36"/><text x="142" y="157">2,000</text><rect class="cell" x="232" y="134" width="102" height="36"/><text x="244" y="157">1,615</text><rect class="pick" x="232" y="98" width="102" height="36"/><use class="cur" href="#a" x="304" y="114" width="15" height="24"/></svg></div>
+      <div class="txt"><h3>Work in a spreadsheet</h3><p>Point at the exact cell. Tab and the arrow keys are there for the ones around it.</p></div>
+    </article>
+    <article class="win case ">
+      <div class="bar"><svg class="ic" aria-hidden="true"><use href="#i-web"/></svg><span>Browser</span><svg class="ctl" viewBox="0 0 100 12" aria-hidden="true"><path d="M2 6h10M45 1.500h9v9h-9zM88 1.500l9 9M97 1.500l-9 9"/></svg></div>
+      <div class="art"><svg viewBox="0 0 360 190" aria-hidden="true"><rect class="ln" x="28" y="24" width="304" height="26" rx="13"/><text x="46" y="41.500" class="sm">example.com/timetable</text><text x="28" y="84" class="big">Timetable</text><text x="28" y="116" class="sm link">Mon</text><text x="70" y="116" class="sm link">Tue</text><text x="110" y="116" class="sm link on">Wed</text><text x="154" y="116" class="sm link">Thu</text><text x="196" y="116" class="sm link">Fri</text><text x="230" y="116" class="sm link">Sat</text><rect class="ln" x="28" y="134" width="304" height="7" rx="3.500"/><rect class="ln" x="28" y="152" width="250" height="7" rx="3.500"/><use class="cur" href="#a" x="126" y="110" width="15" height="24"/></svg></div>
+      <div class="txt"><h3>Use sites made for a mouse</h3><p>Small links sit close together. The pointer presses the one you meant.</p></div>
+    </article>
+    <article class="win case half">
+      <div class="bar"><svg class="ic" aria-hidden="true"><use href="#i-term"/></svg><span>Terminal</span><svg class="ctl" viewBox="0 0 100 12" aria-hidden="true"><path d="M2 6h10M45 1.500h9v9h-9zM88 1.500l9 9M97 1.500l-9 9"/></svg></div>
+      <div class="art"><pre aria-hidden="true"><b>~</b> ssh home-server
+<b>home-server ~</b> cd backups
+<b>home-server ~/backups</b> ls
+monday.tar  tuesday.tar
+<b>home-server ~/backups</b> <i></i></pre><div class="kb" aria-hidden="true"><span>Esc</span><span>Tab</span><span>Ctrl</span><span>↑</span><span>↓</span></div></div>
+      <div class="txt"><h3>Look after a server</h3><p>Esc, Tab, Ctrl and all four arrows are real keys, so a terminal behaves as it does on a laptop.</p></div>
+    </article>
+    <article class="win case half">
+      <div class="bar"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span>Reader</span><svg class="ctl" viewBox="0 0 100 12" aria-hidden="true"><path d="M2 6h10M45 1.500h9v9h-9zM88 1.500l9 9M97 1.500l-9 9"/></svg></div>
+      <div class="art"><svg viewBox="0 0 360 190" aria-hidden="true"><rect class="scr" x="72" y="12" width="216" height="172" rx="12"/><path class="fold" d="M180 13V183"/><text x="90" y="46" class="big">The long read</text><rect class="ln" x="90" y="60" width="178" height="6" rx="3"/><rect class="ln" x="90" y="75" width="164" height="6" rx="3"/><rect class="ln" x="90" y="90" width="178" height="6" rx="3"/><rect class="ln" x="90" y="105" width="78" height="6" rx="3"/><rect class="ln" x="90" y="120" width="86" height="6" rx="3"/><rect class="ln" x="90" y="135" width="70" height="6" rx="3"/><g><rect class="padd" x="188" y="108" width="90" height="66" rx="8"/><rect class="grab" x="223" y="114" width="20" height="3" rx="1.500"/><path class="fold" d="M188 156H278M233 156V174"/></g><use class="cur" href="#a" x="232" y="26" width="15" height="24"/></svg></div>
+      <div class="txt"><h3>Reach the far corner</h3><p>Leave just a small pad under your thumb. The pointer goes to the top of the big screen so your hand does not have to.</p></div>
+    </article>
+  </div>
+</section>
+
+<section class="folds" id="folds">
+  <div class="tell">
+    <h2>Folded or wide open</h2>
+    <p class="sub">The keyboard changes with the phone. Pick a view and watch it move.</p>
+    <div class="views" id="views" role="group" aria-label="Phone view">
+      <button type="button" data-v="0" aria-pressed="true"><b>Keys</b><span>Folded, or on an ordinary phone, the keys get the full width.</span></button>
+      <button type="button" data-v="1" aria-pressed="false"><b>Trackpad</b><span>One key in the top row swaps the keys for the trackpad, and back.</span></button>
+      <button type="button" data-v="2" aria-pressed="false"><b>Side by side</b><span>Unfold it and both are there at once, with no swapping.</span></button>
+    </div>
+  </div>
+  <div class="stage" id="stage" aria-hidden="true"></div>
+</section>
+
 <section class="features" id="features">
-  <h2>What it does</h2>
-  <p class="sub">Point at a block, or tap it, to play it again.</p>
-  <svg width="0" height="0" class="defs" aria-hidden="true"><symbol id="a" viewBox="-1 -1 17 27" overflow="visible"><path class="arrow" d="M0 0V20.6L4.8 16.3 8.2 24 11.5 22.6 8.4 14.9 14.6 14.6Z"/></symbol></svg>
+  <div class="start">
+  <h2>Everything it does</h2>
+  <p class="sub">Point at a tile, or tap it, to play it again.</p>
   <div class="keys">
     <article class="cap w5" tabindex="0" data-a="press">
       <svg viewBox="0 0 260 120" aria-hidden="true"><rect class="f" x="10" y="8" width="240" height="30" rx="7"/><text class="t tx1" x="22" y="29">h</text><text class="t tx2" x="33" y="29">i</text>
@@ -126,43 +193,60 @@
       <svg viewBox="0 0 260 120" aria-hidden="true"><rect class="f" x="82" y="4" width="96" height="112" rx="12"/><g class="ck"><rect class="k" x="90" y="60" width="24" height="14" rx="3"/><rect class="k" x="118" y="60" width="24" height="14" rx="3"/><rect class="k" x="146" y="60" width="24" height="14" rx="3"/><rect class="k" x="90" y="78" width="24" height="14" rx="3"/><rect class="k" x="118" y="78" width="24" height="14" rx="3"/><rect class="k" x="146" y="78" width="24" height="14" rx="3"/><rect class="k" x="90" y="96" width="80" height="14" rx="3"/></g><rect class="p cp" x="90" y="60" width="80" height="50" rx="7"/><rect class="k" x="90" y="16" width="60" height="7" rx="3.5"/><rect class="k" x="90" y="29" width="44" height="7" rx="3.5"/><use class="ptr" href="#a" width="15" height="24"/></svg>
       <h3>Folded works too</h3><p>On the cover screen, one key swaps the keys for the pad and back.</p>
     </article>
-
-    <a class="cap space" data-apk href="https://github.com/imtrinity94/palmrest-android-keyboard/releases/latest"><span>Download the APK</span></a>
+  </div>
   </div>
 </section>
 
-<section class="plain" id="install">
+<section class="setup" id="install">
   <h2>Set it up in three steps</h2>
-  <ol>
-    <li><h3>Turn on the keyboard</h3><p>Install the APK, or add Palmrest to Obtainium to get updates too. Then open Palmrest and switch it on. Android shows the same warning for every keyboard.</p></li>
-    <li><h3>Choose it</h3><p>Pick Palmrest as the keyboard to use.</p></li>
-    <li><h3>Turn on the pointer</h3><p>It is in Accessibility, under Installed apps. If the name is grey, tap it once, then open App info for Palmrest, tap the three dots and choose Allow restricted settings.</p></li>
-  </ol>
+  <article class="win wizard">
+      <div class="bar"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg><span>Palmrest setup</span><svg class="ctl" viewBox="0 0 100 12" aria-hidden="true"><path d="M2 6h10M45 1.500h9v9h-9zM88 1.500l9 9M97 1.500l-9 9"/></svg></div>
+      <ol>
+      <li><h3>Turn on the keyboard</h3><p>Install the APK, or add Palmrest to Obtainium to get updates too. Then open Palmrest and switch it on. Android shows the same warning for every keyboard.</p></li>
+      <li><h3>Choose it</h3><p>Pick Palmrest as the keyboard to use.</p></li>
+      <li><h3>Turn on the pointer</h3><p>It is in Accessibility, under Installed apps. If the name is grey, tap it once, then open App info for Palmrest, tap the three dots and choose Allow restricted settings.</p></li>
+      </ol>
+      <div class="foot"><a class="btn alt" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/imtrinity94/palmrest-android-keyboard">Add to Obtainium</a><a class="btn main" data-apk href="https://github.com/imtrinity94/palmrest-android-keyboard/releases/latest">Download the APK</a></div>
+    </article>
 </section>
 
-<section class="plain two">
-  <div>
-    <h2>Completely free and safe to use</h2>
-    <p>Every feature is free, with no ads and no account. The code is <a href="https://github.com/imtrinity94/palmrest-android-keyboard">open for anyone to check</a>.</p>
-    <p>Palmrest has no internet permission, so nothing you type can leave through it. The pointer can touch the screen for you but never asks to read it. Copied text stays in memory and is gone when the keyboard restarts. Copied pictures stay in its private storage until you clear them.</p>
-  </div>
-  <div>
-    <h2>Where it runs</h2>
-    <table>
+<section class="two">
+  <article class="win ">
+      <div class="bar"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span>Privacy</span><svg class="ctl" viewBox="0 0 100 12" aria-hidden="true"><path d="M2 6h10M45 1.500h9v9h-9zM88 1.500l9 9M97 1.500l-9 9"/></svg></div>
+      <div class="txt"><h2>Completely free and safe to use</h2>
+      <p>Every feature is free, with no ads and no account. The code is <a href="https://github.com/imtrinity94/palmrest-android-keyboard">open for anyone to check</a>.</p>
+      <p>Palmrest has no internet permission, so nothing you type can leave through it. The pointer can touch the screen for you but never asks to read it.</p>
+      <p>Copied text stays in memory and is gone when the keyboard restarts. Copied pictures stay in its private storage until you clear them.</p></div>
+    </article>
+  <article class="win ">
+      <div class="bar"><svg class="ic" aria-hidden="true"><use href="#i-fold"/></svg><span>Devices</span><svg class="ctl" viewBox="0 0 100 12" aria-hidden="true"><path d="M2 6h10M45 1.500h9v9h-9zM88 1.500l9 9M97 1.500l-9 9"/></svg></div>
+      <div class="txt"><h2>Where it runs</h2>
+      <table>
       <tr><th scope="row">Galaxy Z Fold 7</th><td class="yes">Tested</td></tr>
       <tr><th scope="row">Other foldables</th><td>Should work, not tested yet</td></tr>
       <tr><th scope="row">Tablets</th><td>Should work, not tested yet</td></tr>
       <tr><th scope="row">Ordinary phones</th><td>One key swaps keys and pad, not tested yet</td></tr>
-    </table>
-    <p><a href="https://github.com/imtrinity94/palmrest-android-keyboard/issues">Tell us how it runs on yours</a></p>
-  </div>
+      </table>
+      <p><a href="https://github.com/imtrinity94/palmrest-android-keyboard/issues">Tell us how it runs on yours</a></p></div>
+    </article>
 </section>
 </main>
 
 <footer>
-  <p>Palmrest is free and open source under the MIT licence, made by <a href="https://github.com/imtrinity94">Mayank Goyal</a>.</p>
+  <p>Palmrest is free and open source under the MIT licence, made by <a href="https://github.com/imtrinity94">Mayank Goyal</a>. It is not connected with Microsoft. Windows is a Microsoft trademark.</p>
   <p><a href="https://github.com/imtrinity94/palmrest-android-keyboard">Code on GitHub</a> <a href="https://github.com/imtrinity94/palmrest-android-keyboard/blob/main/CHANGELOG.md">What changed</a></p>
 </footer>
+
+<nav class="taskbar" aria-label="Sections">
+  <div class="apps">
+    <a href="#top"><img src="/icon.svg" width="26" height="26" alt=""><span>Try it</span></a>
+    <a href="#uses"><svg class="ic"><use href="#i-pc"/></svg><span>Uses</span></a>
+    <a href="#features"><svg class="ic"><use href="#i-tiles"/></svg><span>Features</span></a>
+    <a href="#install"><svg class="ic"><use href="#i-down"/></svg><span>Set up</span></a>
+    <a href="https://github.com/imtrinity94/palmrest-android-keyboard"><svg class="ic"><use href="#i-code"/></svg><span>Code</span></a>
+  </div>
+  <div class="clock" id="clock" aria-hidden="true"></div>
+</nav>
 <script src="/app.js" defer></script>
 </body>
 </html>
