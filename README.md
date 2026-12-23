@@ -2,6 +2,8 @@
 
 An Android keyboard for Samsung Fold phones with a trackpad beside the keys, so the mouse and the keyboard are on screen together.
 
+<a href="https://rookieenough.github.io/Orion-Data/app/?id=palmrest-android-keyboard"><img src="https://raw.githubusercontent.com/RookieEnough/Orion-Store/main/assets/orion-badge.png" height="60" alt="Get it on Orion Store"></a>
+
 ![The unfolded keyboard with the trackpad on the right](docs/layout.png)
 
 The trackpad can also sit on the left, or in the middle with the keys split for two thumbs:
