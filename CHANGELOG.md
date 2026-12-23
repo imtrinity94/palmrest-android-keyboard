@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0 (2026-12-23)
+
+- New private signing key, kept outside the repo. Android treats this as a different maker, so versions before 0.12.0 must be uninstalled once before installing this one.
+
 ## 0.11.0 (2026-12-23)
 
 - New layout: the trackpad in the middle, with the keys split for two thumbs and a space bar on each side. Drag the bar at the top of the pad to the middle, or choose it in the settings.

@@ -19,7 +19,23 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.11.1' }
+      - name: Get the signing key
+        if: github.event_name != 'pull_request'
+        env:
+          KEY: ${{ secrets.PALMREST_KEY }}
+          PALMREST_KEY_PASSWORD: ${{ secrets.PALMREST_KEY_PASSWORD }}
+        run: |
+          [ -n "$KEY" ] && [ -n "$PALMREST_KEY_PASSWORD" ] || { echo "::error::PALMREST_KEY or PALMREST_KEY_PASSWORD is missing"; exit 1; }
+          printf %s "$KEY" | base64 -d > "$RUNNER_TEMP/palmrest.p12" || { echo "::error::PALMREST_KEY is not the base64 text of palmrest.p12"; exit 1; }
+          keytool -list -storetype PKCS12 -keystore "$RUNNER_TEMP/palmrest.p12" -storepass:env PALMREST_KEY_PASSWORD -alias palmrest > /dev/null \
+            || { echo "::error::The password does not open the key"; exit 1; }
+          echo "PALMREST_KEY_FILE=$RUNNER_TEMP/palmrest.p12" >> "$GITHUB_ENV"
       - run: gradle --no-daemon assembleRelease
+        env:
+          PALMREST_KEY_PASSWORD: ${{ secrets.PALMREST_KEY_PASSWORD }}
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/palmrest.p12"
       - name: Name the APK
         run: |
           V=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)

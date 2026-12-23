@@ -7,16 +7,26 @@ android {
         applicationId = "com.imtrinity94.palmrest"
         minSdk = 28
         targetSdk = 34
-        versionCode = 14
-        versionName = "0.11.0"
+        versionCode = 15
+        versionName = "0.12.0"
     }
     signingConfigs {
         create("own") {
-            storeFile = rootProject.file("signing/palmrest.jks")
-            storePassword = "palmrest"; keyAlias = "palmrest"; keyPassword = "palmrest"
+            // The private key is never in this repo. The release build gets it from GitHub secrets.
+            System.getenv("PALMREST_KEY_FILE")?.let {
+                storeFile = file(it)
+                storeType = "PKCS12"
+                storePassword = System.getenv("PALMREST_KEY_PASSWORD")
+                keyAlias = "palmrest"
+                keyPassword = System.getenv("PALMREST_KEY_PASSWORD")
+            }
         }
     }
-    buildTypes { getByName("release") { signingConfig = signingConfigs.getByName("own") } }
+    buildTypes {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName(if (System.getenv("PALMREST_KEY_FILE") != null) "own" else "debug")
+        }
+    }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_1_8; targetCompatibility = JavaVersion.VERSION_1_8 }
     lint { checkReleaseBuilds = false }
 }

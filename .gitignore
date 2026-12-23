@@ -3,3 +3,6 @@ dist/
 .gradle/
 local.properties
 *.idsig
+*.jks
+*.p12
+*.keystore
