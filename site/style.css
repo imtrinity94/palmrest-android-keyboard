@@ -64,7 +64,7 @@ background:linear-gradient(103deg,transparent 46%,color-mix(in srgb,var(--glow1)
 .ring{fill:none;stroke:#fff;stroke-width:7;opacity:0}.finger{fill:#ffffff42;stroke:#ffffffb0;stroke-width:4;opacity:0}.press{fill:#5ec2ff;opacity:0}
 .hold{margin-left:6px;padding:4px 12px;border:1px solid currentColor;border-radius:6px;background:none;color:inherit;font:inherit;font-size:.88em;cursor:pointer}.hold:hover{color:var(--ink,#fff)}
 .phone::before{content:"";position:absolute;inset:-3.5px calc(50% - 9px);border-block:3.5px solid #24262b;z-index:1;pointer-events:none}
-.phone::after{content:"";position:absolute;inset:var(--b);pointer-events:none;background:radial-gradient(circle at 75% 2.6%,#000 0 1.05%,transparent 1.15%),linear-gradient(90deg,transparent 47.6%,#ffffff0b 49.5%,#00000014 50.2%,transparent 52.4%)}
+.phone::after{content:"";position:absolute;inset:var(--b);pointer-events:none;background:radial-gradient(circle at 75% 2.6%,#000 0 1.05%,transparent 1.15%)}
 .side{position:absolute;right:-6px;width:3px;border-radius:0 2px 2px 0;background:linear-gradient(90deg,#3c3f46,#a7acb7);z-index:-1}
 .side.vol{top:17%;height:15%}.side.pow{top:36%;height:8.5%}
 .shot::before{content:"";position:absolute;inset:-5% -7% 22%;z-index:-2;background:radial-gradient(closest-side at 72% 42%,#0a78ff,transparent),radial-gradient(closest-side at 26% 50%,#0648b8,transparent);filter:blur(46px);opacity:.6}
