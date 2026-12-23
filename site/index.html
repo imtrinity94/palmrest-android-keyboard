@@ -17,7 +17,7 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/metropolis-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/remote-desktop.webp?2" as="image" type="image/webp" fetchpriority="high">
+<link rel="preload" href="/remote-desktop.webp?3" as="image" type="image/webp" fetchpriority="high">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -54,8 +54,9 @@
 
   <div class="pair">
   <figure class="real">
-    <div class="shot"><i class="side vol"></i><i class="side pow"></i><div class="phone"><img src="/remote-desktop.webp?2" width="1600" height="1442" fetchpriority="high" alt="A Windows Server desktop on an unfolded Galaxy Z Fold 7, with the Palmrest keyboard and trackpad below it"></div></div>
-    <figcaption><b>The real thing.</b> A Windows desktop on a Galaxy Z Fold 7, through Microsoft's Windows App. The grey row of keys is part of that app.</figcaption>
+    <div class="shot"><i class="side vol"></i><i class="side pow"></i><div class="phone"><img src="/remote-desktop.webp?3" width="1600" height="1442" fetchpriority="high" alt="A Windows Server desktop on an unfolded Galaxy Z Fold 7, with the Palmrest keyboard and trackpad below it. The trackpad moves the pointer to the Start button, and a click opens the Start menu.">
+      <div class="act" id="act" aria-hidden="true"><img class="menu" src="/start-open.webp" width="966" height="655" alt=""><svg viewBox="0 0 2184 1968"><path class="press" d="M1403 1702H1786V1813H1440Q1403 1813 1403 1776Z"/><circle class="finger" r="46"/><g class="mouse"><circle class="ring" r="60"/><path d="M0 0V60L14 47.500 24 70 34 66 24.500 43 43 42Z"/></g></svg></div></div></div>
+    <figcaption><b>The real thing.</b> Two screenshots from a Galaxy Z Fold 7, set in motion: a Windows desktop in Microsoft's Windows App. The grey row of keys is part of that app. <button type="button" class="hold" id="hold" hidden>Pause</button></figcaption>
   </figure>
   <div class="live">
   <div class="device" id="device" role="group" aria-label="Working demo of the Palmrest keyboard and trackpad">

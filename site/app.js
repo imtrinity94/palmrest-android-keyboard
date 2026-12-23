@@ -398,6 +398,40 @@
     }
   })();
 
+  /* ---- the hero picture: the trackpad moves the pointer to Start, a click opens the menu, a click outside closes it ----
+     Uses element.animate, so it also plays when the device asks for reduced motion; the Pause button stops it. */
+  (function () {
+    var act = $('act'), hold = $('hold'), menu = act.querySelector('.menu'), T = 11000, all = [], held = false, seen = true;
+    if (!act.animate || !menu.decode) return;
+    function at(x, y) { return 'translate(' + x + 'px,' + y + 'px)'; }
+    // Each step is [time in ms, styles, easing towards the next step].
+    function run(sel, steps) {
+      all.push(act.querySelector(sel).animate(steps.map(function (s) {
+        var k = { offset: s[0] / T, easing: s[2] || 'linear' }; for (var p in s[1]) k[p] = s[1][p]; return k;
+      }), { duration: T, iterations: Infinity }));
+    }
+    var go = 'cubic-bezier(.45,.05,.2,1)', far = at(1500, 420), start = at(51, 910), list = at(470, 680), btn = at(1594, 1757);
+    function begin() {
+      run('.mouse', [[0, { transform: far }], [900, { transform: far }, go], [2300, { transform: start }], [4200, { transform: start }, go], [5200, { transform: list }], [7300, { transform: list }, go], [8500, { transform: far }], [T, { transform: far }]]);
+      run('.finger', [
+        [0, { transform: at(1990, 1300), opacity: 0 }], [500, { transform: at(1990, 1300), opacity: 0 }], [800, { transform: at(1990, 1300), opacity: 1 }], [900, { transform: at(1990, 1300), opacity: 1 }, go],
+        [2300, { transform: at(1500, 1472), opacity: 1 }, 'ease-in-out'], [2650, { transform: btn, opacity: 1 }], [3150, { transform: btn, opacity: 1 }], [3350, { transform: btn, opacity: 0 }],
+        [3700, { transform: at(1560, 1500), opacity: 0 }], [4000, { transform: at(1560, 1500), opacity: 1 }], [4200, { transform: at(1560, 1500), opacity: 1 }, go], [5200, { transform: at(1702, 1422), opacity: 1 }], [5500, { transform: at(1702, 1422), opacity: 0 }],
+        [6800, { transform: at(1560, 1500), opacity: 0 }], [7100, { transform: at(1560, 1500), opacity: 1 }], [7300, { transform: at(1560, 1500), opacity: 1 }, go], [8500, { transform: at(1909, 1412), opacity: 1 }, 'ease-in-out'],
+        [8950, { transform: btn, opacity: 1 }], [9450, { transform: btn, opacity: 1 }], [9700, { transform: btn, opacity: 0 }], [T, { transform: btn, opacity: 0 }]]);
+      run('.press', [[0, { opacity: 0 }], [2750, { opacity: 0 }], [2830, { opacity: .55 }], [3000, { opacity: .55 }], [3250, { opacity: 0 }], [9050, { opacity: 0 }], [9130, { opacity: .55 }], [9300, { opacity: .55 }], [9550, { opacity: 0 }], [T, { opacity: 0 }]]);
+      var small = { transform: 'scale(.2)', opacity: 0 }, big = { transform: 'scale(1.5)', opacity: 0 }, lit = { transform: 'scale(.2)', opacity: 1 };
+      run('.ring', [[0, small], [2829, small], [2830, lit, 'ease-out'], [3300, big], [3301, small], [9129, small], [9130, lit, 'ease-out'], [9600, big], [T, big]]);
+      var shut = { clipPath: 'inset(88% 0 0 0)', opacity: 0 }, mid = { clipPath: 'inset(88% 0 0 0)', opacity: 1 }, open = { clipPath: 'inset(0% 0 0 0)', opacity: 1 }, gone = { clipPath: 'inset(0% 0 0 0)', opacity: 0 };
+      run('.menu', [[0, shut], [2849, shut], [2850, mid, 'cubic-bezier(.1,.8,.2,1)'], [3130, open], [9150, open], [9270, gone], [T, gone]]);
+      hold.hidden = false;
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; sync(); }).observe(act);
+    }
+    function sync() { all.forEach(function (a) { if (held || !seen) a.pause(); else a.play(); }); }
+    hold.addEventListener('click', function () { held = !held; hold.textContent = held ? 'Play' : 'Pause'; sync(); });
+    menu.decode().then(begin, function () {});
+  })();
+
   /* ---- the taskbar: the time, and which part of the page is open ---- */
   function tick() { var n = new Date(); $('clock').textContent = n.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '\n' + n.toLocaleDateString(); }
   tick(); setInterval(tick, 5000);
