@@ -305,8 +305,8 @@ final class BoardLayout {
     }
 
     /**
-     * The unfolded arrangement, 11 units wide: letters, digits and arrows, with Up exactly over Down.
-     * Esc, Tab, Ctrl and the rest of a laptop's keys are only in terminal mode.
+     * The unfolded arrangement, 11 units wide: letters, digits, arrows, Tab and .com, with Up exactly over Down.
+     * Esc, Ctrl and the rest of a laptop's keys are only in terminal mode.
      */
     private List<List<Key>> laptopRows() {
         boolean abc = page == LETTERS;
@@ -327,13 +327,14 @@ final class BoardLayout {
                 : new Key(Key.SYMBOLS, "?123", null, 1));
         r.add(abc ? new Key(Key.TEXT, "/", "?", 1) : new Key(Key.TEXT, page == SYMBOLS ? "$" : "\u00B5", null, 1));
         r.add(new Key(Key.UP, "", null, 1));
-        r.add(new Key(Key.GAP, "", null, 1));
+        r.add(new Key(Key.TEXT, ".com", null, 1));
         out.add(r);
         r = new ArrayList<Key>();
-        r.add(abc ? new Key(Key.SYMBOLS, "?123", null, 1.5f) : new Key(Key.ABC, "ABC", null, 1.5f));
+        r.add(abc ? new Key(Key.SYMBOLS, "?123", null, 1) : new Key(Key.ABC, "ABC", null, 1));
+        r.add(new Key(Key.TAB, "Tab", null, 1));
         r.add(new Key(Key.TEXT, commaKey, null, 1));
         r.add(new Key(Key.TEXT, "@", null, 1));
-        r.add(new Key(Key.SPACE, " ", null, 3.5f));
+        r.add(new Key(Key.SPACE, " ", null, 3));
         r.add(new Key(Key.TEXT, ".", null, 1));
         r.add(new Key(Key.LEFT, "", null, 1));
         r.add(new Key(Key.DOWN, "", null, 1));
@@ -388,11 +389,11 @@ final class BoardLayout {
     }
 
     /** How many keys of each row belong to the left hand. */
-    private static final int[] HALF = {5, 5, 5, 5, 4};
+    private static final int[] HALF = {5, 5, 5, 5, 5};
 
     private void placeSplit(List<Key> r, int n, float t, float b) {
         for (int i = 0; i < r.size(); i++) if (r.get(i).code == Key.SPACE) {   // a space bar for each thumb
-            r.set(i, new Key(Key.SPACE, " ", null, pc ? 3 : LEFT_UNITS - 3.5f));
+            r.set(i, new Key(Key.SPACE, " ", null, pc ? 3 : LEFT_UNITS - 4));
             r.add(i + 1, new Key(Key.SPACE, " ", null, pc ? 4 : 2));
             break;
         }

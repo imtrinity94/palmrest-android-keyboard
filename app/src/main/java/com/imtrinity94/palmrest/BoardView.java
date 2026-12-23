@@ -222,7 +222,7 @@ final class BoardView extends View {
 
     /** What a character key types right now. */
     private String typed(Key k) {
-        if (lay.page != BoardLayout.LETTERS) return k.text;
+        if (lay.page != BoardLayout.LETTERS || k.text.length() > 1) return k.text;   // .com is never .COM
         if (lay.pc && k.hint != null) return host.symbolsShifted() ? k.hint : k.text;
         return host.shifted() ? k.text.toUpperCase(java.util.Locale.ENGLISH) : k.text;
     }
@@ -386,8 +386,9 @@ final class BoardView extends View {
             return;
         }
         String s = k.code == Key.TEXT ? typed(k) : k.text;
-        float size = k.code == Key.TEXT ? Math.min(22 * d, h * .52f) : cat ? Math.min(17 * d, h * .42f) : Math.min(13 * d, h * .44f);
-        p.setTypeface(k.code == Key.TEXT ? normal : medium);
+        boolean one = k.code == Key.TEXT && k.text.length() == 1;
+        float size = one ? Math.min(22 * d, h * .52f) : cat ? Math.min(17 * d, h * .42f) : Math.min(13 * d, h * .44f);
+        p.setTypeface(one ? normal : medium);
         p.setTextAlign(Paint.Align.CENTER);
         p.setTextSize(size);
         float fit = (k.r - k.l) * .92f, tw = p.measureText(s);

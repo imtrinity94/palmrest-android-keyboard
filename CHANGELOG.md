@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.0 (2026-12-23)
+
+- Unfolded, the normal keyboard has a Tab key again, in the bottom row beside ?123, and a new .com key beside Up.
+
 ## 0.15.0 (2026-12-23)
 
 - A calmer normal keyboard. Esc, Tab, Ctrl, Caps, Undo, Cut and the second Shift are gone from it, and the letters are wider when unfolded. The arrows stay.
