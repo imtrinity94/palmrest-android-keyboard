@@ -6,6 +6,8 @@ import java.util.List;
 /** Works out where the keys and the trackpad go for a given size. No Android code in here. */
 final class BoardLayout {
     static final int LETTERS = 0, SYMBOLS = 1, MORE = 2, EMOJI = 3, CLIPS = 4, CARDS = 6;
+    static final int LEFT = 0, MIDDLE = 1, RIGHT = 2;
+    static final float MIN_MID = 0.22f, MAX_MID = 0.40f, LEFT_UNITS = 6.5f, RIGHT_UNITS = 6;
     static final float LOW_MIN_DP = 36, LOW_SIDE_DP = 80, WIDE_DP = 560, STRIP_DP = 44, TOP_DP = 38, MIN_RATIO = 0.24f, MAX_RATIO = 0.50f;
 
     private static final String DIGITS = "1234567890";
@@ -17,8 +19,9 @@ final class BoardLayout {
     // in
     float width, height, density = 1;
     int page = LETTERS;
-    boolean padLeft, padOpen, panel, floating; // floating: the whole keyboard shown without a text box
-    float ratio = 0.36f;
+    int pos = RIGHT;          // where the pad sits when unfolded
+    boolean padOpen, panel, floating; // floating: the whole keyboard shown without a text box
+    float ratio = 0.36f, midRatio = 0.30f;
     boolean strip;            // offer the newest copied thing above the keys
     int clipCount, clipFrom;
     float low;                // height of the system strip under the keys, if we may draw there
@@ -27,7 +30,9 @@ final class BoardLayout {
     // out
     final List<List<Key>> rows = new ArrayList<List<Key>>();
     boolean wide, hasPad;
-    float padL, padT, padR, padB, gripB, buttonsT, stripL, divL, divR;
+    float padL, padT, padR, padB, gripB, buttonsT, stripL, divL, divR, div2L, div2R;
+    boolean split;                  // the pad is in the middle and the keys are in two halves
+    private float innerL, innerR;   // where the halves end
     float keysL, keysR;
     float emoL, emoT, emoR, emoB;   // the scrolling emoji list
     float lowL, lowT, lowR, lowB;   // where the tools in the strip are
@@ -38,7 +43,9 @@ final class BoardLayout {
         wide = !panel && width >= WIDE_DP * d;
         hasPad = panel || wide || padOpen;
         keysL = pad; keysR = width - pad;
-        divL = divR = -1;
+        divL = divR = div2L = div2R = -1;
+        // Emoji and copied things need one wide area, so there the pad waits on the right.
+        split = wide && pos == MIDDLE && page != EMOJI && page != CLIPS;
         float top = 6 * d, bottom = height - (low > 0 ? low + 2 * d : 6 * d);
         boolean lowRow = hasLowRow();
 
@@ -48,7 +55,13 @@ final class BoardLayout {
         }
         if (wide) {
             float w = Math.max(MIN_RATIO, Math.min(MAX_RATIO, ratio)) * width, gap = 14 * d;
-            if (padLeft) {
+            if (split) {
+                w = Math.max(MIN_MID, Math.min(MAX_MID, midRatio)) * width;
+                float u = (keysR - keysL - w - 2 * gap) / (LEFT_UNITS + RIGHT_UNITS);
+                innerL = keysL + LEFT_UNITS * u; innerR = keysR - RIGHT_UNITS * u;
+                divL = innerL; divR = innerL + gap; div2L = innerR - gap; div2R = innerR;
+                setPad(divR, top + (strip ? STRIP_DP * d : 0), div2L, bottom, true);
+            } else if (pos == LEFT) {
                 setPad(pad, top, w, bottom, true);
                 divL = w; divR = w + gap; keysL = divR;
             } else {
@@ -101,6 +114,10 @@ final class BoardLayout {
         }
         boolean laptop = wide;
         List<List<Key>> page5 = laptop ? laptopRows() : pageRows();
+        if (split) {
+            for (int i = 0; i < 5; i++) placeSplit(page5.get(i), HALF[i], y + i * h, y + (i + 1) * h);
+            return;
+        }
         for (int i = 0; i < 5; i++) place(page5.get(i), y + i * h, y + (i + 1) * h, laptop ? 12 : 10);
     }
 
@@ -157,6 +174,11 @@ final class BoardLayout {
             r.add(new Key(Key.MIC, "", null, 1));
             r.add(new Key(Key.PAD, "", null, 1.1f));
             r.add(new Key(Key.HIDE, "", null, 1));
+        }
+        if (split) {
+            for (Key k : r) k.tool = true;
+            halves(r, 4, t, b, true);
+            return;
         }
         for (Key k : r) k.tool = true;
         place(r, t, b, 0);
@@ -247,9 +269,39 @@ final class BoardLayout {
         rows.add(r);
     }
 
+    /** How many keys of each row belong to the left hand. */
+    private static final int[] HALF = {6, 6, 6, 5, 4};
+
+    private void placeSplit(List<Key> r, int n, float t, float b) {
+        for (int i = 0; i < r.size(); i++) if (r.get(i).code == Key.SPACE) {   // a space bar for each thumb
+            r.set(i, new Key(Key.SPACE, " ", null, LEFT_UNITS - 3.25f));
+            r.add(i + 1, new Key(Key.SPACE, " ", null, 2));
+            break;
+        }
+        halves(r, n, t, b, false);
+    }
+
+    /** The left half starts at the left edge, the right half ends at the right edge. */
+    private void halves(List<Key> r, int n, float t, float b, boolean fill) {
+        float gx = 2.5f * density, gy = 3 * density;
+        for (int side = 0; side < 2; side++) {
+            int from = side == 0 ? 0 : n, to = side == 0 ? n : r.size();
+            float l = side == 0 ? keysL : innerR, rt = side == 0 ? innerL : keysR, sum = 0;
+            for (int i = from; i < to; i++) sum += r.get(i).weight;
+            float u = (rt - l) / (fill ? sum : side == 0 ? LEFT_UNITS : RIGHT_UNITS), x = side == 0 ? l : rt - sum * u;
+            for (int i = from; i < to; i++) {
+                Key k = r.get(i);
+                k.l = x + gx; k.r = x + k.weight * u - gx; k.t = t + gy; k.b = b - gy;
+                x += k.weight * u;
+            }
+        }
+        rows.add(r);
+    }
+
     boolean inPad(float x, float y) { return hasPad && x >= padL && x <= padR && y >= padT && y <= padB; }
 
-    boolean inDivider(float x, float y) { return wide && y <= padB && x >= divL - 4 * density && x <= divR + 4 * density; }
+    boolean inDivider(float x, float y) { return wide && y <= padB && (x >= divL - 4 * density && x <= divR + 4 * density
+            || split && x >= div2L - 4 * density && x <= div2R + 4 * density); }
 
     /** The nearest key, so there are no dead gaps between keys. */
     Key keyAt(float x, float y) {

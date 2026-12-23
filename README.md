@@ -22,7 +22,7 @@ An Android keyboard for Samsung Fold phones with a trackpad beside the keys, so 
 | Keep Click pressed and move | Swipes or drags |
 | Keep Hold pressed and move | Selects text, moves icons |
 | Point at a key and tap | Presses that key; a long press types its small symbol |
-| Drag the bar at the top of the pad | Moves the pad to the other side |
+| Drag the bar at the top of the pad | Moves the pad to the left, middle or right |
 | Drag the bar between pad and keys | Resizes |
 
 The key with a trackpad on it (the down arrow on the cover screen) leaves just a small pad, which you can drag anywhere by its top bar. The pad also stays if a click closes the keyboard. Its **Keys** button brings the keyboard back, even with no text box.

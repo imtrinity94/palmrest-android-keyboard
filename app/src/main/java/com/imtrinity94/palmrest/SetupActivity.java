@@ -81,7 +81,7 @@ public final class SetupActivity extends Activity {
                 + "Two fingers flicked up or down scroll, once you let go. A two-finger tap is a long press.\n"
                 + "One finger on the strip at the right edge of the pad scrolls too, once you let go.\n"
                 + "Keep Click pressed and move to swipe or drag. Keep Hold pressed and move to select text or move an icon.\n"
-                + "Drag the small bar at the top of the pad to the other side. Drag the bar between pad and keys to resize.\n"
+                + "Drag the small bar at the top of the pad to the left, middle or right. Drag the bar between pad and keys to resize.\n"
                 + "On the cover screen, the last key in the top row swaps the keys for the pad.\n"
                 + "The key with a trackpad on it (on the cover screen, the down arrow) leaves just the small pad. Drag it anywhere by the bar at its top. Its Keys button brings the keyboard back.\n"
                 + "If a click closes the keyboard, the small pad stays too.\n"
@@ -103,6 +103,8 @@ public final class SetupActivity extends Activity {
         choice("Keyboard height", Prefs.HEIGHT, prefs.height(), new String[]{"Short", "Normal", "Tall"});
         choice("Theme", Prefs.THEME, prefs.theme(), new String[]{"Auto", "Light", "Dark", "AMOLED dark", "Graphite"}, new int[]{0, 2, 4, 1, 3});
         text("Auto follows your phone: Light by day, Dark at night.", 13, dim, false);
+        choice("Trackpad when unfolded", Prefs.POS, prefs.padPos(), new String[]{"Left", "Middle", "Right"});
+        text("Middle splits the keys for your two thumbs.", 13, dim, false);
         toggle("Use the strip below the keys", Prefs.LOW, prefs.low());
         toggle("Vibrate on key press", Prefs.HAPTIC, prefs.haptic());
         toggle("Keep the pad open when a click closes the keyboard", Prefs.KEEP, prefs.keepPad());

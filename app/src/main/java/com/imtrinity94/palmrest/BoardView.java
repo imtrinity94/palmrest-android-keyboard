@@ -27,8 +27,8 @@ final class BoardView extends View {
         boolean pointerReady();
         boolean isOwnTouch(float rawX, float rawY);
         void openSetup();
-        void onPadMoved(boolean left);
-        void onRatio(float r);
+        void onPadMoved(int pos);
+        void onRatio(boolean middle, float r);
         void onDragPad(int phase, float rawX, float rawY); // 0 start, 1 move, 2 end
         void onBack();
         void onClose();
@@ -106,8 +106,9 @@ final class BoardView extends View {
         col = c;
         haptic = s.haptic();
         pad.setSpeed(s.speed());
-        lay.padLeft = s.padLeft();
+        lay.pos = s.padPos();
         lay.ratio = s.padRatio();
+        lay.midRatio = s.midRatio();
         relayout();
     }
 
@@ -312,6 +313,10 @@ final class BoardView extends View {
             p.setColor(has(DIVIDER) ? col.text : col.line);
             float x = (lay.divL + lay.divR) / 2, y = (lay.padT + lay.padB) / 2;
             round(c, x - 2 * d, y - 22 * d, x + 2 * d, y + 22 * d, 2 * d);
+            if (lay.split) {
+                x = (lay.div2L + lay.div2R) / 2;
+                round(c, x - 2 * d, y - 22 * d, x + 2 * d, y + 22 * d, 2 * d);
+            }
         }
         if (lay.hasPad) drawPad(c);
     }
@@ -582,7 +587,7 @@ final class BoardView extends View {
             if (was == KEY && !done) fire(k);
             else if (was == EMO) emoUp(id, x, y, t, done);
             else if (was == GRIP) dropGrip();
-            else if (was == DIVIDER) host.onRatio(lay.ratio);
+            else if (was == DIVIDER) host.onRatio(lay.split, lay.split ? lay.midRatio : lay.ratio);
             else if (was == SETUP) host.openSetup();
             else if (was == CLOSE) host.onClose();
             else if (was == BACK) host.onBack();
@@ -595,16 +600,23 @@ final class BoardView extends View {
     private void dropGrip() {
         if (lay.panel) { host.onDragPad(2, 0, 0); return; }
         float dx = gripNow - gripFrom;
-        boolean left;
-        if (Math.abs(dx) < 10 * d) left = !lay.padLeft;                       // a tap swaps sides
-        else left = (lay.padL + lay.padR) / 2 + dx < getWidth() / 2f;
-        lay.padLeft = left;
+        if (Math.abs(dx) < 10 * d) lay.pos = (lay.pos + 1) % 3;               // a tap goes left, middle, right
+        else {
+            float at = ((lay.padL + lay.padR) / 2 + dx) / getWidth();
+            lay.pos = at < .36f ? BoardLayout.LEFT : at > .64f ? BoardLayout.RIGHT : BoardLayout.MIDDLE;
+        }
         relayout();
-        host.onPadMoved(left);
+        host.onPadMoved(lay.pos);
     }
 
     private void divide(float x) {
-        float r = (lay.padLeft ? x : getWidth() - x) / getWidth();
+        if (lay.split) {
+            float r = 2 * Math.abs(x - (lay.padL + lay.padR) / 2) / getWidth();
+            lay.midRatio = Math.max(BoardLayout.MIN_MID, Math.min(BoardLayout.MAX_MID, r));
+            relayout();
+            return;
+        }
+        float r = (lay.pos == BoardLayout.LEFT ? x : getWidth() - x) / getWidth();
         lay.ratio = Math.max(BoardLayout.MIN_RATIO, Math.min(BoardLayout.MAX_RATIO, r));
         relayout();
     }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.0 (2026-12-23)
+
+- New layout: the trackpad in the middle, with the keys split for two thumbs and a space bar on each side. Drag the bar at the top of the pad to the middle, or choose it in the settings.
+
 ## 0.10.0 (2026-12-23)
 
 - The emoji page now has every emoji the phone can show, in a scrolling list with categories and your recent ones first.

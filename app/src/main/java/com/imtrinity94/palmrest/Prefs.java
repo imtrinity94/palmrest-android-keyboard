@@ -7,12 +7,14 @@ import android.content.SharedPreferences;
 final class Prefs {
     static final String LEFT = "padLeft", RATIO = "padRatio", SPEED = "speed", HEIGHT = "height",
             HAPTIC = "haptic", THEME = "theme", KEEP = "keepPad", CLIPS = "clips", SHOTS = "shots",
-            BUTTON = "button", OPENS = "opens", LOW = "low";
+            BUTTON = "button", OPENS = "opens", LOW = "low", POS = "padPos", MID = "midRatio";
     private final SharedPreferences p;
 
     Prefs(Context c) { p = c.getSharedPreferences("palmrest", Context.MODE_PRIVATE); }
 
-    boolean padLeft() { return p.getBoolean(LEFT, false); }
+    /** Older versions only knew left or right. */
+    int padPos() { return p.getInt(POS, p.getBoolean(LEFT, false) ? 0 : 2); }
+    float midRatio() { return p.getFloat(MID, 0.30f); }
     float padRatio() { return p.getFloat(RATIO, 0.36f); }
     int speed() { return p.getInt(SPEED, 50); }        // 0..100
     int height() { return p.getInt(HEIGHT, 1); }       // 0 short, 1 normal, 2 tall
@@ -44,7 +46,7 @@ final class Prefs {
     boolean keepPad() { return p.getBoolean(KEEP, true); }
 
     /** Where the small pad was left, 0..1 across and down. Kept apart for the cover and the big screen. */
-    float padX(boolean wide) { return p.getFloat(wide ? "wideX" : "coverX", padLeft() ? 0f : 1f); }
+    float padX(boolean wide) { return p.getFloat(wide ? "wideX" : "coverX", padPos() == 0 ? 0f : 1f); }
     float padY(boolean wide) { return p.getFloat(wide ? "wideY" : "coverY", 1f); }
     void padAt(boolean wide, float x, float y) {
         p.edit().putFloat(wide ? "wideX" : "coverX", x).putFloat(wide ? "wideY" : "coverY", y).apply();
