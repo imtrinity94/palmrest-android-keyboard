@@ -1,8 +1,10 @@
 # Palmrest
 
-An Android keyboard for Samsung Fold phones with a trackpad beside the keys, so the mouse and the keyboard are on screen together.
+An Android keyboard for foldables and tablets with a trackpad beside the keys, so the mouse and the keyboard are on screen together.
 
 <a href="https://rookieenough.github.io/Orion-Data/app/?id=palmrest-android-keyboard"><img src="https://raw.githubusercontent.com/RookieEnough/Orion-Store/main/assets/orion-badge.png" height="60" alt="Get it on Orion Store"></a>
+
+![Palmrest on a Galaxy Z Fold 7](docs/screenshot-unfolded.jpg)
 
 ![The unfolded keyboard with the trackpad on the right](docs/layout.png)
 
@@ -13,6 +15,17 @@ The trackpad can also sit on the left, or in the middle with the keys split for 
 On the cover screen, one key swaps the keys for the trackpad:
 
 <img src="docs/layout-cover.png" width="420" alt="The keyboard on the cover screen">
+
+## Devices
+
+| Device | Layout | Tested |
+|---|---|---|
+| Samsung Galaxy Z Fold 7 | Trackpad beside the keys when unfolded, one key to swap on the cover screen | Yes |
+| Other foldables that open like a book | Same as above | Not yet |
+| Tablets | Trackpad beside the keys | Not yet |
+| Ordinary and flip phones | One key swaps the keys for the trackpad | Not yet |
+
+It needs Android 9 or later. The trackpad sits beside the keys on any screen at least 560 dp wide, which includes many phones held sideways. If you try it on another device, please [open an issue](../../issues) and say how it went.
 
 ## Install
 
