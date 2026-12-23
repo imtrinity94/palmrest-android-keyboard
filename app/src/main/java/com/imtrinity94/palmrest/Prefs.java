@@ -5,7 +5,7 @@ import android.content.SharedPreferences;
 
 /** Everything the user can change, kept on the phone only. */
 final class Prefs {
-    static final String LEFT = "padLeft", RATIO = "padRatio", SPEED = "speed", HEIGHT = "height",
+    static final String LEFT = "padLeft", RATIO = "padRatio", SPEED = "speed", HEIGHT = "height", HEIGHT_WIDE = "heightWide",
             HAPTIC = "haptic", THEME = "theme", KEEP = "keepPad", CLIPS = "clips", SHOTS = "shots",
             BUTTON = "button", OPENS = "opens", LOW = "low", POS = "padPos", MID = "midRatio";
     private final SharedPreferences p;
@@ -17,7 +17,8 @@ final class Prefs {
     float midRatio() { return p.getFloat(MID, 0.30f); }
     float padRatio() { return p.getFloat(RATIO, 0.36f); }
     int speed() { return p.getInt(SPEED, 50); }        // 0..100
-    int height() { return p.getInt(HEIGHT, 1); }       // 0 short, 1 normal, 2 tall
+    /** 0 short, 1 normal, 2 tall, 3 extra short, 4 extra tall. Until set, the unfolded screen follows the narrow one. */
+    int height(boolean wide) { int h = p.getInt(HEIGHT, 1); return wide ? p.getInt(HEIGHT_WIDE, h) : h; }
     boolean haptic() { return p.getBoolean(HAPTIC, true); }
     int theme() { return p.getInt(THEME, 0); }         // 0 system, 1 AMOLED dark, 2 light, 3 graphite, 4 dark
     boolean clips() { return p.getBoolean(CLIPS, true); }

@@ -41,6 +41,13 @@ public final class PalmrestIme extends InputMethodService {
 
     static void refresh() { if (live != null) live.redraw(); }
 
+    /** A setting changed. Shows it at once if the keyboard is open. */
+    static void restyle() {
+        if (live == null || live.board == null) return;
+        live.style();
+        live.board.requestLayout();
+    }
+
     private void redraw() {
         if (board != null) board.invalidate();
         if (PointerService.instance != null) PointerService.instance.redrawPanel();
@@ -161,8 +168,7 @@ public final class PalmrestIme extends InputMethodService {
         }
         int v = type & InputType.TYPE_MASK_VARIATION;
         boolean text = (type & InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_TEXT;
-        board.lay.commaKey = !text ? "," : v == InputType.TYPE_TEXT_VARIATION_URI ? "/"
-                : v == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS || v == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS ? "@" : ",";
+        board.lay.commaKey = !text ? "," : v == InputType.TYPE_TEXT_VARIATION_URI ? "/" : ",";
         if (!restarting) {
             board.setClips(store.items, store.fresh());
             store.lookForScreenshot();
@@ -435,6 +441,10 @@ public final class PalmrestIme extends InputMethodService {
                     view.relayout();
                     break;
                 case Key.CHIP_X: store.dropFresh(); show(); break;
+                case Key.SETTINGS:
+                    openSetup();
+                    if (view.lay.floating && PointerService.instance != null) PointerService.instance.hidePanel();
+                    return;
                 case Key.HIDE: // just the trackpad, please
                     if (PointerService.instance != null) PointerService.instance.keysToPad();
                     if (!view.lay.floating) requestHideSelf(0);
@@ -476,7 +486,7 @@ public final class PalmrestIme extends InputMethodService {
             float d = getResources().getDisplayMetrics().density;
             Point s = new Point();
             ((WindowManager) getSystemService(WINDOW_SERVICE)).getDefaultDisplay().getRealSize(s);
-            float want = (new float[]{264, 296, 330})[prefs.height()] * d;
+            float want = (new float[]{264, 296, 330, 232, 364})[prefs.height(width >= BoardLayout.WIDE_DP * d)] * d;
             float strip = view != null && view.lay.strip ? BoardLayout.STRIP_DP * d : 0;
             float low = view != null ? view.lay.low : 0;
             boolean moved = view != null && view.lay.hasLowRow() && width >= BoardLayout.WIDE_DP * d; // the tools row went down

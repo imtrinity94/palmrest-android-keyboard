@@ -23,7 +23,10 @@ import android.widget.Toast;
 
 /** Three setup steps, a box to try it in, and the settings. */
 public final class SetupActivity extends Activity {
+    static final String SETTINGS = "settings"; // open at the settings, past the setup steps
     private Prefs prefs;
+    private ScrollView page;
+    private View settings;
     private LinearLayout col;
     private float d;
     private int ink, dim, card;
@@ -38,6 +41,7 @@ public final class SetupActivity extends Activity {
         int bg = night ? 0xFF000000 : 0xFFFFFFFF;
 
         ScrollView sv = new ScrollView(this);
+        page = sv;
         sv.setBackgroundColor(bg);
         sv.setFillViewport(true);
         getWindow().setStatusBarColor(bg);
@@ -88,9 +92,10 @@ public final class SetupActivity extends Activity {
                 + "On the emoji page, scroll or tap a category. Hold a hand or person for skin tones.\n"
                 + "The clipboard key shows what you copied. Tap to paste, hold to remove.\n"
                 + "The pointer can press the keyboard's own keys too. The key under it lights up.\n"
+                + "The gear key opens these settings.\n"
                 + "Hold the space bar to change keyboards.", 15, ink, false);
 
-        heading("Settings");
+        settings = heading("Settings");
         text("Pointer speed", 16, ink, false);
         SeekBar s = new SeekBar(this);
         s.setMax(100); s.setProgress(prefs.speed());
@@ -100,7 +105,11 @@ public final class SetupActivity extends Activity {
             public void onStopTrackingTouch(SeekBar x) { }
         });
         col.addView(s, wide(8));
-        choice("Keyboard height", Prefs.HEIGHT, prefs.height(), new String[]{"Short", "Normal", "Tall"});
+        String[] sizes = {"Extra short", "Short", "Normal", "Tall", "Extra tall"};
+        int[] stored = {3, 0, 1, 2, 4};
+        choice("Keyboard height: cover screen or ordinary phone", Prefs.HEIGHT, prefs.height(false), sizes, stored);
+        choice("Keyboard height: unfolded screen", Prefs.HEIGHT_WIDE, prefs.height(true), sizes, stored);
+        text("Also used when an ordinary phone is held sideways.", 13, dim, false);
         choice("Theme", Prefs.THEME, prefs.theme(), new String[]{"Auto", "Light", "Dark", "AMOLED dark", "Graphite"}, new int[]{0, 2, 4, 1, 3});
         text("Auto follows your phone: Light by day, Dark at night.", 13, dim, false);
         choice("Trackpad when unfolded", Prefs.POS, prefs.padPos(), new String[]{"Left", "Middle", "Right"});
@@ -131,6 +140,14 @@ public final class SetupActivity extends Activity {
         try { v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) { }
         TextView t = text("Version " + v, 13, dim, false);
         t.setPadding(0, px(24), 0, 0);
+        jump(getIntent());
+    }
+
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); jump(i); }
+
+    private void jump(Intent i) {
+        if (i == null || !i.getBooleanExtra(SETTINGS, false)) return;
+        page.post(new Runnable() { public void run() { page.scrollTo(0, settings.getTop() - px(16)); } });
     }
 
     private Switch shots;
@@ -189,7 +206,7 @@ public final class SetupActivity extends Activity {
         return t;
     }
 
-    private void heading(String s) { col.addView(make(s, 18, ink, true), wide(30)); View gap = new View(this); col.addView(gap, new LinearLayout.LayoutParams(-1, px(8))); }
+    private View heading(String s) { View h = make(s, 18, ink, true); col.addView(h, wide(30)); View gap = new View(this); col.addView(gap, new LinearLayout.LayoutParams(-1, px(8))); return h; }
 
     private void step(int i, String title, String body, final Runnable go) {
         LinearLayout row = new LinearLayout(this);
@@ -243,6 +260,7 @@ public final class SetupActivity extends Activity {
             t.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { 
                 prefs.set(key, values[n]);
                 pick(all, n);
+                PalmrestIme.restyle();
                 if (PointerService.instance != null) PointerService.instance.restyle();
             } });
         }

@@ -61,6 +61,10 @@ The key with a trackpad on it (the down arrow on the cover screen) leaves just a
 
 Android cancels an app's own touches while a real finger is on the screen. That is why scrolls and drags happen when you let go, not live.
 
+## Keyboard height
+
+Press the gear key to open the settings. The height has five sizes, set separately for the cover screen (or an ordinary phone) and for the unfolded screen, so a tall keyboard on one does not take up the other. A phone held sideways uses the unfolded size.
+
 ## Floating button
 
 A small round button opens the trackpad from any app. In the Palmrest app you choose whether a tap opens just the trackpad or the whole keyboard with it; holding the button opens the other one. The trackpad works with any keyboard, but the keyboard option needs Palmrest to be the one in use.

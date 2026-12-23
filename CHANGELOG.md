@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.0 (2026-12-23)
+
+- Keyboard height is now set separately for the cover screen (or an ordinary phone) and for the unfolded screen, with two new sizes: Extra short and Extra tall. The unfolded screen keeps your present height until you change it.
+- New gear key that opens the Palmrest settings. It is in the row of tools with Undo and Paste, or in the top row of the cover screen if there is no room below the keys.
+- New @ key beside the comma. The comma stays a comma in email boxes now, as @ has its own key.
+- Changes to the height and theme show at once if the keyboard is open.
+
 ## 0.12.0 (2026-12-23)
 
 - New private signing key, kept outside the repo. Android treats this as a different maker, so versions before 0.12.0 must be uninstalled once before installing this one.

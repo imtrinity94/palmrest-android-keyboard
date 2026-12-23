@@ -345,7 +345,7 @@ final class BoardView extends View {
         boolean on = state > 0 && !cat && !(col.soft && k.code == Key.SHIFT && state == 1);
         boolean blue = col.accent != 0 && (on || k.code == Key.ENTER);
         boolean punct = col.soft && k.code == Key.TEXT && k.hint == null && lay.page == BoardLayout.LETTERS
-                && (k.text.equals(".") || k.text.equals(lay.commaKey));
+                && (k.text.equals(".") || k.text.equals("@") || k.text.equals(lay.commaKey));
         boolean bare = col.soft && k.tool && !down && !on;
         if (cat && !down) {              // the category you are in gets a quiet background
             if (state > 0) { p.setColor(col.key); round(c, k.l, k.t, k.r, k.b, 7 * d); }

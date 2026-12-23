@@ -37,7 +37,8 @@ class PadHost implements BoardView.Host {
         return PointerService.instance != null && PointerService.instance.isOwnTouch(x, y);
     }
     public void openSetup() {
-        ctx.startActivity(new Intent(ctx, SetupActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        ctx.startActivity(new Intent(ctx, SetupActivity.class).putExtra(SetupActivity.SETTINGS, pointerReady())
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
     }
     public void onPadMoved(int pos) { new Prefs(ctx).set(Prefs.POS, pos); }
     public void onRatio(boolean middle, float r) { new Prefs(ctx).set(middle ? Prefs.MID : Prefs.RATIO, r); }

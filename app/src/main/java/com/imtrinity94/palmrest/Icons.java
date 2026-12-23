@@ -68,6 +68,14 @@ final class Icons {
                 c.drawLine(x - s * .6f, y - s * .6f, x + s * .6f, y + s * .6f, p);
                 c.drawLine(x - s * .6f, y + s * .6f, x + s * .6f, y - s * .6f, p);
                 break;
+            case Key.SETTINGS:
+                c.drawCircle(x, y, s * .28f, p);
+                c.drawCircle(x, y, s * .7f, p);
+                for (int i = 0; i < 8; i++) {
+                    float dx = (float) Math.cos(i * Math.PI / 4), dy = (float) Math.sin(i * Math.PI / 4);
+                    c.drawLine(x + dx * s * .75f, y + dy * s * .75f, x + dx * s, y + dy * s, p);
+                }
+                break;
             case Key.PAD:
                 box.set(x - s * 1.1f, y - s * .8f, x + s * 1.1f, y + s * .8f);
                 c.drawRoundRect(box, s * .25f, s * .25f, p);

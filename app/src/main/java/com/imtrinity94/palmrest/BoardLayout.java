@@ -132,6 +132,7 @@ final class BoardLayout {
             r.add(new Key(Key.CUT, "Cut", null, 1));
             r.add(new Key(Key.COPY, "Copy", null, 1));
             r.add(new Key(Key.PASTE, "Paste", null, 1));
+            r.add(new Key(Key.SETTINGS, "", null, 1));
         }
         float l = keysL, rt = keysR;
         keysL = LOW_SIDE_DP * density; keysR = width - LOW_SIDE_DP * density;
@@ -149,6 +150,7 @@ final class BoardLayout {
         r.add(new Key(Key.COPY, "Copy", null, 1.2f));
         r.add(new Key(Key.PASTE, "Paste", null, 1.2f));
         r.add(new Key(Key.MIC, "", null, 1));
+        r.add(new Key(Key.SETTINGS, "", null, 1));
         r.add(new Key(Key.HIDE, "", null, 1));
     }
 
@@ -172,6 +174,7 @@ final class BoardLayout {
             r.add(new Key(Key.DOWN, "", null, 1));
             r.add(new Key(Key.RIGHT, "", null, 1));
             r.add(new Key(Key.MIC, "", null, 1));
+            if (!hasLowRow()) r.add(new Key(Key.SETTINGS, "", null, 1));
             r.add(new Key(Key.PAD, "", null, 1.1f));
             r.add(new Key(Key.HIDE, "", null, 1));
         }
@@ -216,7 +219,8 @@ final class BoardLayout {
         r.add(new Key(Key.CTRL, "Ctrl", null, 1));
         r.add(abc ? new Key(Key.SYMBOLS, "?123", null, 1.25f) : new Key(Key.ABC, "ABC", null, 1.25f));
         r.add(new Key(Key.TEXT, commaKey, null, 1));
-        r.add(new Key(Key.SPACE, " ", null, 4.75f));
+        r.add(new Key(Key.TEXT, "@", null, 1));
+        r.add(new Key(Key.SPACE, " ", null, 3.75f));
         r.add(new Key(Key.TEXT, ".", null, 1));
         r.add(new Key(Key.LEFT, "", null, 1));
         r.add(new Key(Key.DOWN, "", null, 1));
@@ -238,13 +242,14 @@ final class BoardLayout {
         r.add(new Key(Key.BACKSPACE, "", null, 1.5f));
         out.add(r);
         List<Key> last = new ArrayList<Key>();
-        last.add(page == LETTERS ? new Key(Key.SYMBOLS, "?123", null, 1.5f) : new Key(Key.ABC, "ABC", null, 1.5f));
-        last.add(new Key(Key.EMOJI, "", null, 1));
-        last.add(new Key(Key.CLIPS, "", null, 1));
-        last.add(new Key(Key.TEXT, commaKey, null, 1));
+        last.add(page == LETTERS ? new Key(Key.SYMBOLS, "?123", null, 1.25f) : new Key(Key.ABC, "ABC", null, 1.25f));
+        last.add(new Key(Key.EMOJI, "", null, .9f));
+        last.add(new Key(Key.CLIPS, "", null, .9f));
+        last.add(new Key(Key.TEXT, commaKey, null, .9f));
+        last.add(new Key(Key.TEXT, "@", null, .9f));
         last.add(new Key(Key.SPACE, " ", null, 3));
-        last.add(new Key(Key.TEXT, ".", null, 1));
-        last.add(new Key(Key.ENTER, "", null, 1.5f));
+        last.add(new Key(Key.TEXT, ".", null, .9f));
+        last.add(new Key(Key.ENTER, "", null, 1.25f));
         out.add(last);
         return out;
     }
@@ -270,11 +275,11 @@ final class BoardLayout {
     }
 
     /** How many keys of each row belong to the left hand. */
-    private static final int[] HALF = {6, 6, 6, 5, 4};
+    private static final int[] HALF = {6, 6, 6, 5, 5};
 
     private void placeSplit(List<Key> r, int n, float t, float b) {
         for (int i = 0; i < r.size(); i++) if (r.get(i).code == Key.SPACE) {   // a space bar for each thumb
-            r.set(i, new Key(Key.SPACE, " ", null, LEFT_UNITS - 3.25f));
+            r.set(i, new Key(Key.SPACE, " ", null, LEFT_UNITS - 4.25f));
             r.add(i + 1, new Key(Key.SPACE, " ", null, 2));
             break;
         }
