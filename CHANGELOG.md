@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.1 (2026-12-23)
+
+- A down arrow key hides the keyboard, in every layout. Some apps hide Android's own bar under the keyboard, which left no easy way to close it.
+
 ## 0.18.0 (2026-12-23)
 
 - On the cover screen and ordinary phones, the keys now have the proportions of Gboard's: more room between rows, a slightly lower number row, wider keys with slimmer side margins, and larger, brighter corner symbols.

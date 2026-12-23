@@ -171,6 +171,7 @@ final class BoardLayout {
             r.add(new Key(Key.COPY, "Copy", null, 1));
             r.add(new Key(Key.PASTE, "Paste", null, 1));
             r.add(new Key(page == NUMS && !hasPad ? Key.PAD : Key.SETTINGS, "", null, 1));   // the pad key is on top otherwise
+            if (page == NUMS && !hasPad) r.add(new Key(Key.CLOSE, "", null, 1));
         }
         float l = keysL, rt = keysR;
         float sum = 0;
@@ -196,6 +197,7 @@ final class BoardLayout {
             r.add(new Key(Key.SETTINGS, "", null, 1));
             r.add(new Key(Key.TERM, "", null, 1));
             r.add(new Key(Key.HIDE, "", null, 1));
+            r.add(new Key(Key.CLOSE, "", null, 1));
             return;
         }
         r.add(new Key(Key.EMOJI, "", null, 1));
@@ -205,6 +207,7 @@ final class BoardLayout {
         r.add(new Key(Key.MIC, "", null, 1));
         r.add(new Key(Key.SETTINGS, "", null, 1));
         r.add(new Key(Key.HIDE, "", null, 1));
+        r.add(new Key(Key.CLOSE, "", null, 1));   // Android's own hide button is not always there
     }
 
     private static Key function(int n, float weight) { return new Key(Key.F + n, "F" + n, null, weight); }
@@ -306,7 +309,7 @@ final class BoardLayout {
             r.add(new Key(Key.DOWN, "", null, 1));
             r.add(new Key(Key.RIGHT, "", null, 1));
             r.add(new Key(Key.PAD, "", null, 1));
-            r.add(new Key(Key.HIDE, "", null, 1));
+            r.add(new Key(Key.CLOSE, "", null, 1));
         } else {
             r.add(new Key(Key.LEFT, "", null, 1));
             r.add(new Key(Key.UP, "", null, 1));
@@ -319,6 +322,7 @@ final class BoardLayout {
             }
             r.add(new Key(Key.MIC, "", null, 1));
             r.add(new Key(Key.PAD, "", null, 1));
+            r.add(new Key(Key.CLOSE, "", null, 1));
         }
         if (split) {
             for (Key k : r) k.tool = true;

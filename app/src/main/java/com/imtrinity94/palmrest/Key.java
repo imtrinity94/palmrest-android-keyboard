@@ -6,6 +6,7 @@ final class Key {
             ESC = 10, TAB = 11, CTRL = 12, UNDO = 13, COPY = 14, PASTE = 15,
             LEFT = 16, UP = 17, DOWN = 18, RIGHT = 19, MIC = 20, PAD = 21, HIDE = 22,
             CLIPS = 23, CLEAR = 24, OLDER = 25, CAPS = 26, CUT = 27, SETTINGS = 28,
+            CLOSE = 29,     // hides the keyboard altogether; HIDE leaves the small trackpad
             CARD = 30, CHIP = 50, CHIP_X = 51, GAP = 52, UP_SMALL = 53,
             CAT = 60,       // CAT + n jumps to the n-th emoji category // CARD + n is the n-th copied thing on the page
             ALT = 100, WIN = 101, TERM = 102, NEXT = 103, HOME = 104, END = 105, PAGE_UP = 106, PAGE_DOWN = 107, INSERT = 108, DELETE = 109,

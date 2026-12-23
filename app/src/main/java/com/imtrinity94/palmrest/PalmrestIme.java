@@ -211,8 +211,11 @@ public final class PalmrestIme extends InputMethodService {
         board.requestLayout();
     }
 
+    private boolean closing;    // hidden with our own key, so no pad should stay behind
+
     @Override public void onWindowShown() {
         super.onWindowShown();
+        closing = false;
         shown = true;
         placeLow();
         PointerService s = PointerService.instance;
@@ -224,7 +227,10 @@ public final class PalmrestIme extends InputMethodService {
         shown = false;
         placeLow();
         PointerService s = PointerService.instance;
+        boolean all = closing;
+        closing = false;
         if (s == null) return;
+        if (all) { s.hidePanel(); s.hidePointer(); return; }
         // The click opened something with no text box. Leave a pad behind, so the mouse is not lost.
         if (s.keysJustAsked()) s.showKeys();
         else if (prefs.keepPad() && s.justTouched()) s.showPanel();
@@ -563,6 +569,11 @@ public final class PalmrestIme extends InputMethodService {
                 case Key.SETTINGS:
                     openSetup();
                     if (view.lay.floating && PointerService.instance != null) PointerService.instance.hidePanel();
+                    return;
+                case Key.CLOSE: // nothing left on the screen
+                    if (view.lay.floating) {
+                        if (PointerService.instance != null) { PointerService.instance.hidePanel(); PointerService.instance.hidePointer(); }
+                    } else { closing = true; requestHideSelf(0); }
                     return;
                 case Key.HIDE: // just the trackpad, please
                     if (PointerService.instance != null) PointerService.instance.keysToPad();

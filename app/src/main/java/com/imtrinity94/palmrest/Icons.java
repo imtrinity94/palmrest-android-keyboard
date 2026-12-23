@@ -55,7 +55,7 @@ final class Icons {
                 c.drawCircle(x - s * .36f, y - s * .25f, s * .14f, p);
                 c.drawCircle(x + s * .36f, y - s * .25f, s * .14f, p);
                 break;
-            case Key.HIDE: chevron(c, p, x, y + s * .4f, s * .8f, 0, 1); break;
+            case Key.HIDE: case Key.CLOSE: chevron(c, p, x, y + s * .4f, s * .8f, 0, 1); break;
             case Key.UP_SMALL: chevron(c, p, x, y - s * .4f, s * .8f, 0, -1); break;
             case Key.CLIPS:
                 box.set(x - s * .75f, y - s * .75f, x + s * .75f, y + s);
