@@ -7,7 +7,7 @@ import java.util.List;
 final class BoardLayout {
     static final int LETTERS = 0, SYMBOLS = 1, MORE = 2, EMOJI = 3, CLIPS = 4, CARDS = 6;
     static final int LEFT = 0, MIDDLE = 1, RIGHT = 2;
-    static final float MIN_MID = 0.22f, MAX_MID = 0.40f, LEFT_UNITS = 5.5f, RIGHT_UNITS = 6, UNITS = 11;
+    static final float MIN_MID = 0.22f, MAX_MID = 0.40f, LEFT_UNITS = 5.75f, RIGHT_UNITS = 6, UNITS = 11;
     static final float LOW_MIN_DP = 36, LOW_SIDE_DP = 80, WIDE_DP = 560, STRIP_DP = 44, TOP_DP = 38, TOOL_DP = 72, MIN_RATIO = 0.24f, MAX_RATIO = 0.50f;
 
     private static final String DIGITS = "1234567890";
@@ -124,7 +124,7 @@ final class BoardLayout {
         boolean laptop = wide;
         List<List<Key>> page5 = pc ? pcRows() : laptop ? laptopRows() : pageRows();
         if (split) {
-            for (int i = 0; i < 5; i++) placeSplit(page5.get(i), pc ? PC_HALF[i] : HALF[i] + (page5.get(i).get(0).code == Key.GAP ? 1 : 0), y + i * h, y + (i + 1) * h);
+            for (int i = 0; i < 5; i++) placeSplit(page5.get(i), pc ? PC_HALF[i] : HALF[i] + (page5.get(i).get(0).code == Key.TAB ? 1 : 0), y + i * h, y + (i + 1) * h);
             return;
         }
         for (int i = 0; i < 5; i++) place(page5.get(i), y + i * h, y + (i + 1) * h, pc ? PC_UNITS : laptop ? UNITS : 10);
@@ -137,12 +137,14 @@ final class BoardLayout {
         List<Key> r = new ArrayList<Key>();
         if (wide) tools(r);
         else if (term) {
+            r.add(new Key(Key.CLIPS, "", null, 1));
             r.add(new Key(Key.COPY, "Copy", null, 1));
             r.add(new Key(Key.PASTE, "Paste", null, 1));
             r.add(new Key(Key.MIC, "", null, 1));
             r.add(new Key(Key.SETTINGS, "", null, 1));
             r.add(new Key(Key.TERM, "", null, 1));
         } else {
+            r.add(new Key(Key.CLIPS, "", null, 1));
             r.add(new Key(Key.COPY, "Copy", null, 1));
             r.add(new Key(Key.PASTE, "Paste", null, 1));
             r.add(new Key(Key.SETTINGS, "", null, 1));
@@ -319,8 +321,8 @@ final class BoardLayout {
         r.add(abc ? new Key(Key.TEXT, "-", "_", 1) : new Key(Key.TEXT, page == SYMBOLS ? "|" : "\u221E", null, 1));
         out.add(r);
         r = chars(src[1], abc ? HINTS[1] : null);
-        if (r.size() == 9) r.add(0, new Key(Key.GAP, "", null, .5f));
-        r.add(new Key(Key.ENTER, "", null, r.size() == 10 && abc ? 1.5f : 1));
+        if (abc) r.add(0, new Key(Key.TAB, "Tab", null, .65f));
+        r.add(new Key(Key.ENTER, "", null, abc ? 1.5f : 1));
         out.add(r);
         r = chars(src[2], abc ? HINTS[2] : null);
         r.add(0, abc ? new Key(Key.SHIFT, "", null, 1) : page == SYMBOLS ? new Key(Key.MORE, "~\u20AC\u00B0", null, 1)
@@ -331,10 +333,9 @@ final class BoardLayout {
         out.add(r);
         r = new ArrayList<Key>();
         r.add(abc ? new Key(Key.SYMBOLS, "?123", null, 1) : new Key(Key.ABC, "ABC", null, 1));
-        r.add(new Key(Key.TAB, "Tab", null, 1));
         r.add(new Key(Key.TEXT, commaKey, null, 1));
         r.add(new Key(Key.TEXT, "@", null, 1));
-        r.add(new Key(Key.SPACE, " ", null, 3));
+        r.add(new Key(Key.SPACE, " ", null, 4));
         r.add(new Key(Key.TEXT, ".", null, 1));
         r.add(new Key(Key.LEFT, "", null, 1));
         r.add(new Key(Key.DOWN, "", null, 1));
@@ -358,10 +359,11 @@ final class BoardLayout {
         List<Key> last = new ArrayList<Key>();
         last.add(page == LETTERS ? new Key(Key.SYMBOLS, "?123", null, 1.25f) : new Key(Key.ABC, "ABC", null, 1.25f));
         last.add(new Key(Key.EMOJI, "", null, .9f));
-        last.add(new Key(Key.CLIPS, "", null, .9f));
+        boolean moved = hasLowRow();         // the clipboard key is in the strip below, which leaves a longer space bar
+        if (!moved) last.add(new Key(Key.CLIPS, "", null, .9f));
         last.add(new Key(Key.TEXT, commaKey, null, .9f));
         last.add(new Key(Key.TEXT, "@", null, .9f));
-        last.add(new Key(Key.SPACE, " ", null, 3));
+        last.add(new Key(Key.SPACE, " ", null, moved ? 3.9f : 3));
         last.add(new Key(Key.TEXT, ".", null, .9f));
         last.add(new Key(Key.ENTER, "", null, 1.25f));
         out.add(last);
@@ -389,11 +391,11 @@ final class BoardLayout {
     }
 
     /** How many keys of each row belong to the left hand. */
-    private static final int[] HALF = {5, 5, 5, 5, 5};
+    private static final int[] HALF = {5, 5, 5, 5, 4};
 
     private void placeSplit(List<Key> r, int n, float t, float b) {
         for (int i = 0; i < r.size(); i++) if (r.get(i).code == Key.SPACE) {   // a space bar for each thumb
-            r.set(i, new Key(Key.SPACE, " ", null, pc ? 3 : LEFT_UNITS - 4));
+            r.set(i, new Key(Key.SPACE, " ", null, pc ? 3 : LEFT_UNITS - 3));
             r.add(i + 1, new Key(Key.SPACE, " ", null, pc ? 4 : 2));
             break;
         }

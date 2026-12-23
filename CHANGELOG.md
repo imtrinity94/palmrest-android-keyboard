@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.1 (2026-12-23)
+
+- Unfolded, Tab is now a small key at the left edge, beside A and above Shift. Enter keeps its size.
+- A longer space bar on both screens. On the cover screen the clipboard key made room for it by moving to the strip below the keys, beside Copy and Paste.
+
 ## 0.16.0 (2026-12-23)
 
 - Unfolded, the normal keyboard has a Tab key again, in the bottom row beside ?123, and a new .com key beside Up.
