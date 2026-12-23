@@ -41,9 +41,9 @@ web() { adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 5; } #
 contact() { adb shell am start -a android.intent.action.INSERT -t vnd.android.cursor.dir/contact --es name "Asha" >/dev/null; sleep 5; [ -n "$(where "More details")" ] && tap "More details"; sleep 2; tap "Add phone"; tap "Phone"; sleep 2; }
 size() { adb shell wm size $1; adb shell wm density $2; sleep 5; }
 size 1080x1920 420
-sms; adb shell input tap 1003 363; sleep 1; edit 520 1774; adb shell input text "On%smy%sway"; sleep 1; shot 30-phone-sms
-contact; shot 32-phone-numbers; sms; edit 520 1774
-adb shell input tap 845 1038; sleep 2; swipe 400 1300 300 1200; shot 31-phone-pad
+sms; edit 520 1774; adb shell input text "On%smy%sway"; sleep 1; swipe 400 1300 300 1200; shot 31-phone-pad   # the pad is still open from the film
+adb shell input tap 845 1038; sleep 2; shot 30-phone-sms
+contact; shot 32-phone-numbers
 web; shot 33-phone-web; adb shell input tap 1040 1040; sleep 2; shot 34-phone-float
 app; shot 35-phone-app
 size 2560x1440 320
