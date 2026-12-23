@@ -12,18 +12,29 @@ adb shell wm size 1080x1920; adb shell wm density 420; sleep 4
 shot() { adb exec-out screencap -p > shots/$1.png; }
 dump() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | tr '>' '\n'; }
 where() { dump | grep "text=\"$1" | head -1 | grep -oE 'bounds="[^"]*"' | tr -c '0-9\n' ' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'; }
-tap() { XY=$(where "$1"); [ -n "$XY" ] && adb shell input tap $XY || { echo "No \"$1\" on screen"; shot "missing-$(echo "$1" | tr -dc A-Za-z)"; BAD=1; }; sleep 2; }
-app() { adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 3; }
+tap() {
+  for n in 1 2 3; do XY=$(where "$1"); [ -n "$XY" ] && break; [ $n = 2 ] && adb shell input swipe 540 1450 540 750 400; sleep 1; done
+  [ -n "$XY" ] && adb shell input tap $XY || { echo "No \"$1\" on screen"; shot "missing-$(echo "$1" | tr -dc A-Za-z)"; dump > "shots/missing-$(echo "$1" | tr -dc A-Za-z).txt"; BAD=1; }; sleep 2
+}
 
 adb shell ime enable $P/.PalmrestIme; adb shell ime set $P/.PalmrestIme
+# Rehearse opening the list of apps, because the home screen needs a while to load on a new emulator.
+drawer() { [ $1 = keys ] && adb shell input keyevent 284 || adb shell input swipe 540 1500 540 400 300; sleep 3; }
+WAY=
+for i in $(seq 1 12); do
+  adb shell input keyevent HOME; sleep 3
+  [ -n "$(where Gmail)" ] || { sleep 8; continue; }
+  for w in swipe keys; do adb shell input keyevent HOME; sleep 2; drawer $w; [ -n "$(where 'Palmrest"')" ] && { WAY=$w; break 2; }; done
+done
+echo "List of apps opens with: $WAY"; shot drawer; dump > shots/drawer.txt
+[ -z "$WAY" ] && { echo "Palmrest is not in the list of apps"; exit 1; }
 adb shell input keyevent HOME; sleep 4
 adb logcat -c
 adb shell screenrecord --time-limit 178 --bit-rate 8000000 /sdcard/v.mp4 & REC=$!
 sleep 1; T0=$(date +%s.%N)
 mark() { echo "$(echo "$(date +%s.%N) - $T0" | bc)|$1" | tee -a shots/marks.txt; }
 mark "Opening Palmrest from the home screen"; sleep 2
-adb shell input swipe 540 1500 540 500 300; sleep 2
-for i in 1 2 3 4; do [ -n "$(where 'Palmrest"')" ] && break; adb shell input swipe 540 1400 540 700 400; sleep 1; done
+drawer $WAY
 tap 'Palmrest"'; sleep 1; shot v1
 mark "Step 3 turns on the trackpad pointer. Palmrest first explains it."; sleep 2; tap "3. Turn on the pointer"; sleep 6; shot v2
 mark "The user declines with \"Not now\". Nothing is switched on."; tap "Not now"; sleep 1; shot v3
