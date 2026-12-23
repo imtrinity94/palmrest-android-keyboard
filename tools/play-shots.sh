@@ -23,8 +23,9 @@ tap "3. Turn on the pointer"; sleep 3; tap "Agree"; shot 04-android-settings
 tap "Palmrest pointer"; shot 05-service; tap "Use Palmrest pointer"; shot 06-warning; tap "Allow\""; shot 07-on
 app; shot 08-back
 tap "Type here"; sleep 3; shot 09-keyboard
-adb shell input tap 830 1700; sleep 2; shot 10-pad
-adb shell input swipe 300 2000 500 1900 500; sleep 1; shot 11-pointer
+adb shell input tap 847 1638; sleep 2; shot 10-pad
+adb shell input swipe 300 2100 450 1850 900; sleep 1; adb shell input swipe 600 1850 420 2000 900; sleep 1; shot 11-pointer
+adb shell input tap 450 1950; sleep 2; adb shell input swipe 1010 2050 1010 1800 500; sleep 3; shot 12-scrolled
 adb shell pkill -INT screenrecord; wait $REC; sleep 2; adb pull /sdcard/v.mp4 shots/consent.mp4
 # The pictures for the store page. Made-up people and messages only.
 adb root; adb wait-for-device; sleep 3
@@ -39,12 +40,12 @@ edit() { XY=$(dump | grep 'class="android.widget.EditText"' | tail -1 | grep -oE
 swipe() { adb shell input swipe $1 $2 $3 $4 400; sleep 1; }
 sms() { adb shell am start -a android.intent.action.SENDTO -d "smsto:5550104477" >/dev/null; sleep 5; }
 web() { adb shell am start -a android.intent.action.VIEW -d "https://palmrest-keyboard.vercel.app" com.android.chrome >/dev/null; sleep 9; }
-contact() { adb shell am start -a android.intent.action.INSERT -t vnd.android.cursor.dir/contact --es name "Asha" >/dev/null; sleep 5; tap "More details"; sleep 2; tap "Add phone"; tap "Phone"; sleep 2; }
+contact() { adb shell am start -a android.intent.action.INSERT -t vnd.android.cursor.dir/contact --es name "Asha" >/dev/null; sleep 5; [ -n "$(where "More details")" ] && tap "More details"; sleep 2; tap "Add phone"; tap "Phone"; sleep 2; }
 size() { adb shell wm size $1; adb shell wm density $2; sleep 5; }
 size 1080x1920 420
 sms; edit 520 1774; adb shell input text "On%smy%sway"; sleep 1; shot 30-phone-sms
+contact; shot 32-phone-numbers; sms; edit 520 1774
 adb shell input tap 845 1038; sleep 2; swipe 400 1300 300 1200; shot 31-phone-pad
-contact; shot 32-phone-numbers
 web; shot 33-phone-web; adb shell input tap 1040 1040; sleep 2; shot 34-phone-float
 app; shot 35-phone-app
 size 2560x1440 320
