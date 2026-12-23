@@ -30,7 +30,7 @@ jobs:
           keytool -list -storetype PKCS12 -keystore "$RUNNER_TEMP/palmrest.p12" -storepass:env PALMREST_KEY_PASSWORD -alias palmrest > /dev/null \
             || { echo "::error::The password does not open the key"; exit 1; }
           echo "PALMREST_KEY_FILE=$RUNNER_TEMP/palmrest.p12" >> "$GITHUB_ENV"
-      - run: gradle --no-daemon assembleRelease
+      - run: gradle --no-daemon assembleDirectRelease bundlePlayRelease
         env:
           PALMREST_KEY_PASSWORD: ${{ secrets.PALMREST_KEY_PASSWORD }}
       - name: Remove the key
@@ -40,9 +40,12 @@ jobs:
         run: |
           V=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
           echo "V=$V" >> "$GITHUB_ENV"
-          mkdir -p dist && cp app/build/outputs/apk/release/app-release.apk "dist/Palmrest-$V.apk"
+          mkdir -p dist && cp app/build/outputs/apk/direct/release/app-direct-release.apk "dist/Palmrest-$V.apk"
+          mkdir -p play && cp app/build/outputs/bundle/playRelease/app-play-release.aab "play/Palmrest-$V.aab"
       - uses: actions/upload-artifact@v4
         with: { name: Palmrest-apk, path: dist/*.apk }
+      - uses: actions/upload-artifact@v4
+        with: { name: Palmrest-play-bundle, path: play/*.aab }
       - name: Publish a new version
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env: { GH_TOKEN: '${{ github.token }}' }

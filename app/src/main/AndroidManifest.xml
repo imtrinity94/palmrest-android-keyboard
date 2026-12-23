@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- No internet. Photos are only asked for if the user turns on "Offer new screenshots". -->
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <!-- No internet, and no permissions at all here. The APK on GitHub can also read photos: see src/direct. -->
 
     <queries>
         <intent><action android:name="android.view.InputMethod" /></intent>
@@ -36,6 +33,12 @@
             android:label="Terminal mode"
             android:resizeableActivity="true"
             android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name="com.imtrinity94.palmrest.ConsentActivity"
+            android:exported="false"
+            android:label="Trackpad pointer"
+            android:resizeableActivity="true" />
 
         <service
             android:name="com.imtrinity94.palmrest.PalmrestIme"

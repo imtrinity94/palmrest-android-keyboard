@@ -7,7 +7,7 @@ import android.content.SharedPreferences;
 final class Prefs {
     static final String LEFT = "padLeft", RATIO = "padRatio", SPEED = "speed", HEIGHT = "height", HEIGHT_WIDE = "heightWide",
             HAPTIC = "haptic", THEME = "theme", KEEP = "keepPad", CLIPS = "clips", SHOTS = "shots",
-            BUTTON = "button", OPENS = "opens", LOW = "low", POS = "padPos", MID = "midRatio", TERM = "termApps";
+            BUTTON = "button", OPENS = "opens", LOW = "low", POS = "padPos", MID = "midRatio", TERM = "termApps", AGREED = "pointerAgreed";
     private final SharedPreferences p;
 
     Prefs(Context c) { p = c.getSharedPreferences("palmrest", Context.MODE_PRIVATE); }
@@ -51,6 +51,8 @@ final class Prefs {
         if (on) s.add(app); else s.remove(app);
         p.edit().putStringSet(TERM, s).apply();
     }
+    /** The user has read what the pointer does and agreed. */
+    boolean agreed() { return p.getBoolean(AGREED, false); }
     boolean keepPad() { return p.getBoolean(KEEP, true); }
 
     /** Where the small pad was left, 0..1 across and down. Kept apart for the cover and the big screen. */

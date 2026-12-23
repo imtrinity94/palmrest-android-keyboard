@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.19.0 (2026-12-23)
+
+- Ready for Google Play: Palmrest now targets Android 16.
+- Before the trackpad pointer is switched on, Palmrest shows what it does and asks. If you already use the pointer, tap the pad once and choose Agree.
+- The settings link to the privacy policy.
+- The version for Google Play cannot read photos, so it has no "Offer new screenshots". The APK on GitHub keeps it.
+
 ## 0.18.1 (2026-12-23)
 
 - A down arrow key hides the keyboard, in every layout. Some apps hide Android's own bar under the keyboard, which left no easy way to close it.
