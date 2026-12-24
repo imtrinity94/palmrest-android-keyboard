@@ -85,7 +85,7 @@ final class Words {
             if (more == 0) {
                 if (word[i].equals(typed) || dress(word[i], typed).equals(typed)) { known |= often[i] > 60; continue; }
                 best.add(word[i], often[i] + 70);         // dont and don't, delhi and Delhi
-            } else best.add(word[i], often[i] - 2.5f * Math.min(more, 8) + 4 * n);
+            } else best.add(word[i], often[i] - 2.5f * Math.min(more, 8) + 4 * n - (Character.isUpperCase(word[i].charAt(0)) ? 15 : 0));   // names less often
         }
         // Slips of the finger. The first letter may be off by one key.
         if (n > 1) for (int c = 0; c < 26; c++) {
@@ -98,7 +98,7 @@ final class Words {
                 float room = n < 4 ? 1.1f : n < 7 ? 1.7f : 2.2f;
                 float off = distance(t, key[i], room);
                 if (off > room || off == 0) continue;
-                best.add(word[i], often[i] - 24 - 36 * off - (known ? 60 : 0));
+                best.add(word[i], often[i] - 22 - 50 * off - (known ? 60 : 0));
             }
         }
         return best.words(typed);

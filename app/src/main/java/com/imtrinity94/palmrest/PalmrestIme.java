@@ -220,6 +220,11 @@ public final class PalmrestIme extends InputMethodService {
         s.catchLow(b != null && live.shown && b.isAttachedToWindow() && b.lay.hasLowRow() ? b : null);
     }
 
+    private final Runnable again = new Runnable() { public void run() { placeLow(); } };
+
+    /** The window can still be moving when the keys are placed, so look once more when it has settled. */
+    private void placeAgain() { main.removeCallbacks(again); main.postDelayed(again, 400); }
+
     static BoardView shownBoard() { return visible() ? live.board : null; }
 
     static boolean visible() { return live != null && live.isInputViewShown(); }
@@ -276,7 +281,7 @@ public final class PalmrestIme extends InputMethodService {
         Host h = new Host();
         board = new BoardView(this, h, PadHost.OUT);
         h.view = board;
-        board.onPlaced(new Runnable() { public void run() { placeLow(); } });
+        board.onPlaced(new Runnable() { public void run() { placeLow(); placeAgain(); } });
         style();
         return board;
     }
@@ -347,6 +352,7 @@ public final class PalmrestIme extends InputMethodService {
         closing = false;
         shown = true;
         placeLow();
+        placeAgain();
         PointerService s = PointerService.instance;
         if (s != null) { s.imeShown(true); s.hidePanel(); }
     }
@@ -594,6 +600,10 @@ public final class PalmrestIme extends InputMethodService {
     private final class Host extends PadHost {
         BoardView view;
         private long told;
+        private long typedAt = -9999;
+
+        /** Right after typing, a touch on the gear key or the setup hint is a slip of the finger. */
+        @Override public void openSetup() { if (SystemClock.uptimeMillis() - typedAt > 1000) super.openSetup(); }
 
         Host() { super(PalmrestIme.this); }
 
@@ -613,6 +623,7 @@ public final class PalmrestIme extends InputMethodService {
         @Override public int winState() { return win; }
 
         @Override public void onText(String s) {
+            typedAt = SystemClock.uptimeMillis();
             if (nowhere()) return;
             InputConnection ic = getCurrentInputConnection();
             if (held() && s.length() == 1) shortcut(s);
@@ -625,6 +636,7 @@ public final class PalmrestIme extends InputMethodService {
             boolean types = code == Key.BACKSPACE || code == Key.ENTER || code == Key.SPACE || code == Key.ESC || code == Key.TAB
                     || (code >= Key.UNDO && code <= Key.MIC) || code == Key.CUT
                     || code == Key.TERM || code >= Key.HOME;
+            if (code == Key.SPACE || code == Key.BACKSPACE || code == Key.SHIFT) typedAt = now;
             if (types && nowhere()) return;
             if (code > Key.F) { press(KeyEvent.KEYCODE_F1 + code - Key.F - 1, meta()); afterKey(); return; }
             switch (code) {
@@ -722,7 +734,7 @@ public final class PalmrestIme extends InputMethodService {
         }
 
         @Override public void onWord(int n) { if (!nowhere()) { pick(n); afterKey(); } }
-        @Override public void onGlide(Glide g) { if (!nowhere()) write(g); }
+        @Override public void onGlide(Glide g) { typedAt = SystemClock.uptimeMillis(); if (!nowhere()) write(g); }
 
         private void show() { view.setClips(store.items, view.lay.strip ? store.fresh() : null); }
 

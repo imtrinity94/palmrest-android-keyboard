@@ -1,6 +1,6 @@
 # Palmrest privacy policy
 
-Last updated: 23 December 2026
+Last updated: 24 December 2026
 
 Palmrest is a keyboard and trackpad for Android, made by Mayank Goyal. This policy covers the app, both from Google Play and from GitHub.
 
@@ -8,7 +8,7 @@ Palmrest is a keyboard and trackpad for Android, made by Mayank Goyal. This poli
 
 ## What you type
 
-As a keyboard, Palmrest handles the text you type so that it can pass it to the app you are typing in. It does not keep a record of it, learn from it or send it anywhere.
+As a keyboard, Palmrest handles the text you type so that it can pass it to the app you are typing in. It does not keep a record of it, learn from it or send it anywhere. Word suggestions and swipe typing, if you switch them on, look words up in a list inside the app. They work without internet and do not remember what you type.
 
 ## The clipboard list
 

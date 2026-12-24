@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.20.0 (2026-12-24)
+
+- New setting, Suggest words while I type: up to three English words above the keys. Nothing changes unless you tap one.
+- New setting, Swipe to type: slide a finger from letter to letter and lift it to write a word. Backspace right after removes the word.
+- Both are off until you switch them on. They use a word list inside the app, work without internet and do not remember what you type.
+- Palmrest's settings no longer open by accident while you type: the gear key ignores a touch within a second of typing, and touches near the bottom strip always go to the key you see.
+
 ## 0.19.0 (2026-12-23)
 
 - Ready for Google Play: Palmrest now targets Android 16.
