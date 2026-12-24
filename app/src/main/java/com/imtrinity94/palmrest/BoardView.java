@@ -35,6 +35,7 @@ final class BoardView extends View {
         void onPadMoved(int pos);
         void onRatio(boolean middle, float r);
         void onDragPad(int phase, float rawX, float rawY); // 0 start, 1 move, 2 end
+        void onSizePad(int phase, float rawX, float rawY); // the same, and 3 when it was cut short
         void onBack();
         void onClose();
         void onKeys();
@@ -74,9 +75,8 @@ final class BoardView extends View {
         }
     }
 
-    private static final int FREE = 0, KEY = 1, PAD = 2, BUTTON = 3, GRIP = 4, DIVIDER = 5, SETUP = 6, BACK = 7, CLOSE = 8, KEYS = 9, STRIP = 10, EMO = 11, GLIDE = 12;
+    private static final int FREE = 0, KEY = 1, PAD = 2, BUTTON = 3, GRIP = 4, DIVIDER = 5, SETUP = 6, BACK = 7, CLOSE = 8, KEYS = 9, STRIP = 10, EMO = 11, GLIDE = 12, SIZE = 13;
     private static final int MAX = 12;
-    private static final int TEXT_HANDLE_MOVE = 9;     // HapticFeedbackConstants has it from Android 8.1
 
     final BoardLayout lay = new BoardLayout();
     private final Host host;
@@ -345,7 +345,10 @@ final class BoardView extends View {
         setMeasuredDimension(width, host.boardHeight(width) + Math.round(foot));
     }
 
-    @Override protected void onSizeChanged(int w, int h, int ow, int oh) { cancelAll(); relayout(); }
+    @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
+        if (!has(SIZE)) cancelAll();      // the finger that resizes the pad must keep hold of it
+        relayout();
+    }
 
     @Override protected void onDetachedFromWindow() { cancelAll(); super.onDetachedFromWindow(); }
 
@@ -444,6 +447,16 @@ final class BoardView extends View {
         if (lay.hasPad) drawPad(c);
         if (has(GLIDE)) drawTrail(c);
         if (sliding()) drawShade(c);
+    }
+
+    /** The strip at the right edge of the pad, which scrolls. */
+    private void drawStrip(Canvas c, float off, float r) {
+        float sl = lay.stripL + off, st = lay.gripB + 4 * d, sb = lay.buttonsT - 8 * d, sx = (sl + r) / 2;
+        if (has(STRIP)) { p.setColor(col.fn == col.pad ? col.line : col.key); round(c, sl + 4 * d, st, r - 5 * d, sb, 9 * d); }
+        else { p.setColor(col.line); c.drawRect(sl, st + 4 * d, sl + d, sb - 2 * d, p); }
+        p.setColor(has(STRIP) ? col.text : col.dim);
+        Icons.draw(c, p, Key.UP_SMALL, sx, st + 14 * d, 5 * d, false);
+        Icons.draw(c, p, Key.HIDE, sx, sb - 14 * d, 5 * d, false);
     }
 
     /** While the space bar moves the cursor, the whole keyboard is in shadow. White on black reads well over every theme. */
@@ -548,7 +561,8 @@ final class BoardView extends View {
         p.setTypeface(medium);
         if (lay.gripB > t) {
             p.setColor(has(GRIP) ? col.text : col.dim);
-            round(c, x - 16 * d, t + 11 * d, x + 16 * d, t + 14 * d, 1.5f * d);
+            float g = !lay.panel || !lay.mini ? x : lay.sizeRight ? (l + r - 88 * d) / 2 : x;
+            round(c, g - 16 * d, t + 11 * d, g + 16 * d, t + 14 * d, 1.5f * d);
         }
         if (lay.panel) {
             p.setColor(col.dim);
@@ -556,6 +570,13 @@ final class BoardView extends View {
             float cx = r - 20 * d, cy = t + 18 * d, a = 4.5f * d;
             c.drawLine(cx - a, cy - a, cx + a, cy + a, p);
             c.drawLine(cx - a, cy + a, cx + a, cy - a, p);
+            // The resize corner: an arrow both ways, from corner to corner.
+            p.setColor(has(SIZE) ? col.text : col.dim);
+            float m = lay.sizeRight ? 1 : -1, q = 4.5f * d;
+            cx = lay.sizeRight ? r - 62 * d : l + 21 * d; a = 5.5f * d;
+            c.drawLine(cx + m * a, cy - a, cx - m * a, cy + a, p);
+            c.drawLine(cx + m * a, cy - a, cx + m * (a - q), cy - a, p); c.drawLine(cx + m * a, cy - a, cx + m * a, cy - a + q, p);
+            c.drawLine(cx - m * a, cy + a, cx - m * (a - q), cy + a, p); c.drawLine(cx - m * a, cy + a, cx - m * a, cy + a - q, p);
         }
         if (!host.pointerReady()) {
             p.setColor(col.text); p.setTextSize(15 * d);
@@ -564,19 +585,14 @@ final class BoardView extends View {
             c.drawText("Tap here to set it up", x, (t + b) / 2 + 18 * d, p);
             return;
         }
-        float sl = lay.stripL + off, st = lay.gripB + 4 * d, sb = lay.buttonsT - 8 * d, sx = (sl + r) / 2;
-        if (has(STRIP)) { p.setColor(col.fn == col.pad ? col.line : col.key); round(c, sl + 4 * d, st, r - 5 * d, sb, 9 * d); }
-        else { p.setColor(col.line); c.drawRect(sl, st + 4 * d, sl + d, sb - 2 * d, p); }
-        p.setColor(has(STRIP) ? col.text : col.dim);
-        Icons.draw(c, p, Key.UP_SMALL, sx, st + 14 * d, 5 * d, false);
-        Icons.draw(c, p, Key.HIDE, sx, sb - 14 * d, 5 * d, false);
-        String[] names = lay.panel ? new String[]{"Back", "Click", "Hold", "Keys"} : new String[]{"Click", "Hold"};
+        if (!lay.panel || !lay.mini) drawStrip(c, off, r);
+        String[] names = !lay.panel ? new String[]{"Click", "Hold"} : lay.mini ? new String[]{"Back", "Keys"} : new String[]{"Back", "Click", "Hold", "Keys"};
         float w = (r - l) / names.length, bt = lay.buttonsT;
         p.setColor(col.line);
         c.drawRect(l + d, bt, r - d, bt + d, p);
         for (int i = 0; i < names.length; i++) {
             float bl = l + i * w;
-            int which = i + (lay.panel ? 0 : 1);
+            int which = button(i);
             boolean down = which == 0 ? has(BACK) : which == 3 ? has(KEYS) : pad.button() == which;
             if (down) {
                 p.setColor(col.pressed);
@@ -667,6 +683,7 @@ final class BoardView extends View {
                         if (lay.panel) host.onDragPad(1, rawX(e, n), rawY(e, n));
                         else { gripNow = e.getX(n); invalidate(); }
                     }
+                    else if (target[id] == SIZE) host.onSizePad(1, rawX(e, n), rawY(e, n));
                     else if (target[id] == DIVIDER) divide(e.getX(n));
                     else if (target[id] == GLIDE || target[id] == KEY && !used[id] && letter(keys[id])) glideMove(id, e, n);
                     else if (target[id] == KEY && keys[id].code == Key.SPACE) slide(id, e.getX(n));
@@ -696,6 +713,7 @@ final class BoardView extends View {
     private void grab(MotionEvent e, int n) {
         int id = e.getPointerId(n);
         if (lay.panel && id < MAX && target[id] == GRIP) host.onDragPad(0, rawX(e, n), rawY(e, n));
+        if (id < MAX && target[id] == SIZE) host.onSizePad(0, rawX(e, n), rawY(e, n));
     }
 
     private void down(final int id, float x, float y, long t) {
@@ -704,11 +722,12 @@ final class BoardView extends View {
         if (lay.inPad(x, y)) {
             if (y < lay.gripB) {
                 if (lay.panel && x > lay.padR - 44 * d) target[id] = CLOSE;
-                else if (!has(GRIP)) { target[id] = GRIP; gripFrom = gripNow = x; }
+                else if (lay.panel && (lay.sizeRight ? x > lay.padR - 88 * d : x < lay.padL + 44 * d)) { if (!has(SIZE) && !has(GRIP)) target[id] = SIZE; }
+                else if (!has(GRIP) && !has(SIZE)) { target[id] = GRIP; gripFrom = gripNow = x; }
             } else if (!host.pointerReady()) target[id] = SETUP;
             else if (y >= lay.buttonsT) {
-                int n = lay.panel ? 4 : 2;
-                int which = Math.min(n - 1, (int) ((x - lay.padL) * n / (lay.padR - lay.padL))) + (lay.panel ? 0 : 1);
+                int n = lay.panel && !lay.mini ? 4 : 2;
+                int which = button(Math.min(n - 1, (int) ((x - lay.padL) * n / (lay.padR - lay.padL))));
                 if (which == 0) target[id] = BACK;
                 else if (which == 3) target[id] = KEYS;
                 else { target[id] = BUTTON; pad.buttonDown(which, id); }
@@ -761,6 +780,7 @@ final class BoardView extends View {
             else if (was == GLIDE) glideEnd(id);
             else if (was == EMO) emoUp(id, x, y, t, done);
             else if (was == GRIP) dropGrip();
+            else if (was == SIZE) host.onSizePad(2, 0, 0);
             else if (was == DIVIDER) host.onRatio(lay.split, lay.split ? lay.midRatio : lay.ratio);
             else if (was == SETUP) host.openSetup();
             else if (was == CLOSE) host.onClose();
@@ -770,6 +790,9 @@ final class BoardView extends View {
         pad.up(id, t, last);
         invalidate();
     }
+
+    /** What the pad's n-th button is: 0 Back, 1 Click, 2 Hold, 3 Keys. */
+    private int button(int n) { return !lay.panel ? n + 1 : lay.mini ? n * 3 : n; }
 
     private void dropGrip() {
         if (lay.panel) { host.onDragPad(2, 0, 0); return; }
@@ -834,6 +857,7 @@ final class BoardView extends View {
 
     private void cancelAll() {
         if (lay.panel && has(GRIP)) host.onDragPad(2, 0, 0);
+        if (has(SIZE)) host.onSizePad(3, 0, 0);
         emoDown = null; emoDrag = false; emoSpeed = 0;
         for (int i = 0; i < MAX; i++) { stop(i); target[i] = FREE; keys[i] = null; }
         pad.cancel();
@@ -842,7 +866,7 @@ final class BoardView extends View {
 
     /** A lighter tap than a key, for each place the cursor moves. */
     private void tick() {
-        if (haptic) performHapticFeedback(TEXT_HANDLE_MOVE);
+        if (haptic) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
     }
 
     private void buzz() { if (haptic) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); }
