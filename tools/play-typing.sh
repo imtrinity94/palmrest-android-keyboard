@@ -36,15 +36,12 @@ half() { # name, words, slide, themes
   H=$1; W=$2; L=$3; shift 3
   for t in "$@"; do theme "$t"; sms; adb shell input tap 537 1025; sleep 2
     play "$W"; mid $H-${t%% *} "$L"; done; }
-half a "$HEL" "swipe 640 2317 340 2317 4000" "Light" "Dark" "AMOLED dark" "Graphite"
-adb shell dumpsys vibrator_manager | grep -i palmrest | grep -oE 'constant=[0-9]+' | sort | uniq -c > shots/buzz0.txt
 p() { play "$2"; sleep 1; shot $1; }
-p p1-usual "swipe 844 1638 845 1638 900"; p p2-mini "swipe 308 1900 900 2400 900"; p p3-open "swipe 754 2273 154 1500 900"
-size 1968x2184; sleep 6
-sms; maybe "First name"; sleep 2; play "tap 690 1726 289 1595 1020 1726"; mid b-Graphite "swipe 640 1978 340 1978 4000"
-p q1-usual "tap 1487 2105"; p q2-big "swipe 1196 1564 700 1100 900"; p q3-mini "swipe 700 1100 1700 1950 900"
-p q4-tap "tap 1642 1937"; p q5-left "swipe 1300 1080 500 1080 900"; p q6-smaller "swipe 1160 1100 760 1500 900"
-p q7-tap "tap 760 1500"; adb shell dumpsys window windows | grep -A12 'Palmrest pad' | grep -oE 'frame=.*' | head -1 > shots/frame.txt
+theme Light
+size 1968x2184; sleep 6; sms; maybe "First name"; sleep 2; play "tap 690 1726 289 1595 1020 1726"; mid b-Light "swipe 640 1978 340 1978 4000"
+play "tap 1487 2105"; p q1-mini "tap 1196 1564"; p q2-keys "tap 1870 2050"
+play "tap 1487 2105"; sleep 1; p q3-back "tap 1680 2050"
+size 1080x2520; sleep 6; sms; adb shell input tap 537 1025; sleep 2; play "$HEL"; mid a-Light "swipe 640 2317 340 2317 4000"
 adb shell dumpsys vibrator_manager | grep -i palmrest | tail -12 > shots/buzz.txt
 adb logcat -d -b crash > shots/crash.txt
 exit 0
