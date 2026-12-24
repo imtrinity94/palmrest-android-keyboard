@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.20.3 (2026-12-24)
+
+- Slide along the space bar to move the cursor.
+- Hold the emoji key to change keyboards. This was on the space bar before, and still is in terminal mode and on the number pad, which have no emoji key.
+
 ## 0.20.2 (2026-12-24)
 
 - Suggested words no longer need a bar of their own. They take the place of the arrows bar while you type a word, and the arrows come back after it.

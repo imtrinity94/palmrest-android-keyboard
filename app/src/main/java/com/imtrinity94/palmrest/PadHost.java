@@ -24,7 +24,7 @@ class PadHost implements BoardView.Host {
 
     public void onText(String s) { }
     public void onKey(int code) { }
-    public void onSpaceHeld() { }
+    public void onKeyboards() { }
     public void onEmoji(String s) { }
     public void onWord(int n) { }
     public void onGlide(Glide g) { }

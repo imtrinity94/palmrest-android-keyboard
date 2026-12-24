@@ -766,7 +766,7 @@ public final class PalmrestIme extends InputMethodService {
             Toast.makeText(ctx, "Removed", Toast.LENGTH_SHORT).show();
         }
 
-        @Override public void onSpaceHeld() {
+        @Override public void onKeyboards() {
             ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showInputMethodPicker();
         }
 
