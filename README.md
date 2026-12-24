@@ -31,7 +31,7 @@ In a box that only takes numbers, such as an amount, a code or a phone number, a
 
 ## Space bar and emoji key
 
-Slide a finger along the space bar to move the cursor through the text. Hold the emoji key to change keyboards. Terminal mode and the number pad have no emoji key, so there you hold the space bar instead.
+Slide a finger along the space bar to move the cursor through the text. The keyboard goes dark and says Cursor while you do, and your finger can go anywhere on it. Hold the emoji key to change keyboards. Terminal mode and the number pad have no emoji key, so there you hold the space bar instead.
 
 ## Word suggestions and swipe typing
 
