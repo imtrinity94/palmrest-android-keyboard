@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.20.2 (2026-12-24)
+
+- Suggested words no longer need a bar of their own. They take the place of the arrows bar while you type a word, and the arrows come back after it.
+- The × beside the words brings the arrows back in the middle of a word.
+- Unfolded, the words use the bar with Copy and Paste. With the strip below the keys on, that bar is not there, so no words show.
+
 ## 0.20.1 (2026-12-24)
 
 - Word suggestions and swipe typing now also work in boxes that did not say they hold text, such as the name of a contact.

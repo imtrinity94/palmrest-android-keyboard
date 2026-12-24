@@ -33,8 +33,8 @@ In a box that only takes numbers, such as an amount, a code or a phone number, a
 
 Both are off until you switch them on in Palmrest's settings.
 
-- **Suggest words while I type** shows up to three English words above the keys, for finishing a word or fixing a slip. Nothing changes unless you tap one.
-- **Swipe to type** writes a word when you slide a finger from letter to letter and lift it. Other readings of the swipe appear above the keys. Backspace right after a swipe removes the whole word.
+- **Suggest words while I type** shows up to three English words in place of the arrows bar while you type a word, for finishing it or fixing a slip. The arrows come back after the word, or when you press ×. Unfolded, the words use the bar with Copy and Paste, so they only show when the strip below the keys is off. Nothing changes unless you tap one.
+- **Swipe to type** writes a word when you slide a finger from letter to letter and lift it. Other readings of the swipe appear in the same place. Backspace right after a swipe removes the whole word.
 
 They use a word list inside the app, so they work without internet, and Palmrest does not remember what you type. They stay out of passwords, addresses and terminal mode.
 

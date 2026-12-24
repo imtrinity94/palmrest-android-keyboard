@@ -122,7 +122,7 @@ public final class SetupActivity extends Activity {
         choice("Trackpad when unfolded", Prefs.POS, prefs.padPos(), new String[]{"Left", "Middle", "Right"});
         text("Middle splits the keys for your two thumbs.", 13, dim, false);
         now(toggle("Suggest words while I type", Prefs.SUGGEST, prefs.suggest()), Prefs.SUGGEST);
-        text("Shows up to three English words above the keys. Nothing changes unless you tap one.", 13, dim, false);
+        text("Shows up to three English words in place of the arrows while you type a word. Unfolded, they need the strip below the keys switched off. Nothing changes unless you tap one.", 13, dim, false);
         now(toggle("Swipe to type", Prefs.GLIDE, prefs.glide()), Prefs.GLIDE);
         text("Slide a finger from letter to letter and lift it to write an English word. Backspace right after removes the word.", 13, dim, false);
         text("Both use a word list inside the app. Palmrest does not remember what you type.", 13, dim, false);

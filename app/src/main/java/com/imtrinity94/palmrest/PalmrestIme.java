@@ -96,7 +96,7 @@ public final class PalmrestIme extends InputMethodService {
     /** Which of the two this text box gets. */
     private void findTyping() {
         boolean slide = prefs.glide() && plainText();
-        board.setTyping(slide || suggesting(), slide);
+        board.setTyping(slide);
         if (!prefs.glide() && !prefs.suggest()) {
             if (thinker != null) thinker.quit();
             thinker = null; think = null; words = null;
@@ -125,19 +125,28 @@ public final class PalmrestIme extends InputMethodService {
         return false;
     }
 
-    /** Looks at the word before the cursor and offers better ones. */
+    private long wordAt;                // when a letter was last typed, swiped or deleted
+    private boolean quiet;              // the tools were put back in the middle of this word
+
+    /** The tools come back. */
+    private void noWords() { asked++; offer(new ArrayList<String>()); }
+
+    /** Looks at the word before the cursor and offers better ones, but only while it is being typed, not when the cursor just moves there. */
     private void suggest() {
-        if (board == null || !board.lay.words) return;
+        if (board == null) return;
         final int me = ++asked;
         final InputConnection ic = getCurrentInputConnection();
-        if (justDone(ic)) { offer(others); return; }
+        boolean just = justDone(ic);
+        if (!plainText() || SystemClock.uptimeMillis() - wordAt > 1000) { noWords(); return; }
+        if (just) { if (quiet) noWords(); else offer(others); return; }
         final Words w = words;
         String typed = "";
         if (ic != null && w != null && think != null && suggesting() && TextUtils.isEmpty(ic.getSelectedText(0))) {
             CharSequence b = ic.getTextBeforeCursor(24, 0), a = ic.getTextAfterCursor(1, 0);
             if (b != null && (TextUtils.isEmpty(a) || !Character.isLetterOrDigit(a.charAt(0)))) typed = Words.unfinished(b);
         }
-        if (typed.isEmpty()) { offer(new ArrayList<String>()); return; }
+        if (typed.isEmpty()) quiet = false;
+        if (typed.isEmpty() || quiet) { noWords(); return; }
         final String now = typed;
         think.post(new Runnable() { public void run() {
             if (me != asked) return;
@@ -151,12 +160,8 @@ public final class PalmrestIme extends InputMethodService {
         InputConnection ic = getCurrentInputConnection();
         if (ic == null || n >= offers.size()) return;
         String w = offers.get(n), old = "";
-        List<String> rest = new ArrayList<String>();
-        if (justDone(ic)) {
-            old = done;
-            rest.addAll(offers);
-            rest.set(n, old);
-        } else {
+        if (justDone(ic)) old = done;
+        else {
             CharSequence b = ic.getTextBeforeCursor(24, 0);
             if (b != null) old = Words.unfinished(b);
             swiped = false;
@@ -165,8 +170,8 @@ public final class PalmrestIme extends InputMethodService {
         ic.deleteSurroundingText(old.length(), 0);
         ic.commitText(w, 1);
         ic.endBatchEdit();
-        done = w; others = rest;
-        suggest();
+        done = w; others = new ArrayList<String>();
+        noWords();                      // the word is finished
     }
 
     private void write(Glide g) {
@@ -180,7 +185,7 @@ public final class PalmrestIme extends InputMethodService {
         boolean gap = !TextUtils.isEmpty(b) && !Character.isWhitespace(b.charAt(0)) && "([{\"'/-@#_\u201C\u2018".indexOf(b.charAt(0)) < 0;
         done = found.remove(0);
         others = found;
-        swiped = true;
+        swiped = true; quiet = false;
         ic.commitText(gap ? " " + done : done, 1);
         afterKey();
     }
@@ -625,7 +630,7 @@ public final class PalmrestIme extends InputMethodService {
         @Override public int winState() { return win; }
 
         @Override public void onText(String s) {
-            typedAt = SystemClock.uptimeMillis();
+            typedAt = wordAt = SystemClock.uptimeMillis();
             if (nowhere()) return;
             InputConnection ic = getCurrentInputConnection();
             if (held() && s.length() == 1) shortcut(s);
@@ -635,6 +640,12 @@ public final class PalmrestIme extends InputMethodService {
 
         @Override public void onKey(int code) {
             long now = SystemClock.uptimeMillis();
+            if (code == Key.TOOLS) { quiet = true; noWords(); return; }
+            if (code == Key.BACKSPACE) wordAt = now;
+            else if (code != Key.SHIFT && code != Key.CAPS && code != Key.SPACE && code != Key.SYMBOLS && code != Key.MORE && code != Key.ABC) {
+                wordAt = 0;             // an arrow, for example, which must stay under the finger
+                noWords();
+            }
             boolean types = code == Key.BACKSPACE || code == Key.ENTER || code == Key.SPACE || code == Key.ESC || code == Key.TAB
                     || (code >= Key.UNDO && code <= Key.MIC) || code == Key.CUT
                     || code == Key.TERM || code >= Key.HOME;
@@ -736,7 +747,7 @@ public final class PalmrestIme extends InputMethodService {
         }
 
         @Override public void onWord(int n) { if (!nowhere()) { pick(n); afterKey(); } }
-        @Override public void onGlide(Glide g) { typedAt = SystemClock.uptimeMillis(); if (!nowhere()) write(g); }
+        @Override public void onGlide(Glide g) { typedAt = wordAt = SystemClock.uptimeMillis(); if (!nowhere()) write(g); }
 
         private void show() { view.setClips(store.items, view.lay.strip ? store.fresh() : null); }
 
@@ -766,7 +777,7 @@ public final class PalmrestIme extends InputMethodService {
             boolean wide = width >= BoardLayout.WIDE_DP * d;
             // On a narrow screen, Normal gives keys as high as Gboard's.
             float want = (wide ? new float[]{264, 296, 330, 232, 364} : new float[]{284, 313, 340, 254, 364})[prefs.height(wide)] * d;
-            float strip = view != null && (view.lay.strip || view.lay.words) ? BoardLayout.STRIP_DP * d : 0;
+            float strip = view != null && view.lay.strip ? BoardLayout.STRIP_DP * d : 0;
             float low = view != null ? view.lay.low : 0;
             if (view != null && view.lay.term) {      // one more row than usual, or two when unfolded with no room below
                 boolean two = width < BoardLayout.WIDE_DP * d || !view.lay.hasLowRow();
