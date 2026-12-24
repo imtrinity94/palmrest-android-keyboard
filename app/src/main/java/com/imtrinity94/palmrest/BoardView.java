@@ -832,8 +832,8 @@ final class BoardView extends View {
         else host.onKey(k.code);
     }
 
-    /** Holding this key shows the phone's keyboards: the emoji key, or the space bar where there is no emoji key. */
-    private boolean picks(Key k) { return k.code == (lay.term || lay.page == BoardLayout.NUMS ? Key.SPACE : Key.EMOJI); }
+    /** Holding this key shows the phone's keyboards: the emoji key, or the hide key where there is no emoji key. */
+    private boolean picks(Key k) { return k.code == (lay.term || lay.page == BoardLayout.NUMS ? Key.CLOSE : Key.EMOJI); }
 
     /**
      * A finger sliding from the space bar moves the cursor, one place for every 10 dp and one line for every 28 dp.

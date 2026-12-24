@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.21.2 (2026-12-24)
+
+- In terminal mode and on the number pad, resting a finger on the space bar opened the list of keyboards, so a slide to move the cursor could not start. Now the slide works there too, even after a rest.
+- To change keyboards there, hold the hide key (the down arrow) instead of the space bar.
+
 ## 0.21.1 (2026-12-24)
 
 - Sliding from the space bar now also moves the cursor up and down, line by line. It stops at the start and end of the text, so it does not jump out of the box.

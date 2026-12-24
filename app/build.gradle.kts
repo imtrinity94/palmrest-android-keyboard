@@ -7,8 +7,8 @@ android {
         applicationId = "com.imtrinity94.palmrest"
         minSdk = 28
         targetSdk = 36
-        versionCode = 32
-        versionName = "0.21.1"
+        versionCode = 33
+        versionName = "0.21.2"
     }
     signingConfigs {
         create("own") {
