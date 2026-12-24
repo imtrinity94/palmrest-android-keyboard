@@ -36,14 +36,15 @@ half() { # name, words, slide, themes
   H=$1; W=$2; L=$3; shift 3
   for t in "$@"; do theme "$t"; sms; adb shell input tap 537 1025; sleep 2
     play "$W"; mid $H-${t%% *} "$L"; done; }
-own() { adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 3; maybe "Type here"; sleep 2; }
-c() { N=$1; shift; for l in "$@"; do play "$l"; done; sleep 1; shot $N; echo "$N: $(dump | grep -oP 'class="android.widget.EditText"' | head -1) $(dump | grep 'EditText' | grep -oP ' text="\K[^"]*' | head -1)" >> shots/said.txt; }
-# hel, Enter, hel, Enter, hel; up two lines; x; a slanted slide left; x; far up (must stay in the box); x; far down; x
-own
-c a1-lines "$HEL" "tap 996 2317" "$HEL" "tap 996 2317" "$HEL"; c a2-up2 "swipe 636 2317 636 2160 900"; c a3-x "$X"
-c a4-down1 "swipe 636 2310 636 2390 600"; c a5-slant "swipe 760 2317 480 2230 900"; c a6-x "$X"
-play "swipe 636 2317 636 1500 3000" & sleep 1; shot a7-mid; wait; c a8-x "$X"; c a9-far-down "swipe 636 1900 636 1901 50" "swipe 636 2280 636 2500 900" "swipe 636 2280 636 2500 900"
-size 1968x2184; sleep 6; own; play "tap 690 1726 289 1595 1020 1726"; mid b-shade "swipe 640 1978 640 1400 4000"; c b2-x "tap 289 1848"
+own() { adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 3; maybe "Type here"; sleep 2; adb shell input swipe 540 1300 540 $1 700; sleep 2; }
+c() { N=$1; shift; for l in "$@"; do play "$l"; done; sleep 1; shot $N; }
+B="tap 432 2171"; V="tap 540 2171"; Z="tap 216 2171"
+# three lines of hel. Up two lines: x. Down one: z. Slanted left: c. Far up, past the start: v. Far down, past the end: x
+own 500
+c a1-lines "$HEL" "tap 996 2317" "$HEL" "tap 996 2317" "$HEL"; c a2-up2-x "swipe 636 2317 636 2160 900" "$X"
+c a3-down1-z "swipe 636 2300 636 2385 600" "$Z"; c a4-slant-c "swipe 760 2317 640 2280 900" "$B"
+c a5-farup-v "swipe 636 2317 636 1500 1500" "$V"; c a6-fardown-x "swipe 636 2280 900 2280 400" "swipe 636 2290 636 2510 900" "swipe 636 2290 636 2510 900" "$X"
+size 1968x2184; sleep 6; own 700; c b1 "tap 690 1726 289 1595 1020 1726"  "tap 1141 1726" "tap 690 1726 289 1595 1020 1726"; c b2-up-x "swipe 640 1978 640 1890 900" "tap 289 1848"
 adb shell dumpsys vibrator_manager | grep -i palmrest | tail -12 > shots/buzz.txt
 adb logcat -d -b crash > shots/crash.txt
 exit 0
