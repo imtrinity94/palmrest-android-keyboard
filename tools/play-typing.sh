@@ -38,5 +38,6 @@ half() { # name, words, slide
 half a "$HEL" "swipe 640 2317 560 2317 4000"
 size 1968x2184; sleep 6
 half b "tap 690 1726 289 1595 1020 1726" "swipe 640 1978 560 1978 4000"
+adb shell dumpsys vibrator_manager | grep -i palmrest | tail -12 > shots/buzz.txt
 adb logcat -d -b crash > shots/crash.txt
 exit 0
