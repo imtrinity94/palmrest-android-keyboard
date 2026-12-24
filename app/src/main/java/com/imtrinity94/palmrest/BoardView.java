@@ -16,7 +16,7 @@ final class BoardView extends View {
     interface Host {
         void onText(String s);
         void onKey(int code);
-        void onSpaceHeld();
+        void onKeyboards();         // show the phone's list of keyboards
         void onEmoji(String s);
         void onWord(int n);         // a suggested word was tapped
         void onGlide(Glide g);      // a finger drew a word
@@ -95,6 +95,7 @@ final class BoardView extends View {
     private final Key[] keys = new Key[MAX];
     private final boolean[] used = new boolean[MAX];   // the key already did its job
     private final float[] startX = new float[MAX];
+    private final boolean[] slides = new boolean[MAX]; // the finger moves the cursor along the space bar
     private final Runnable[] timers = new Runnable[MAX];
     private float gripFrom, gripNow;
     private final int[] loc = new int[2];
@@ -603,7 +604,7 @@ final class BoardView extends View {
         buzz();
         Clip q = clipOf(k);
         if (held && k.hint != null) host.onText(k.hint);
-        else if (held && k.code == Key.SPACE) host.onSpaceHeld();
+        else if (held && picks(k)) host.onKeyboards();
         else if (held && k.code == Key.SETTINGS) host.onKey(Key.TERM);
         else if (held && k.code == Key.PAD) host.onKey(Key.HIDE);
         else if (held && k.card() && k.code != Key.CHIP) { if (q != null) host.onClipHeld(q); }
@@ -641,6 +642,7 @@ final class BoardView extends View {
                     }
                     else if (target[id] == DIVIDER) divide(e.getX(n));
                     else if (target[id] == GLIDE || target[id] == KEY && !used[id] && letter(keys[id])) glideMove(id, e, n);
+                    else if (target[id] == KEY && keys[id].code == Key.SPACE) slide(id, e.getX(n));
                     else if (target[id] == KEY && !used[id] && keys[id].swipe && Math.abs(e.getX(n) - startX[id]) > 28 * d) {
                         used[id] = true; stop(id);
                         turn(e.getX(n) < startX[id] ? 1 : -1);
@@ -699,7 +701,7 @@ final class BoardView extends View {
         // Firing can change the page, so look the key up again.
         final Key now = lay.keyAt(x, y);
         if (now == null || now.code == Key.GAP) return;
-        target[id] = KEY; keys[id] = now; startX[id] = x;
+        target[id] = KEY; keys[id] = now; startX[id] = x; slides[id] = false;
         if (letter(now)) glideFrom(x, y);
         buzz();
         if (now.repeats() && now.swipe) {      // wait, as this may become a swipe
@@ -714,8 +716,8 @@ final class BoardView extends View {
         } else if (now.card()) {
             final Clip q = clipOf(now);
             if (now.code != Key.CHIP && q != null) timer(id, 500, new Runnable() { public void run() { used[id] = true; buzz(); host.onClipHeld(q); } });
-        } else if (now.code == Key.SPACE) {
-            timer(id, 500, new Runnable() { public void run() { used[id] = true; buzz(); host.onSpaceHeld(); } });
+        } else if (picks(now)) {
+            timer(id, 500, new Runnable() { public void run() { used[id] = true; buzz(); host.onKeyboards(); } });
         }
         invalidate();
     }
@@ -773,6 +775,24 @@ final class BoardView extends View {
         else if (k.card()) { Clip q = clipOf(k); if (q != null) host.onClip(q); }
         else if (k.word()) host.onWord(k.code - Key.WORD);
         else host.onKey(k.code);
+    }
+
+    /** Holding this key shows the phone's keyboards: the emoji key, or the space bar where there is no emoji key. */
+    private boolean picks(Key k) { return k.code == (lay.term || lay.page == BoardLayout.NUMS ? Key.SPACE : Key.EMOJI); }
+
+    /** A finger sliding along the space bar moves the cursor, one place for every 10 dp. */
+    private void slide(int id, float x) {
+        if (!slides[id]) {
+            if (used[id] || Math.abs(x - startX[id]) < 18 * d) return;
+            slides[id] = used[id] = true;
+            stop(id);
+            startX[id] += Math.signum(x - startX[id]) * 8 * d;      // so the first step comes at once
+        }
+        for (float step = 10 * d; Math.abs(x - startX[id]) >= step; ) {
+            boolean right = x > startX[id];
+            startX[id] += right ? step : -step;
+            host.onKey(right ? Key.RIGHT : Key.LEFT);
+        }
     }
 
     /** The next or previous set of extra keys. */

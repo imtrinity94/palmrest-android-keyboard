@@ -97,7 +97,8 @@ public final class SetupActivity extends Activity {
                 + "The pointer can press the keyboard's own keys too. The key under it lights up.\n"
                 + "The gear key opens these settings.\nTap Shift twice to keep capitals on.\n"
                 + "Hold the gear key to turn terminal mode on or off for the app you are in. It adds Esc, Tab, Ctrl, Alt and more. There, tap Ctrl, Alt or Shift for one key, or twice to keep it on. Tap Win twice for the Windows key by itself.\n"
-                + "Hold the space bar to change keyboards.", 15, ink, false);
+                + "Slide along the space bar to move the cursor.\n"
+                + "Hold the emoji key to change keyboards. In terminal mode and on the number pad, hold the space bar instead.", 15, ink, false);
 
         settings = heading("Settings");
         step(-1, "Terminal mode", "Choose the apps that get a PC keyboard with Ctrl, Alt, F1 to F12 and symbols in their usual places, such as a terminal or remote desktop.", new Runnable() {

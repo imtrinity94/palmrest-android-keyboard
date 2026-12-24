@@ -29,6 +29,10 @@ In a box that only takes numbers, such as an amount, a code or a phone number, a
 
 <img src="docs/number-pad.png" width="640" alt="The number pad for amounts and for phone numbers">
 
+## Space bar and emoji key
+
+Slide a finger along the space bar to move the cursor through the text. Hold the emoji key to change keyboards. Terminal mode and the number pad have no emoji key, so there you hold the space bar instead.
+
 ## Word suggestions and swipe typing
 
 Both are off until you switch them on in Palmrest's settings.
