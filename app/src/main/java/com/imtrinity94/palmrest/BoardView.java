@@ -442,6 +442,32 @@ final class BoardView extends View {
         }
         if (lay.hasPad) drawPad(c);
         if (has(GLIDE)) drawTrail(c);
+        if (sliding()) drawShade(c);
+    }
+
+    /** While the space bar moves the cursor, the whole keyboard is in shadow. White on black reads well over every theme. */
+    private void drawShade(Canvas c) {
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(col.lightBar ? 0xB0000000 : 0xC4000000);
+        c.drawRect(0, 0, getWidth(), getHeight(), p);
+        float x = getWidth() / 2f, y = lay.height * .4f;
+        p.setColor(0xFFFFFFFF);
+        p.setTextAlign(Paint.Align.CENTER);
+        p.setTypeface(medium); p.setTextSize(22 * d);
+        c.drawText("Cursor", x, y, p);
+        float side = p.measureText("Cursor") / 2 + 30 * d;
+        Icons.draw(c, p, Key.LEFT, x - side, y - 8 * d, 9 * d, false);
+        Icons.draw(c, p, Key.RIGHT, x + side, y - 8 * d, 9 * d, false);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(0xFFD0D0D4);
+        p.setTypeface(normal); p.setTextSize(15 * d);
+        c.drawText("Swipe to move", x, y + 26 * d, p);
+    }
+
+    /** A finger is moving the cursor. */
+    private boolean sliding() {
+        for (int i = 0; i < MAX; i++) if (target[i] == KEY && slides[i]) return true;
+        return false;
     }
 
     private void round(Canvas c, float l, float t, float r, float b, float rad) {
@@ -672,7 +698,7 @@ final class BoardView extends View {
     }
 
     private void down(final int id, float x, float y, long t) {
-        if (id >= MAX) return;
+        if (id >= MAX || sliding()) return;      // the keys are in shadow while the cursor moves
         used[id] = false;
         if (lay.inPad(x, y)) {
             if (y < lay.gripB) {
@@ -785,6 +811,7 @@ final class BoardView extends View {
         if (!slides[id]) {
             if (used[id] || Math.abs(x - startX[id]) < 18 * d) return;
             slides[id] = used[id] = true;
+            invalidate();
             stop(id);
             startX[id] += Math.signum(x - startX[id]) * 8 * d;      // so the first step comes at once
         }

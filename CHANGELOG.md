@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.4 (2026-12-24)
+
+- While you move the cursor with the space bar, the whole keyboard goes dark and says "Cursor, Swipe to move", in every theme. Other fingers don't type until you let go.
+
 ## 0.20.3 (2026-12-24)
 
 - Slide along the space bar to move the cursor.
