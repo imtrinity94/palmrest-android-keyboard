@@ -90,7 +90,7 @@ It needs Android 9 or later. The trackpad sits beside the keys on any screen at 
 | Drag the bar at the top of the pad | Moves the pad to the left, middle or right |
 | Drag the bar between pad and keys | Resizes |
 
-The key with a trackpad on it (hold it on the cover screen) leaves just a small pad, which you can drag anywhere by its top bar. The pad also stays if a click closes the keyboard. Its **Keys** button brings the keyboard back, even with no text box.
+The key with a trackpad on it (hold it on the cover screen) leaves just a small pad, which you can drag anywhere by its top bar. The pad also stays if a click closes the keyboard. Its **Keys** button brings the keyboard back, even with no text box. Drag the arrow in its corner to resize it. Shrunk all the way, only **Back** and **Keys** are left, and a tap on the arrow switches between that and the size you had. Each screen remembers its own size.
 
 Android cancels an app's own touches while a real finger is on the screen. That is why scrolls and drags happen when you let go, not live.
 
