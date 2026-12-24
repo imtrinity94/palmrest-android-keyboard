@@ -465,6 +465,8 @@ final class BoardView extends View {
         p.setColor(col.lightBar ? 0xB0000000 : 0xC4000000);
         c.drawRect(0, 0, getWidth(), getHeight(), p);
         float x = getWidth() / 2f, y = lay.height * .4f;
+        p.setColor(0xF01A1A1C);                  // a plate under the words, so no letters show through
+        round(c, x - 98 * d, y - 34 * d, x + 98 * d, y + 42 * d, 20 * d);
         p.setColor(0xFFFFFFFF);
         p.setTextAlign(Paint.Align.CENTER);
         p.setTypeface(medium); p.setTextSize(22 * d);
