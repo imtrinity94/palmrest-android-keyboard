@@ -10,7 +10,8 @@ final class Key {
             CARD = 30, CHIP = 50, CHIP_X = 51, GAP = 52, UP_SMALL = 53,
             CAT = 60,       // CAT + n jumps to the n-th emoji category // CARD + n is the n-th copied thing on the page
             ALT = 100, WIN = 101, TERM = 102, NEXT = 103, HOME = 104, END = 105, PAGE_UP = 106, PAGE_DOWN = 107, INSERT = 108, DELETE = 109,
-            F = 110;        // F + n is the n-th function key, 1 to 12
+            F = 110,        // F + n is the n-th function key, 1 to 12
+            WORD = 130;     // WORD + n is the n-th suggested word, 0 being the best
 
     final int code;
     final String text;
@@ -27,5 +28,6 @@ final class Key {
     boolean repeats() { return code == BACKSPACE || (code >= LEFT && code <= RIGHT) || code == DELETE || code == PAGE_UP || code == PAGE_DOWN; }
     boolean category() { return code >= CAT && code < ALT; }
     boolean card() { return code == CHIP || (code >= CARD && code < CHIP); }
+    boolean word() { return code >= WORD; }
     boolean special() { return code != TEXT && code != SPACE && !card(); }
 }

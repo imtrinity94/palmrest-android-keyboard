@@ -27,6 +27,9 @@ final class BoardLayout {
     boolean padOpen, panel, floating; // floating: the whole keyboard shown without a text box
     float ratio = 0.36f, midRatio = 0.30f;
     boolean strip;            // offer the newest copied thing above the keys
+    boolean words;            // keep a row above the keys for suggested words; it shares the room with the copied thing
+    int wordCount;            // how many there are right now, up to 3
+    boolean glide;            // a finger sliding over the letters writes a word
     int clipCount, clipFrom;
     float low;                // height of the system strip under the keys, if we may draw there
     String commaKey = ",";
@@ -74,7 +77,7 @@ final class BoardLayout {
                 float u = (keysR - keysL - w - 2 * gap) / (leftUnits + rightUnits);
                 innerL = keysL + leftUnits * u; innerR = keysR - rightUnits * u;
                 divL = innerL; divR = innerL + gap; div2L = innerR - gap; div2R = innerR;
-                setPad(divR, top + (strip ? STRIP_DP * d : 0), div2L, bottom, true);
+                setPad(divR, top + (strip || words ? STRIP_DP * d : 0), div2L, bottom, true);
             } else if (pos == LEFT) {
                 setPad(pad, top, w, bottom, true);
                 divL = w; divR = w + gap; keysL = divR;
@@ -83,10 +86,12 @@ final class BoardLayout {
                 divR = width - w; divL = divR - gap; keysR = divL;
             }
         }
-        if (strip) {
+        if (strip || words) {
             List<Key> s = new ArrayList<Key>();
-            s.add(new Key(Key.CHIP, "", null, 8));
-            s.add(new Key(Key.CHIP_X, "", null, 1));
+            if (strip && wordCount == 0) {
+                s.add(new Key(Key.CHIP, "", null, 8));
+                s.add(new Key(Key.CHIP_X, "", null, 1));
+            } else for (int n : new int[]{1, 0, 2}) s.add(new Key(n < wordCount ? Key.WORD + n : Key.GAP, "", null, 1));   // the best one in the middle
             place(s, top, top + STRIP_DP * d, 0);
             top += STRIP_DP * d;
         }
