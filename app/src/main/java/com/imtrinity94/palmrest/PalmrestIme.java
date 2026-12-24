@@ -11,6 +11,9 @@ import android.inputmethodservice.InputMethodService;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.HandlerThread;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.text.InputType;
@@ -27,6 +30,10 @@ import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.view.inputmethod.InputMethodSubtype;
 import android.widget.Toast;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 /** The keyboard itself. */
 public final class PalmrestIme extends InputMethodService {
@@ -58,6 +65,124 @@ public final class PalmrestIme extends InputMethodService {
         term = e != null && e.packageName != null && prefs.termApps().contains(e.packageName);
         board.setTerm(term);
         if (!term) alt = win = 0;
+        findTyping();
+    }
+
+    // ---- suggested words and swipe typing ----
+
+    private Words words;                // the word list, only in memory while one of the two is switched on
+    private HandlerThread thinker;
+    private Handler think;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private volatile int asked;                  // counts the questions, so that late answers are dropped
+    private String done;                // the word just swiped or picked; the next one gets a space in front
+    private boolean swiped;             // it was swiped, so Backspace removes all of it
+    private List<String> others = new ArrayList<String>();   // what else the swipe could have meant
+    private List<String> offers = new ArrayList<String>();
+
+    /** An ordinary text box, not one for a password or an address. */
+    private boolean plainText() {
+        int v = type & InputType.TYPE_MASK_VARIATION;
+        return !term && (type & InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_TEXT
+                && v != InputType.TYPE_TEXT_VARIATION_PASSWORD && v != InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                && v != InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD && v != InputType.TYPE_TEXT_VARIATION_URI
+                && v != InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS && v != InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS;
+    }
+
+    private boolean prose() { return plainText() && (type & InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) == 0; }
+
+    private boolean suggesting() { return prefs.suggest() && prose(); }
+
+    /** Which of the two this text box gets. */
+    private void findTyping() {
+        boolean slide = prefs.glide() && plainText();
+        board.setTyping(slide || suggesting(), slide);
+        if (!prefs.glide() && !prefs.suggest()) {
+            if (thinker != null) thinker.quit();
+            thinker = null; think = null; words = null;
+            return;
+        }
+        if (words != null || think != null) return;
+        thinker = new HandlerThread("words");
+        thinker.start();
+        think = new Handler(thinker.getLooper());
+        think.post(new Runnable() { public void run() {
+            Words w = null;
+            try { w = new Words(getAssets().open("words.txt")); } catch (IOException ignored) { }
+            final Words got = w;
+            main.post(new Runnable() { public void run() { if (think != null) { words = got; suggest(); } } });
+        } });
+    }
+
+    private void offer(List<String> w) { offers = w; if (board != null) board.setWords(w); }
+
+    /** True while the cursor is still right behind the word that was swiped or picked. */
+    private boolean justDone(InputConnection ic) {
+        if (done == null || ic == null) return false;
+        CharSequence b = ic.getTextBeforeCursor(done.length(), 0);
+        if (b != null && done.contentEquals(b)) return true;
+        done = null;
+        return false;
+    }
+
+    /** Looks at the word before the cursor and offers better ones. */
+    private void suggest() {
+        if (board == null || !board.lay.words) return;
+        final int me = ++asked;
+        final InputConnection ic = getCurrentInputConnection();
+        if (justDone(ic)) { offer(others); return; }
+        final Words w = words;
+        String typed = "";
+        if (ic != null && w != null && think != null && suggesting() && TextUtils.isEmpty(ic.getSelectedText(0))) {
+            CharSequence b = ic.getTextBeforeCursor(24, 0), a = ic.getTextAfterCursor(1, 0);
+            if (b != null && (TextUtils.isEmpty(a) || !Character.isLetterOrDigit(a.charAt(0)))) typed = Words.unfinished(b);
+        }
+        if (typed.isEmpty()) { offer(new ArrayList<String>()); return; }
+        final String now = typed;
+        think.post(new Runnable() { public void run() {
+            if (me != asked) return;
+            final List<String> found = w.guess(now, 3);
+            main.post(new Runnable() { public void run() { if (me == asked) offer(found); } });
+        } });
+    }
+
+    /** A suggested word replaces the one being typed, or the one just swiped. */
+    private void pick(int n) {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null || n >= offers.size()) return;
+        String w = offers.get(n), old = "";
+        List<String> rest = new ArrayList<String>();
+        if (justDone(ic)) {
+            old = done;
+            rest.addAll(offers);
+            rest.set(n, old);
+        } else {
+            CharSequence b = ic.getTextBeforeCursor(24, 0);
+            if (b != null) old = Words.unfinished(b);
+            swiped = false;
+        }
+        ic.beginBatchEdit();
+        ic.deleteSurroundingText(old.length(), 0);
+        ic.commitText(w, 1);
+        ic.endBatchEdit();
+        done = w; others = rest;
+        suggest();
+    }
+
+    private void write(Glide g) {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null || words == null) return;
+        List<String> found = g.words(words, 4);
+        if (found.isEmpty()) return;
+        String like = shift == 2 ? "AA" : shift == 1 ? "A" : "";
+        for (int i = 0; i < found.size(); i++) found.set(i, Words.dress(found.get(i), like));
+        CharSequence b = ic.getTextBeforeCursor(1, 0);
+        boolean gap = !TextUtils.isEmpty(b) && !Character.isWhitespace(b.charAt(0)) && "([{\"'/-@#_\u201C\u2018".indexOf(b.charAt(0)) < 0;
+        done = found.remove(0);
+        others = found;
+        swiped = true;
+        ic.commitText(gap ? " " + done : done, 1);
+        afterKey();
     }
 
     private void toggleTerm(BoardView v) {
@@ -140,7 +265,7 @@ public final class PalmrestIme extends InputMethodService {
     @Override public void onDestroy() {
         shown = false;
         placeLow();
-        live = null; board = null; if (store != null) store.close();
+        live = null; board = null; if (thinker != null) thinker.quit(); if (store != null) store.close();
         // Switched to another keyboard: ours can no longer be on the screen.
         if (PointerService.instance != null) PointerService.instance.imeShown(false);
         super.onDestroy(); }
@@ -194,6 +319,7 @@ public final class PalmrestIme extends InputMethodService {
         type = info.inputType;
         if (!restarting) {
             shift = ctrl = alt = win = 0; shiftByHand = capsOnly = false;
+            done = null;
             findMode();
             int cls = type & InputType.TYPE_MASK_CLASS;
             board.lay.numbers = cls == InputType.TYPE_CLASS_NUMBER ? BoardLayout.NUMBER : cls == InputType.TYPE_CLASS_PHONE ? BoardLayout.PHONE
@@ -207,8 +333,10 @@ public final class PalmrestIme extends InputMethodService {
             board.setClips(store.items, store.fresh());
             store.lookForScreenshot();
         }
+        findTyping();
         style();
         autoCaps();
+        suggest();
         board.requestLayout();
     }
 
@@ -242,6 +370,7 @@ public final class PalmrestIme extends InputMethodService {
     @Override public void onUpdateSelection(int os, int oe, int ns, int ne, int cs, int ce) {
         super.onUpdateSelection(os, oe, ns, ne, cs, ce);
         autoCaps();
+        suggest();
     }
 
     private void autoCaps() {
@@ -373,13 +502,7 @@ public final class PalmrestIme extends InputMethodService {
         InputConnection ic = getCurrentInputConnection();
         if (ic == null) return;
         long now = SystemClock.uptimeMillis();
-        int v = type & InputType.TYPE_MASK_VARIATION;
-        boolean prose = !term && (type & InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_TEXT
-                && (type & InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) == 0
-                && v != InputType.TYPE_TEXT_VARIATION_PASSWORD && v != InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
-                && v != InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD && v != InputType.TYPE_TEXT_VARIATION_URI
-                && v != InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS && v != InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS;
-        if (prose && now - spaceAt < 600) {
+        if (prose() && now - spaceAt < 600) {
             CharSequence b = ic.getTextBeforeCursor(2, 0);
             if (b != null && b.length() == 2 && b.charAt(1) == ' ' && Character.isLetterOrDigit(b.charAt(0))) {
                 ic.beginBatchEdit();
@@ -493,7 +616,7 @@ public final class PalmrestIme extends InputMethodService {
             if (nowhere()) return;
             InputConnection ic = getCurrentInputConnection();
             if (held() && s.length() == 1) shortcut(s);
-            else ic.commitText(s, 1);
+            else ic.commitText(Character.isLetterOrDigit(s.charAt(0)) && justDone(ic) ? " " + s : s, 1);
             afterKey();
         }
 
@@ -534,7 +657,13 @@ public final class PalmrestIme extends InputMethodService {
                 case Key.PAGE_DOWN: arrow(KeyEvent.KEYCODE_PAGE_DOWN); break;
                 case Key.INSERT: press(KeyEvent.KEYCODE_INSERT, meta()); afterKey(); break;
                 case Key.DELETE: press(KeyEvent.KEYCODE_FORWARD_DEL, meta()); letGo(); break;
-                case Key.BACKSPACE: press(KeyEvent.KEYCODE_DEL, held() ? meta() : 0); letGo(); break;
+                case Key.BACKSPACE:
+                    if (swiped && !held() && justDone(getCurrentInputConnection())) {
+                        getCurrentInputConnection().deleteSurroundingText(done.length(), 0);
+                        done = null;
+                        break;
+                    }
+                    press(KeyEvent.KEYCODE_DEL, held() ? meta() : 0); letGo(); break;
                 case Key.ENTER: enter(); afterKey(); break;
                 case Key.SPACE:
                     if (held()) press(KeyEvent.KEYCODE_SPACE, meta()); else space();
@@ -592,6 +721,9 @@ public final class PalmrestIme extends InputMethodService {
             afterKey();
         }
 
+        @Override public void onWord(int n) { if (!nowhere()) { pick(n); afterKey(); } }
+        @Override public void onGlide(Glide g) { if (!nowhere()) write(g); }
+
         private void show() { view.setClips(store.items, view.lay.strip ? store.fresh() : null); }
 
         @Override public void onClip(Clip c) {
@@ -620,7 +752,7 @@ public final class PalmrestIme extends InputMethodService {
             boolean wide = width >= BoardLayout.WIDE_DP * d;
             // On a narrow screen, Normal gives keys as high as Gboard's.
             float want = (wide ? new float[]{264, 296, 330, 232, 364} : new float[]{284, 313, 340, 254, 364})[prefs.height(wide)] * d;
-            float strip = view != null && view.lay.strip ? BoardLayout.STRIP_DP * d : 0;
+            float strip = view != null && (view.lay.strip || view.lay.words) ? BoardLayout.STRIP_DP * d : 0;
             float low = view != null ? view.lay.low : 0;
             if (view != null && view.lay.term) {      // one more row than usual, or two when unfolded with no room below
                 boolean two = width < BoardLayout.WIDE_DP * d || !view.lay.hasLowRow();

@@ -18,6 +18,8 @@ final class BoardView extends View {
         void onKey(int code);
         void onSpaceHeld();
         void onEmoji(String s);
+        void onWord(int n);         // a suggested word was tapped
+        void onGlide(Glide g);      // a finger drew a word
         java.util.List<String> recentEmoji();
         void onClip(Clip c);
         void onClipHeld(Clip c);
@@ -72,7 +74,7 @@ final class BoardView extends View {
         }
     }
 
-    private static final int FREE = 0, KEY = 1, PAD = 2, BUTTON = 3, GRIP = 4, DIVIDER = 5, SETUP = 6, BACK = 7, CLOSE = 8, KEYS = 9, STRIP = 10, EMO = 11;
+    private static final int FREE = 0, KEY = 1, PAD = 2, BUTTON = 3, GRIP = 4, DIVIDER = 5, SETUP = 6, BACK = 7, CLOSE = 8, KEYS = 9, STRIP = 10, EMO = 11, GLIDE = 12;
     private static final int MAX = 12;
 
     final BoardLayout lay = new BoardLayout();
@@ -125,6 +127,105 @@ final class BoardView extends View {
         boolean strip = offer != null;
         if (strip != lay.strip) { lay.strip = strip; requestLayout(); }
         relayout();
+    }
+
+    private java.util.List<String> words = new java.util.ArrayList<String>();
+
+    /** The words to offer above the keys, the best one first. */
+    void setWords(java.util.List<String> w) {
+        if (w.equals(words)) return;
+        words = w;
+        int n = Math.min(3, w.size());
+        if (n != lay.wordCount) { lay.wordCount = n; relayout(); }
+        invalidate();
+    }
+
+    /** Whether there is a row for suggested words, and whether sliding over the letters writes. */
+    void setTyping(boolean row, boolean slide) {
+        lay.glide = slide;
+        if (row == lay.words) return;
+        lay.words = row;
+        requestLayout();
+        relayout();
+    }
+
+    private void drawWord(Canvas c, Key k, boolean down) {
+        int n = k.code - Key.WORD;
+        if (n >= words.size()) return;
+        if (down) { p.setColor(col.pressed); round(c, k.l, k.t, k.r, k.b, 7 * d); }
+        if (n > 0) {                                  // a thin line on the side of the middle word
+            float x = n == 1 ? k.r + 2.5f * d : k.l - 2.5f * d;
+            p.setColor(col.line);
+            c.drawRect(x - .5f * d, k.t + 9 * d, x + .5f * d, k.b - 9 * d, p);
+        }
+        String s = words.get(n);
+        p.setColor(col.text);
+        p.setTypeface(n == 0 ? medium : normal);
+        p.setTextAlign(Paint.Align.CENTER);
+        p.setTextSize(16 * d);
+        float fit = k.r - k.l - 10 * d, w = p.measureText(s);
+        if (w > fit) p.setTextSize(Math.max(10 * d, 16 * d * fit / w));
+        c.drawText(s, (k.l + k.r) / 2, (k.t + k.b) / 2 - (p.ascent() + p.descent()) / 2, p);
+    }
+
+    // ---- swipe typing ----
+
+    private final Glide path = new Glide();
+    private final android.graphics.Path trail = new android.graphics.Path();
+
+    private boolean letter(Key k) {
+        return lay.glide && lay.page == BoardLayout.LETTERS && k.code == Key.TEXT && k.text.length() == 1 && k.text.charAt(0) >= 'a' && k.text.charAt(0) <= 'z';
+    }
+
+    /** A finger landed on a letter: this may become a word. */
+    private void glideFrom(float x, float y) {
+        float l = Float.MAX_VALUE, r = 0, t = 0, b = 0;
+        for (java.util.List<Key> row : lay.rows) for (Key k : row) if (letter(k)) {
+            int c = k.text.charAt(0) - 'a';
+            path.kx[c] = (k.l + k.r) / 2; path.ky[c] = (k.t + k.b) / 2;
+            if (c == 'q' - 'a') { l = k.l; t = k.t; }
+            if (c == 'w' - 'a') r = k.l;
+            if (c == 'a' - 'a') b = k.t;
+        }
+        path.kw = Math.max(1, r - l); path.kh = Math.max(1, b - t);
+        path.start();
+        path.add(x, y);
+    }
+
+    private void glideMove(int id, MotionEvent e, int n) {
+        for (int h = 0; h < e.getHistorySize(); h++) path.add(e.getHistoricalX(n, h), e.getHistoricalY(n, h));
+        path.add(e.getX(n), e.getY(n));
+        if (target[id] == KEY) {
+            double far = Math.hypot(e.getX(n) - path.x(0), e.getY(n) - path.y(0));
+            if (far > 10 * d) stop(id);                // no longer a held key
+            if (far < path.kw * .85f) return;
+            target[id] = GLIDE; keys[id] = null;
+        }
+        invalidate();
+    }
+
+    private void glideEnd(int id) {
+        target[id] = FREE;
+        host.onGlide(path);
+        invalidate();
+    }
+
+    private void drawTrail(Canvas c) {
+        int n = path.size(), i = n - 1;
+        float room = 5 * path.kw;                      // the tail fades out behind the finger
+        trail.rewind();
+        trail.moveTo(path.x(i), path.y(i));
+        for (; i > 0 && room > 0; i--) {
+            room -= (float) Math.hypot(path.x(i) - path.x(i - 1), path.y(i) - path.y(i - 1));
+            trail.lineTo(path.x(i - 1), path.y(i - 1));
+        }
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(5 * d);
+        p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeJoin(Paint.Join.ROUND);
+        p.setColor((col.accent != 0 ? col.accent : col.text) & 0xFFFFFF | 0x99000000);
+        c.drawPath(trail, p);
+        p.setStyle(Paint.Style.FILL);
+        p.setStrokeCap(Paint.Cap.BUTT); p.setStrokeJoin(Paint.Join.MITER);
     }
 
     private Clip clipOf(Key k) {
@@ -345,6 +446,7 @@ final class BoardView extends View {
             }
         }
         if (lay.hasPad) drawPad(c);
+        if (has(GLIDE)) drawTrail(c);
     }
 
     private void round(Canvas c, float l, float t, float r, float b, float rad) {
@@ -368,6 +470,7 @@ final class BoardView extends View {
             round(c, k.l - 1.5f * d, k.t - 1.5f * d, k.r + 1.5f * d, k.b + 1.5f * d, 8.5f * d);
         }
         if (k.card()) { drawCard(c, k, down); return; }
+        if (k.word()) { drawWord(c, k, down); return; }
         int state = k.code == Key.SHIFT ? host.shiftState() : k.code == Key.CAPS ? (host.shiftState() == 2 ? 2 : 0) : k.code == Key.CTRL ? host.ctrlState()
                 : k.code == Key.ALT ? host.altState() : k.code == Key.WIN ? host.winState()
                 : k.code == Key.PAD && lay.padOpen || k.code == Key.TERM && lay.term ? 1 : 0;
@@ -543,6 +646,7 @@ final class BoardView extends View {
                         else { gripNow = e.getX(n); invalidate(); }
                     }
                     else if (target[id] == DIVIDER) divide(e.getX(n));
+                    else if (target[id] == GLIDE || target[id] == KEY && !used[id] && letter(keys[id])) glideMove(id, e, n);
                     else if (target[id] == KEY && !used[id] && keys[id].swipe && Math.abs(e.getX(n) - startX[id]) > 28 * d) {
                         used[id] = true; stop(id);
                         turn(e.getX(n) < startX[id] ? 1 : -1);
@@ -595,12 +699,14 @@ final class BoardView extends View {
         if (lay.inDivider(x, y)) { if (!has(DIVIDER)) target[id] = DIVIDER; invalidate(); return; }
         final Key k = lay.keyAt(x, y);
         if (k == null) return;
+        for (int n = 0; n < MAX; n++) if (target[n] == GLIDE) glideEnd(n);
         // Fast typing: the next key lands before the last one lifts, so finish the earlier one first.
         for (int n = 0; n < MAX; n++) if (target[n] == KEY && !used[n]) { fire(keys[n]); used[n] = true; stop(n); }
         // Firing can change the page, so look the key up again.
         final Key now = lay.keyAt(x, y);
         if (now == null || now.code == Key.GAP) return;
         target[id] = KEY; keys[id] = now; startX[id] = x;
+        if (letter(now)) glideFrom(x, y);
         buzz();
         if (now.repeats() && now.swipe) {      // wait, as this may become a swipe
             timer(id, 380, new Runnable() { public void run() { if (keys[id] == now) { used[id] = true; fire(now); timer(id, 45, this); } } });
@@ -626,8 +732,10 @@ final class BoardView extends View {
             Key k = keys[id];
             boolean done = used[id];
             stop(id);
+            if (was == GLIDE) path.add(x, y);
             target[id] = FREE; keys[id] = null;
             if (was == KEY && !done) fire(k);
+            else if (was == GLIDE) glideEnd(id);
             else if (was == EMO) emoUp(id, x, y, t, done);
             else if (was == GRIP) dropGrip();
             else if (was == DIVIDER) host.onRatio(lay.split, lay.split ? lay.midRatio : lay.ratio);
@@ -669,6 +777,7 @@ final class BoardView extends View {
         else if (k.code == Key.NEXT) turn(1);
         else if (k.category()) { removeCallbacks(glide); emoSpeed = 0; emoji.jump(k.code - Key.CAT); }
         else if (k.card()) { Clip q = clipOf(k); if (q != null) host.onClip(q); }
+        else if (k.word()) host.onWord(k.code - Key.WORD);
         else host.onKey(k.code);
     }
 

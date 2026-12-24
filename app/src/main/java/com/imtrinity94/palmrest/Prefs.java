@@ -7,7 +7,8 @@ import android.content.SharedPreferences;
 final class Prefs {
     static final String LEFT = "padLeft", RATIO = "padRatio", SPEED = "speed", HEIGHT = "height", HEIGHT_WIDE = "heightWide",
             HAPTIC = "haptic", THEME = "theme", KEEP = "keepPad", CLIPS = "clips", SHOTS = "shots",
-            BUTTON = "button", OPENS = "opens", LOW = "low", POS = "padPos", MID = "midRatio", TERM = "termApps", AGREED = "pointerAgreed";
+            BUTTON = "button", OPENS = "opens", LOW = "low", POS = "padPos", MID = "midRatio", TERM = "termApps", AGREED = "pointerAgreed",
+            SUGGEST = "suggest", GLIDE = "glide";
     private final SharedPreferences p;
 
     Prefs(Context c) { p = c.getSharedPreferences("palmrest", Context.MODE_PRIVATE); }
@@ -22,6 +23,8 @@ final class Prefs {
     boolean haptic() { return p.getBoolean(HAPTIC, true); }
     int theme() { return p.getInt(THEME, 0); }         // 0 system, 1 AMOLED dark, 2 light, 3 graphite, 4 dark
     boolean clips() { return p.getBoolean(CLIPS, true); }
+    boolean suggest() { return p.getBoolean(SUGGEST, false); }
+    boolean glide() { return p.getBoolean(GLIDE, false); }
     boolean shots() { return p.getBoolean(SHOTS, false); }
     boolean button() { return p.getBoolean(BUTTON, true); }
     int opens() { return p.getInt(OPENS, 0); }         // a tap on the button: 0 trackpad, 1 keyboard and trackpad
