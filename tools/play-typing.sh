@@ -24,12 +24,19 @@ find() { for n in 1 2 3 4 5 6; do [ -n "$(where "$1")" ] && break; adb shell inp
 V=pub; adb install app/build/outputs/apk/play/release/app-play-release.apk; size 1080x1920; sleep 4
 adb shell ime enable $P/.PalmrestIme; adb shell ime set $P/.PalmrestIme; sleep 3
 adb shell am start -n $P/.SetupActivity >/dev/null; sleep 4
+tap "3. Turn on the pointer"; tap "Agree"; tap "Palmrest pointer"; tap "Use Palmrest pointer"; tap 'Allow"'
 size 1080x2520; sleep 3; adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 3
-find "Suggest words while I type"; find "Swipe to type"; find "Use the strip below the keys"
+find "Suggest words while I type"; find "Swipe to type"; X="tap 324 2171"
 c() { N=$1; shift; for l in "$@"; do play "$l"; done; sleep 1; shot $N; said $N; }
+HEL="tap 645 2032 271 1890 966 2032"; HELLO="glide 900 645 2032 271 1890 966 2032 913 1890"
+# folded: hello, three to the left, x, to the end, y, far left, z, held space, held emoji key
+sms; maybe "First name"; sleep 2
+c a1-hello "$HELLO"; c a2-left3 "swipe 640 2317 537 2317 700"; c a3-x "$X"; c a4-end "swipe 480 2317 1000 2317 900"; c a5-x "$X"; c a6-start "swipe 700 2317 60 2317 900"; c a7-x "$X"
+c a8-heldspace "swipe 640 2317 641 2317 1200"; c a9-emoji "swipe 184 2317 185 2317 1200"; adb shell input keyevent 4; sleep 1
 size 1968x2184; sleep 6; sms; maybe "First name"; sleep 2
-c d1-idle "wait 0"; c d2-typing "tap 690 1726 289 1595 1020 1726"; c d3-space "tap 550 1988"; c d4-swipe "glide 1000 690 1726 289 1595 1020 1726 952 1595"
-adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 3; find "Middle"
-sms; maybe "First name"; sleep 2; c e1-idle "wait 0"; c e2-typing "tap 1407 1724 390 1594"
+c d1-hello "tap 690 1726 289 1595 1020 1726 1020 1726 948 1590"; c d2-left3 "swipe 640 1978 537 1978 700"; c d3-x "tap 289 1848"; c d4-end "swipe 400 1978 900 1978 900"; c d5-x "tap 289 1848"
+c d6-select "tap 68 1848" "swipe 700 1978 597 1978 700"; c d7-heldspace "tap 948 1978" "swipe 560 1978 561 1978 1200"; c d8-emoji "swipe 370 2105 371 2105 1200"; adb shell input keyevent 4; sleep 1
+adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 3; find "Use the strip below the keys"
+sms; maybe "First name"; sleep 2; c e1-hello "tap 690 1726 289 1595 1020 1726"; c e2-left "swipe 640 1978 537 1978 700"; c e3-emoji "swipe 85 1347 86 1347 1200"
 adb logcat -d -b crash > shots/crash.txt
 exit 0
