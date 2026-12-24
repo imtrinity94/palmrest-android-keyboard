@@ -76,6 +76,7 @@ final class BoardView extends View {
 
     private static final int FREE = 0, KEY = 1, PAD = 2, BUTTON = 3, GRIP = 4, DIVIDER = 5, SETUP = 6, BACK = 7, CLOSE = 8, KEYS = 9, STRIP = 10, EMO = 11, GLIDE = 12;
     private static final int MAX = 12;
+    private static final int TEXT_HANDLE_MOVE = 9;     // HapticFeedbackConstants has it from Android 8.1
 
     final BoardLayout lay = new BoardLayout();
     private final Host host;
@@ -811,6 +812,7 @@ final class BoardView extends View {
         if (!slides[id]) {
             if (used[id] || Math.abs(x - startX[id]) < 18 * d) return;
             slides[id] = used[id] = true;
+            buzz();
             invalidate();
             stop(id);
             startX[id] += Math.signum(x - startX[id]) * 8 * d;      // so the first step comes at once
@@ -819,6 +821,7 @@ final class BoardView extends View {
             boolean right = x > startX[id];
             startX[id] += right ? step : -step;
             host.onKey(right ? Key.RIGHT : Key.LEFT);
+            tick();
         }
     }
 
@@ -835,6 +838,11 @@ final class BoardView extends View {
         for (int i = 0; i < MAX; i++) { stop(i); target[i] = FREE; keys[i] = null; }
         pad.cancel();
         invalidate();
+    }
+
+    /** A lighter tap than a key, for each place the cursor moves. */
+    private void tick() {
+        if (haptic) performHapticFeedback(TEXT_HANDLE_MOVE);
     }
 
     private void buzz() { if (haptic) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); }
