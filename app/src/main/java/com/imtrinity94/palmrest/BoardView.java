@@ -811,6 +811,7 @@ final class BoardView extends View {
         if (!slides[id]) {
             if (used[id] || Math.abs(x - startX[id]) < 18 * d) return;
             slides[id] = used[id] = true;
+            buzz();
             invalidate();
             stop(id);
             startX[id] += Math.signum(x - startX[id]) * 8 * d;      // so the first step comes at once
@@ -819,6 +820,7 @@ final class BoardView extends View {
             boolean right = x > startX[id];
             startX[id] += right ? step : -step;
             host.onKey(right ? Key.RIGHT : Key.LEFT);
+            tick();
         }
     }
 
@@ -835,6 +837,11 @@ final class BoardView extends View {
         for (int i = 0; i < MAX; i++) { stop(i); target[i] = FREE; keys[i] = null; }
         pad.cancel();
         invalidate();
+    }
+
+    /** A lighter tap than a key, for each place the cursor moves. */
+    private void tick() {
+        if (haptic) performHapticFeedback(android.os.Build.VERSION.SDK_INT >= 27 ? HapticFeedbackConstants.TEXT_HANDLE_MOVE : HapticFeedbackConstants.CLOCK_TICK);
     }
 
     private void buzz() { if (haptic) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); }
