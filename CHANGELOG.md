@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.1 (2026-12-24)
+
+- Word suggestions and swipe typing now also work in boxes that did not say they hold text, such as the name of a contact.
+
 ## 0.20.0 (2026-12-24)
 
 - New setting, Suggest words while I type: up to three English words above the keys. Nothing changes unless you tap one.

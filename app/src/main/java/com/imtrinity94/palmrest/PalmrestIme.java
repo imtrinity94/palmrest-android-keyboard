@@ -322,6 +322,8 @@ public final class PalmrestIme extends InputMethodService {
     @Override public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
         type = info.inputType;
+        // Some boxes, such as names in Google Contacts, say what kind of text they hold but not that it is text.
+        if (type != InputType.TYPE_NULL && (type & InputType.TYPE_MASK_CLASS) == 0) type |= InputType.TYPE_CLASS_TEXT;
         if (!restarting) {
             shift = ctrl = alt = win = 0; shiftByHand = capsOnly = false;
             done = null;
