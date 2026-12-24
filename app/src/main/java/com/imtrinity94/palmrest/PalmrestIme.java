@@ -603,7 +603,7 @@ public final class PalmrestIme extends InputMethodService {
         private long typedAt = -9999;
 
         /** Right after typing, a touch on the gear key or the setup hint is a slip of the finger. */
-        @Override public void openSetup() { if (SystemClock.uptimeMillis() - typedAt > 1000) super.openSetup(); }
+        @Override public void openSetup() { if (SystemClock.uptimeMillis() - typedAt > 1500) super.openSetup(); }
 
         Host() { super(PalmrestIme.this); }
 
