@@ -47,6 +47,9 @@ for line in open(sys.argv[3]):
     elif what == 'swipe':
         x, y, x2, y2, ms = v
         follow(lambda t: (x + (x2 - x) * t, y + (y2 - y) * t), ms)
+    elif what == 'rest':                            # the finger lies still for 0.9 s, then slides
+        x, y, x2, y2 = v
+        follow(lambda t: (x + (x2 - x) * max(0, t * 2 - 1), y + (y2 - y) * max(0, t * 2 - 1)), 1800)
     elif what == 'glide':                           # from key to key, slowing down at each one and cutting the corners a little
         ms, v = v[0], v[1:]; p = list(zip(v[::2], v[1::2])); n = len(p) - 1
         def raw(t):

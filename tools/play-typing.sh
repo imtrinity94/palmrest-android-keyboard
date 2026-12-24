@@ -39,12 +39,13 @@ half() { # name, words, slide, themes
 own() { adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 3; maybe "Type here"; sleep 2; adb shell input swipe 540 1300 540 $1 700; sleep 2; }
 c() { N=$1; shift; for l in "$@"; do play "$l"; done; sleep 1; shot $N; }
 B="tap 432 2171"; V="tap 540 2171"; Z="tap 216 2171"
-# three lines of hel. Up two lines: x. Down one: z. Slanted left: c. Far up, past the start: v. Far down, past the end: x
-own 500
-c a1-lines "$HEL" "tap 996 2317" "$HEL" "tap 996 2317" "$HEL"; c a2-up2-x "swipe 636 2317 636 2160 900" "$X"
-c a3-down1-z "swipe 636 2300 636 2385 600" "$Z"; c a4-slant-c "swipe 760 2317 640 2280 900" "$B"
-c a5-farup-v "swipe 636 2317 636 1500 1500" "$V"; c a6-fardown-x "swipe 636 2280 900 2280 400" "swipe 636 2290 636 2510 900" "swipe 636 2290 636 2510 900" "$X"
-size 1968x2184; sleep 6; own 700; c b1 "tap 690 1726 289 1595 1020 1726"  "tap 1141 1726" "tap 690 1726 289 1595 1020 1726"; c b2-up-x "swipe 640 1978 640 1890 900" "tap 289 1848"
+# terminal mode: hold the gear, hel, slide 3 to the left, h, rest and slide 3 to the right, h, hold the hide key
+own 500; T="swipe 784 2418 785 2418 900"
+c a1-term "$T"; c a2-left-h "$HEL" "swipe 640 2317 537 2317 700" "tap 645 2032"; c a3-rest-right-h "rest 640 2317 743 2317" "tap 645 2032"
+play "rest 640 2317 537 2317" & sleep 2.2; shot a4-mid; wait
+c a5-hide "swipe 1022 1538 1023 1538 1000"; adb shell input keyevent 4; sleep 1
+size 1968x2184; sleep 6; own 700
+c b1 "tap 599 1724 336 1592 842 1724"; c b2-rest-left-h "rest 640 1978 537 1978" "tap 599 1724"; c b3-hide "swipe 1715 2105 1716 2105 1000"
 adb shell dumpsys vibrator_manager | grep -i palmrest | tail -12 > shots/buzz.txt
 adb logcat -d -b crash > shots/crash.txt
 exit 0
