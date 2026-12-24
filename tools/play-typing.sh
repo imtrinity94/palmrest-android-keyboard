@@ -36,12 +36,14 @@ half() { # name, words, slide, themes
   H=$1; W=$2; L=$3; shift 3
   for t in "$@"; do theme "$t"; sms; adb shell input tap 537 1025; sleep 2
     play "$W"; mid $H-${t%% *} "$L"; done; }
-p() { play "$2"; sleep 1; shot $1; }
-theme Light
-size 1968x2184; sleep 6; sms; maybe "First name"; sleep 2; play "tap 690 1726 289 1595 1020 1726"; mid b-Light "swipe 640 1978 340 1978 4000"
-play "tap 1487 2105"; p q1-mini "tap 1196 1564"; p q2-keys "tap 1870 2050"
-play "tap 1487 2105"; sleep 1; p q3-back "tap 1680 2050"
-size 1080x2520; sleep 6; sms; adb shell input tap 537 1025; sleep 2; play "$HEL"; mid a-Light "swipe 640 2317 340 2317 4000"
+own() { adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 3; maybe "Type here"; sleep 2; }
+c() { N=$1; shift; for l in "$@"; do play "$l"; done; sleep 1; shot $N; echo "$N: $(dump | grep -oP 'class="android.widget.EditText"' | head -1) $(dump | grep 'EditText' | grep -oP ' text="\K[^"]*' | head -1)" >> shots/said.txt; }
+# hel, Enter, hel, Enter, hel; up two lines; x; a slanted slide left; x; far up (must stay in the box); x; far down; x
+own
+c a1-lines "$HEL" "tap 996 2317" "$HEL" "tap 996 2317" "$HEL"; c a2-up2 "swipe 636 2317 636 2160 900"; c a3-x "$X"
+c a4-down1 "swipe 636 2310 636 2390 600"; c a5-slant "swipe 760 2317 480 2230 900"; c a6-x "$X"
+play "swipe 636 2317 636 1500 3000" & sleep 1; shot a7-mid; wait; c a8-x "$X"; c a9-far-down "swipe 636 1900 636 1901 50" "swipe 636 2280 636 2500 900" "swipe 636 2280 636 2500 900"
+size 1968x2184; sleep 6; own; play "tap 690 1726 289 1595 1020 1726"; mid b-shade "swipe 640 1978 640 1400 4000"; c b2-x "tap 289 1848"
 adb shell dumpsys vibrator_manager | grep -i palmrest | tail -12 > shots/buzz.txt
 adb logcat -d -b crash > shots/crash.txt
 exit 0
