@@ -76,6 +76,7 @@ final class BoardView extends View {
 
     private static final int FREE = 0, KEY = 1, PAD = 2, BUTTON = 3, GRIP = 4, DIVIDER = 5, SETUP = 6, BACK = 7, CLOSE = 8, KEYS = 9, STRIP = 10, EMO = 11, GLIDE = 12;
     private static final int MAX = 12;
+    private static final int TEXT_HANDLE_MOVE = 9;     // HapticFeedbackConstants has it from Android 8.1
 
     final BoardLayout lay = new BoardLayout();
     private final Host host;
@@ -841,7 +842,7 @@ final class BoardView extends View {
 
     /** A lighter tap than a key, for each place the cursor moves. */
     private void tick() {
-        if (haptic) performHapticFeedback(android.os.Build.VERSION.SDK_INT >= 27 ? HapticFeedbackConstants.TEXT_HANDLE_MOVE : HapticFeedbackConstants.CLOCK_TICK);
+        if (haptic) performHapticFeedback(TEXT_HANDLE_MOVE);
     }
 
     private void buzz() { if (haptic) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); }
