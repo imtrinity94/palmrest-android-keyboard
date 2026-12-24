@@ -27,9 +27,9 @@ adb shell am start -n $P/.SetupActivity >/dev/null; sleep 4
 size 1080x2520; sleep 3; adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 3
 find "Suggest words while I type"; find "Swipe to type"; find "Use the strip below the keys"
 c() { N=$1; shift; for l in "$@"; do play "$l"; done; sleep 1; shot $N; said $N; }
-size 1968x2184; sleep 6; sms; edit; sleep 3
+size 1968x2184; sleep 6; sms; maybe "First name"; sleep 2
 c d1-idle "wait 0"; c d2-typing "tap 690 1726 289 1595 1020 1726"; c d3-space "tap 550 1988"; c d4-swipe "glide 1000 690 1726 289 1595 1020 1726 952 1595"
 adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 3; find "Middle"
-sms; edit; sleep 3; c e1-idle "wait 0"; c e2-typing "tap 1407 1724 390 1594"
+sms; maybe "First name"; sleep 2; c e1-idle "wait 0"; c e2-typing "tap 1407 1724 390 1594"
 adb logcat -d -b crash > shots/crash.txt
 exit 0
