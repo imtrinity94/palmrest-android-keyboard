@@ -39,13 +39,16 @@ half() { # name, words, slide, themes
 own() { adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 3; maybe "Type here"; sleep 2; adb shell input swipe 540 1300 540 $1 700; sleep 2; }
 c() { N=$1; shift; for l in "$@"; do play "$l"; done; sleep 1; shot $N; }
 B="tap 432 2171"; V="tap 540 2171"; Z="tap 216 2171"
-# terminal mode: hold the gear, hel, slide 3 to the left, h, rest and slide 3 to the right, h, hold the hide key
-own 500; T="swipe 784 2418 785 2418 900"
-c a1-term "$T"; c a2-left-h "$HEL" "swipe 640 2317 537 2317 700" "tap 645 2032"; c a3-rest-right-h "rest 640 2317 743 2317" "tap 645 2032"
-play "rest 640 2317 537 2317" & sleep 2.2; shot a4-mid; wait
-c a5-hide "swipe 1022 1538 1023 1538 1000"; adb shell input keyevent 4; sleep 1
+# unfolded: hel, Shift and slide 3 to the left, Cut, Paste twice
 size 1968x2184; sleep 6; own 700
-c b1 "tap 599 1724 336 1592 842 1724"; c b2-rest-left-h "rest 640 1978 537 1978" "tap 599 1724"; c b3-hide "swipe 1715 2105 1716 2105 1000"
+c a1-hel "tap 681 1724 287 1593 1008 1724"; c a2-select "tap 67 1855" "swipe 640 1987 537 1987 700"
+c a3-cut "tap 652 2105"; c a4-paste2 "tap 947 2105" "wait 0.6" "tap 947 2105"
+# terminal mode: hold the gear, hel, rest and slide 3 to the left, h, slide 3 to the right, h
+c b0-term "swipe 1297 2105 1298 2105 900"
+adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 3; maybe "Type here"; sleep 2; adb shell input swipe 400 1200 400 450 700; sleep 2
+c b1 "tap 599 1724 336 1592 842 1724"; c b2-rest-left-h "rest 640 1978 537 1978" "tap 599 1724"; c b3-right-h "swipe 640 1978 743 1978 700" "tap 599 1724"
+# folded, terminal mode: the emoji key opens the list of keyboards as well
+size 1080x2520; sleep 6; own 500; c c1-emoji-held "swipe 186 2315 187 2315 1000"
 adb shell dumpsys vibrator_manager | grep -i palmrest | tail -12 > shots/buzz.txt
 adb logcat -d -b crash > shots/crash.txt
 exit 0
