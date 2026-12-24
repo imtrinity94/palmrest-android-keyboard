@@ -98,7 +98,7 @@ public final class SetupActivity extends Activity {
                 + "The pointer can press the keyboard's own keys too. The key under it lights up.\n"
                 + "The gear key opens these settings.\nTap Shift twice to keep capitals on.\n"
                 + "Hold the gear key to turn terminal mode on or off for the app you are in. It adds Esc, Tab, Ctrl, Alt and more. There, tap Ctrl, Alt or Shift for one key, or twice to keep it on. Tap Win twice for the Windows key by itself.\n"
-                + "Slide along the space bar to move the cursor. The keyboard goes dark while you do, and your finger can go anywhere on it.\n"
+                + "Slide from the space bar to move the cursor left, right, up or down. The keyboard goes dark while you do, and your finger can go anywhere on it.\n"
                 + "Hold the emoji key to change keyboards. In terminal mode and on the number pad, hold the space bar instead.", 15, ink, false);
 
         settings = heading("Settings");
