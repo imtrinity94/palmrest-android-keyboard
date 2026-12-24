@@ -27,16 +27,14 @@ adb shell am start -n $P/.SetupActivity >/dev/null; sleep 4
 tap "3. Turn on the pointer"; tap "Agree"; tap "Palmrest pointer"; tap "Use Palmrest pointer"; tap 'Allow"'
 size 1080x2520; sleep 4
 sms; adb shell input tap 537 1025; sleep 3; shot 0-old
-adb install -r /tmp/new.apk; sleep 4                      # an update, as on a real phone
-adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 4
-find "Suggest words while I type"; find "Swipe to type"; shot 1-settings
-sms; adb shell input tap 537 1025; sleep 3; shot 2-contact
-play "tap 645 2032 271 1890 966 2032"; sleep 1.5; shot 3-hel; said "hel in Contacts"
-play "tap 636 2317"; play "glide 900 645 2032 271 1890 966 2032 913 1890"; sleep 1.5; shot 4-swipe; said "swipe in Contacts"
-adb shell am force-stop $P; sleep 3; adb shell ime set $P/.PalmrestIme; sleep 2      # the keyboard starts fresh, both already on
+adb install -r app/build/outputs/apk/play/release/app-play-release.apk || { adb uninstall $P; adb install app/build/outputs/apk/play/release/app-play-release.apk; }; sleep 4
+adb shell ime enable $P/.PalmrestIme; adb shell ime set $P/.PalmrestIme; sleep 3
+adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 3; tap "Type here"; sleep 2     # the keyboard is open while the switches go on
+find "Suggest words while I type"; find "Swipe to type"; shot 1-switches
+play "tap 645 2032 271 1890 966 2032"; sleep 1.5; shot 2-open-hel
+play "tap 636 2317"; play "glide 900 645 2032 271 1890 966 2032 913 1890"; sleep 1.5; shot 3-open-swipe
 sms; adb shell input tap 537 1025; sleep 3
-play "glide 900 645 2032 271 1890 966 2032 913 1890"; sleep 1.5; shot 5-fresh; said "swipe after a restart"
-size 1968x2184; sleep 6; shot 6-unfolded
-play "x"; adb logcat -d | grep -iE 'palmrest|words' | grep -viE 'WindowManager|InsetsController' | tail -60 > shots/log.txt
+play "tap 645 2032 271 1890 966 2032"; sleep 1.5; shot 4-contact-hel; said "hel in Contacts"
+play "tap 636 2317"; play "glide 900 645 2032 271 1890 966 2032 913 1890"; sleep 1.5; shot 5-contact-swipe; said "swipe in Contacts"
 adb logcat -d -b crash > shots/crash.txt
 exit 0
