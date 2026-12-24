@@ -51,7 +51,9 @@ GOOD TO KNOW
 
 ## What's new (500 at most)
 
-The first version on Google Play. A keyboard with a trackpad and mouse pointer, for foldables, tablets and phones.
+New, and off until you switch them on in settings: word suggestions and swipe typing in English. Both work without internet, and Palmrest does not remember what you type.
+
+Fixed: Palmrest's settings no longer open by accident while you type.
 
 ## Store settings
 
