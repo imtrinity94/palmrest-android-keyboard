@@ -206,8 +206,9 @@ final class BoardLayout {
         }
         r.add(new Key(Key.EMOJI, "", null, 1));
         r.add(new Key(Key.CLIPS, "", null, 1));
-        r.add(new Key(Key.COPY, "Copy", null, 1.2f));
-        r.add(new Key(Key.PASTE, "Paste", null, 1.2f));
+        r.add(new Key(Key.CUT, "Cut", null, .8f));
+        r.add(new Key(Key.COPY, "Copy", null, .8f));
+        r.add(new Key(Key.PASTE, "Paste", null, .8f));
         r.add(new Key(Key.MIC, "", null, 1));
         r.add(new Key(Key.SETTINGS, "", null, 1));
         r.add(new Key(Key.HIDE, "", null, 1));
@@ -340,7 +341,7 @@ final class BoardLayout {
         }
         if (split) {
             for (Key k : r) k.tool = true;
-            halves(r, term ? 5 : 4, t, b, true);
+            halves(r, term || wide ? 5 : 4, t, b, true);
             return;
         }
         for (Key k : r) k.tool = true;
