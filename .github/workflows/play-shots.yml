@@ -33,5 +33,6 @@ jobs:
         run: |
           mkdir -p /tmp/out && cp -r shots/. /tmp/out/ && cd /tmp/out && git init -q -b play-shots
           git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          mkdir -p site && echo '{"git":{"deploymentEnabled":false}}' > site/vercel.json   # Vercel has nothing to build here
           git add -A && git commit -qm "Pictures of ${GITHUB_SHA::7}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" play-shots
