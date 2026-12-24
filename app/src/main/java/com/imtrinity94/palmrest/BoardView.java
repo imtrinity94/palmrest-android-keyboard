@@ -16,6 +16,7 @@ final class BoardView extends View {
     interface Host {
         void onText(String s);
         void onKey(int code);
+        void onCursor(int arrow);   // one step of a slide from the space bar
         void onKeyboards();         // show the phone's list of keyboards
         void onEmoji(String s);
         void onWord(int n);         // a suggested word was tapped
@@ -95,7 +96,7 @@ final class BoardView extends View {
     private final int[] target = new int[MAX];
     private final Key[] keys = new Key[MAX];
     private final boolean[] used = new boolean[MAX];   // the key already did its job
-    private final float[] startX = new float[MAX];
+    private final float[] startX = new float[MAX], startY = new float[MAX];
     private final boolean[] slides = new boolean[MAX]; // the finger moves the cursor along the space bar
     private final Runnable[] timers = new Runnable[MAX];
     private float gripFrom, gripNow;
@@ -466,7 +467,7 @@ final class BoardView extends View {
         c.drawRect(0, 0, getWidth(), getHeight(), p);
         float x = getWidth() / 2f, y = lay.height * .4f;
         p.setColor(0xF01A1A1C);                  // a plate under the words, so no letters show through
-        round(c, x - 98 * d, y - 34 * d, x + 98 * d, y + 42 * d, 20 * d);
+        round(c, x - 98 * d, y - 56 * d, x + 98 * d, y + 64 * d, 20 * d);
         p.setColor(0xFFFFFFFF);
         p.setTextAlign(Paint.Align.CENTER);
         p.setTypeface(medium); p.setTextSize(22 * d);
@@ -474,6 +475,8 @@ final class BoardView extends View {
         float side = p.measureText("Cursor") / 2 + 30 * d;
         Icons.draw(c, p, Key.LEFT, x - side, y - 8 * d, 9 * d, false);
         Icons.draw(c, p, Key.RIGHT, x + side, y - 8 * d, 9 * d, false);
+        Icons.draw(c, p, Key.UP, x, y - 38 * d, 9 * d, false);
+        Icons.draw(c, p, Key.DOWN, x, y + 47 * d, 9 * d, false);
         p.setStyle(Paint.Style.FILL);
         p.setColor(0xFFD0D0D4);
         p.setTypeface(normal); p.setTextSize(15 * d);
@@ -688,7 +691,7 @@ final class BoardView extends View {
                     else if (target[id] == SIZE) host.onSizePad(1, rawX(e, n), rawY(e, n));
                     else if (target[id] == DIVIDER) divide(e.getX(n));
                     else if (target[id] == GLIDE || target[id] == KEY && !used[id] && letter(keys[id])) glideMove(id, e, n);
-                    else if (target[id] == KEY && keys[id].code == Key.SPACE) slide(id, e.getX(n));
+                    else if (target[id] == KEY && keys[id].code == Key.SPACE) slide(id, e.getX(n), e.getY(n));
                     else if (target[id] == KEY && !used[id] && keys[id].swipe && Math.abs(e.getX(n) - startX[id]) > 28 * d) {
                         used[id] = true; stop(id);
                         turn(e.getX(n) < startX[id] ? 1 : -1);
@@ -749,7 +752,7 @@ final class BoardView extends View {
         // Firing can change the page, so look the key up again.
         final Key now = lay.keyAt(x, y);
         if (now == null || now.code == Key.GAP) return;
-        target[id] = KEY; keys[id] = now; startX[id] = x; slides[id] = false;
+        target[id] = KEY; keys[id] = now; startX[id] = x; startY[id] = y; slides[id] = false;
         if (letter(now)) glideFrom(x, y);
         buzz();
         if (now.repeats() && now.swipe) {      // wait, as this may become a swipe
@@ -832,20 +835,33 @@ final class BoardView extends View {
     /** Holding this key shows the phone's keyboards: the emoji key, or the space bar where there is no emoji key. */
     private boolean picks(Key k) { return k.code == (lay.term || lay.page == BoardLayout.NUMS ? Key.SPACE : Key.EMOJI); }
 
-    /** A finger sliding along the space bar moves the cursor, one place for every 10 dp. */
-    private void slide(int id, float x) {
+    /**
+     * A finger sliding from the space bar moves the cursor, one place for every 10 dp and one line for every 28 dp.
+     * Each step starts the count for the other direction again, so a slanted slide along a line stays on that line.
+     */
+    private void slide(int id, float x, float y) {
+        float place = 10 * d, line = 28 * d;
         if (!slides[id]) {
-            if (used[id] || Math.abs(x - startX[id]) < 18 * d) return;
+            boolean along = Math.abs(x - startX[id]) >= 18 * d;
+            if (used[id] || !along && Math.abs(y - startY[id]) < line) return;
             slides[id] = used[id] = true;
             buzz();
             invalidate();
             stop(id);
-            startX[id] += Math.signum(x - startX[id]) * 8 * d;      // so the first step comes at once
+            if (along) startX[id] += Math.signum(x - startX[id]) * 8 * d;      // so the first step comes at once
         }
-        for (float step = 10 * d; Math.abs(x - startX[id]) >= step; ) {
+        while (Math.abs(x - startX[id]) >= place) {
             boolean right = x > startX[id];
-            startX[id] += right ? step : -step;
-            host.onKey(right ? Key.RIGHT : Key.LEFT);
+            startX[id] += right ? place : -place;
+            startY[id] = y;
+            host.onCursor(right ? Key.RIGHT : Key.LEFT);
+            tick();
+        }
+        while (Math.abs(y - startY[id]) >= line) {
+            boolean down = y > startY[id];
+            startY[id] += down ? line : -line;
+            startX[id] = x;
+            host.onCursor(down ? Key.DOWN : Key.UP);
             tick();
         }
     }

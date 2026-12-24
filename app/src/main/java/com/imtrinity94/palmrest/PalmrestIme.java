@@ -766,6 +766,15 @@ public final class PalmrestIme extends InputMethodService {
             Toast.makeText(ctx, "Removed", Toast.LENGTH_SHORT).show();
         }
 
+        @Override public void onCursor(int arrow) {
+            // Up from the very start or down from the very end would jump out of the box. arrow() sees to left and right.
+            InputConnection ic = getCurrentInputConnection();
+            if (ic != null && !raw() && !term && TextUtils.isEmpty(ic.getSelectedText(0))) {
+                if (arrow == Key.UP && TextUtils.isEmpty(ic.getTextBeforeCursor(1, 0))) return;
+                if (arrow == Key.DOWN && TextUtils.isEmpty(ic.getTextAfterCursor(1, 0))) return;
+            }
+            onKey(arrow);
+        }
         @Override public void onKeyboards() {
             ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showInputMethodPicker();
         }

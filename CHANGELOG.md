@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.21.1 (2026-12-24)
+
+- Sliding from the space bar now also moves the cursor up and down, line by line. It stops at the start and end of the text, so it does not jump out of the box.
+
 ## 0.21.0 (2026-12-24)
 
 - The small trackpad can be resized: drag the arrow in its corner. Shrunk all the way, only Back and Keys are left. Tap the arrow to switch between that and the size you had.
