@@ -61,6 +61,13 @@ final class Prefs {
     /** Where the small pad was left, 0..1 across and down. Kept apart for the cover and the big screen. */
     float padX(boolean wide) { return p.getFloat(wide ? "wideX" : "coverX", padPos() == 0 ? 0f : 1f); }
     float padY(boolean wide) { return p.getFloat(wide ? "wideY" : "coverY", 1f); }
+    /** The small pad's own size in dp, 0 for the usual size, and whether it is shrunk to Back and Keys. */
+    float padW(boolean wide) { return p.getFloat(wide ? "wideW" : "coverW", 0); }
+    float padH(boolean wide) { return p.getFloat(wide ? "wideH" : "coverH", 0); }
+    boolean padMini(boolean wide) { return p.getBoolean(wide ? "wideMini" : "coverMini", false); }
+    void padSize(boolean wide, float w, float h, boolean mini) {
+        p.edit().putFloat(wide ? "wideW" : "coverW", w).putFloat(wide ? "wideH" : "coverH", h).putBoolean(wide ? "wideMini" : "coverMini", mini).apply();
+    }
     void padAt(boolean wide, float x, float y) {
         p.edit().putFloat(wide ? "wideX" : "coverX", x).putFloat(wide ? "wideY" : "coverY", y).apply();
     }

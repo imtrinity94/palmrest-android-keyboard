@@ -321,6 +321,7 @@ public final class PointerService extends AccessibilityService {
         final Prefs prefs = new Prefs(this);
         BoardView v = new BoardView(this, new PadHost(this) {
             @Override public void onDragPad(int phase, float rx, float ry) { dragPanel(phase, rx, ry); }
+            @Override public void onSizePad(int phase, float rx, float ry) { sizePanel(phase, rx, ry); }
             @Override public void onClose() { hidePanel(); hidePointer(); }
             @Override public void onKeys() { openKeys(); }
             @Override public void onBack() { performGlobalAction(GLOBAL_ACTION_BACK); }
@@ -328,7 +329,7 @@ public final class PointerService extends AccessibilityService {
         }, PadHost.OUT);
         v.lay.panel = true;
         v.apply(PalmrestIme.colors(this, prefs), prefs);
-        try { panelAt = padParams(prefs); wm.addView(v, panelAt); panel = v; } catch (RuntimeException ignored) { }
+        try { panelAt = padParams(prefs); v.lay.mini = mini; v.lay.sizeRight = onLeft(); wm.addView(v, panelAt); panel = v; } catch (RuntimeException ignored) { }
         updateButton();
     }
 
@@ -381,13 +382,28 @@ public final class PointerService extends AccessibilityService {
     private float grabX, grabY;
 
     private boolean big() { return sw >= BoardLayout.WIDE_DP * d; }
-    private int padWidth() { return (int) Math.min(sw - 24 * d, 320 * d); }
-    private int padHeight() { return (int) Math.min(236 * d, sh * .42f); }
+    // Its size: the one set by the resize corner, or the usual one. Shrunk all the way, only Back and Keys are left.
+    private static final float MINI_W = 150, MINI_H = 94, LEAST_W = 184, LEAST_H = 140;
+    private float fullW, fullH;
+    private boolean mini;
+    private void readSize(Prefs prefs) {
+        float w = prefs.padW(big()), h = prefs.padH(big());
+        fullW = keepW(w > 0 ? w * d : 320 * d);
+        fullH = h > 0 ? keepH(h * d) : Math.min(236 * d, sh * .42f);
+        mini = prefs.padMini(big());
+    }
+    private float keepW(float w) { return Math.max(LEAST_W * d, Math.min(Math.min(sw - 24 * d, 640 * d), w)); }
+    private float keepH(float h) { return Math.max(LEAST_H * d, Math.min(sh * .7f, h)); }
+    private int padWidth() { return (int) (mini ? MINI_W * d : fullW); }
+    private int padHeight() { return (int) (mini ? MINI_H * d : fullH); }
+    /** The pad is in the left half, so it grows to the right. */
+    private boolean onLeft() { return panelAt.x + padWidth() / 2f < sw / 2f; }
     private float roomX() { return Math.max(1, sw - padWidth()); }
     private float topY() { return 24 * d; }                       // clear of the status bar
     private float roomY() { return Math.max(1, sh - padHeight() - 24 * d - topY()); } // and of the gesture bar
 
     private WindowManager.LayoutParams padParams(Prefs prefs) {
+        readSize(prefs);
         WindowManager.LayoutParams lp = overlay(padWidth());
         lp.flags |= WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS;
         coverCutout(lp);
@@ -402,13 +418,58 @@ public final class PointerService extends AccessibilityService {
         if (panel == null || panel.lay.floating || panelAt == null) return;
         if (phase == 0) { grabX = rx - panelAt.x; grabY = ry - panelAt.y; return; }
         if (phase == 2) {
-            new Prefs(this).padAt(big(), panelAt.x / roomX(), (panelAt.y - topY()) / roomY());
+            savePad();
             return;
         }
         int nx = Math.round(Math.max(0, Math.min(roomX(), rx - grabX)));
         int ny = Math.round(Math.max(topY(), Math.min(topY() + roomY(), ry - grabY)));
         if (nx == panelAt.x && ny == panelAt.y) return;
         panelAt.x = nx; panelAt.y = ny;
+        try { wm.updateViewLayout(panel, panelAt); } catch (RuntimeException ignored) { }
+    }
+
+    private void savePad() {
+        Prefs prefs = new Prefs(this);
+        prefs.padAt(big(), panelAt.x / roomX(), (panelAt.y - topY()) / roomY());
+        prefs.padSize(big(), fullW / d, fullH / d, mini);
+        panel.lay.sizeRight = onLeft();
+        panel.relayout();
+    }
+
+    private float sizeW, sizeH, wasW, wasH;    // at the start of the drag
+    private float edgeX, edgeY;                // the corner that stays where it is
+    private boolean fromLeft, moved;
+
+    /** The resize corner was dragged. A tap on it shrinks the pad to Back and Keys, or brings it back. */
+    private void sizePanel(int phase, float rx, float ry) {
+        if (panel == null || panel.lay.floating || panelAt == null) return;
+        if (phase == 0) {
+            grabX = rx; grabY = ry; moved = false;
+            fromLeft = panel.lay.sizeRight;
+            wasW = fullW; wasH = fullH;
+            sizeW = mini ? LEAST_W * d - 12 * d : fullW;      // a short pull opens it again
+            sizeH = mini ? LEAST_H * d - 12 * d : fullH;
+            edgeX = panelAt.x + (fromLeft ? 0 : padWidth()); edgeY = panelAt.y + padHeight();
+            return;
+        }
+        if (phase == 1) {
+            if (!moved && Math.hypot(rx - grabX, ry - grabY) < 8 * d) return;
+            moved = true;
+            float w = sizeW + (fromLeft ? rx - grabX : grabX - rx), h = sizeH + grabY - ry;
+            mini = w < LEAST_W * d || h < LEAST_H * d;
+            fullW = mini ? wasW : keepW(w); fullH = mini ? wasH : keepH(h);
+        } else if (phase == 2 && !moved) mini = !mini;
+        resized();
+        if (phase > 1) savePad();
+    }
+
+    private void resized() {
+        panelAt.width = padWidth();
+        panelAt.x = Math.round(Math.max(0, Math.min(roomX(), fromLeft ? edgeX : edgeX - padWidth())));
+        panelAt.y = Math.round(Math.max(topY(), Math.min(topY() + roomY(), edgeY - padHeight())));
+        panel.lay.mini = mini;
+        panel.relayout();
+        panel.requestLayout();
         try { wm.updateViewLayout(panel, panelAt); } catch (RuntimeException ignored) { }
     }
 

@@ -24,6 +24,8 @@ final class BoardLayout {
     int pos = RIGHT;          // where the pad sits when unfolded
     boolean term;             // terminal mode: a PC layout when unfolded, two rows of extra keys on a narrow screen
     int extra;                // which set of extra keys shows on a narrow screen
+    boolean mini;             // the small pad shrunk to just Back and Keys
+    boolean sizeRight;        // its resize corner is beside the close button, as the pad stands on the left
     boolean padOpen, panel, floating; // floating: the whole keyboard shown without a text box
     float ratio = 0.36f, midRatio = 0.30f;
     boolean strip;            // offer the newest copied thing above the keys
@@ -293,7 +295,7 @@ final class BoardLayout {
     private void setPad(float l, float t, float r, float b, boolean grip) {
         padL = l; padT = t; padR = r; padB = b;
         gripB = grip ? t + (panel ? 38 : 28) * density : t;
-        buttonsT = b - 44 * density;
+        buttonsT = panel && mini ? gripB : b - 44 * density;
         stripL = r - 36 * density; // one-finger scrolling, right of this line
     }
 

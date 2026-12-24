@@ -1,7 +1,9 @@
 # Changelog
 
-## 0.20.4 (2026-12-24)
+## 0.21.0 (2026-12-24)
 
+- The small trackpad can be resized: drag the arrow in its corner. Shrunk all the way, only Back and Keys are left. Tap the arrow to switch between that and the size you had.
+- The folded and unfolded screens each remember their own size.
 - While you move the cursor with the space bar, the whole keyboard goes dark and says "Cursor, Swipe to move", in every theme. Other fingers don't type until you let go.
 - You feel a tap when the cursor starts to move and a light tick for each step, if vibration is on in the settings.
 
