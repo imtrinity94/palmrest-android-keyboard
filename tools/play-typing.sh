@@ -18,21 +18,25 @@ size() { adb shell wm size $1; }
 top() { echo "$V $1: $(adb shell dumpsys activity activities | grep -m1 -oE 'topResumedActivity=.*' | grep -oE '[a-z.0-9]+/[A-Za-z.0-9]+')" | tee -a shots/layer.txt; }
 play() { echo "$1" > /tmp/s.txt; python3 tools/finger.py 1080 2520 /tmp/s.txt >> shots/film.txt 2>&1; }
 adb shell wm density 420; adb shell settings put global hide_error_dialogs 1; sleep 20
-go() { # version, apk
-  V=$1; adb uninstall $P >/dev/null; adb install -r $2; size 1080x1920; sleep 4
-  adb shell ime enable $P/.PalmrestIme; adb shell ime set $P/.PalmrestIme; sleep 3
-  adb shell am start -n $P/.SetupActivity >/dev/null; sleep 4
-  tap "3. Turn on the pointer"; tap "Agree"; tap "Palmrest pointer"; tap "Use Palmrest pointer"; tap 'Allow"'
-  own() { adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 3; tap "Type here"; sleep 2; }
-  size 1080x2520; sleep 4; own; shot $V-1
-  play "tap 595 1890 785 2440"; sleep 2; shot $V-2
-  own; sleep 3; play "tap 785 2440"; sleep 2; shot $V-3
-  own; adb shell input text "abc"; adb shell input keycombination 113 29; adb shell input keycombination 113 31; sleep 1
-  play "tap 995 1638"; sleep 2; tap "abc"; layer "copied, open"; shot $V-4
-  adb shell input tap 1010 1525; sleep .3; layer "offer closed"; sleep 2; layer "offer closed, later"; shot $V-5
-}
-go old /tmp/old.apk
-go new app/build/outputs/apk/play/release/app-play-release.apk
+said() { echo "$1: [$(dump | grep 'class="android.widget.EditText"' | grep -oP ' text="\K[^"]*' | head -${2:-1} | tail -1)] $(adb shell dumpsys input_method | grep -m1 -oE 'inputType=0x[0-9a-f]+')" | tee -a shots/said.txt; }
+find() { for n in 1 2 3 4 5 6; do [ -n "$(where "$1")" ] && break; adb shell input swipe 540 1500 540 900 500; sleep 1; done; tap "$1"; }
+curl -fsSL -o /tmp/new.apk https://github.com/imtrinity94/palmrest-android-keyboard/releases/download/v0.20.0/Palmrest-0.20.0.apk
+V=pub; adb install -r /tmp/old.apk; size 1080x1920; sleep 4
+adb shell ime enable $P/.PalmrestIme; adb shell ime set $P/.PalmrestIme; sleep 3
+adb shell am start -n $P/.SetupActivity >/dev/null; sleep 4
+tap "3. Turn on the pointer"; tap "Agree"; tap "Palmrest pointer"; tap "Use Palmrest pointer"; tap 'Allow"'
+size 1080x2520; sleep 4
+sms; adb shell input tap 537 1025; sleep 3; shot 0-old
+adb install -r /tmp/new.apk; sleep 4                      # an update, as on a real phone
+adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 4
+find "Suggest words while I type"; find "Swipe to type"; shot 1-settings
+sms; adb shell input tap 537 1025; sleep 3; shot 2-contact
+play "tap 645 2032 271 1890 966 2032"; sleep 1.5; shot 3-hel; said "hel in Contacts"
+play "tap 636 2317"; play "glide 900 645 2032 271 1890 966 2032 913 1890"; sleep 1.5; shot 4-swipe; said "swipe in Contacts"
+adb shell am force-stop $P; sleep 3; adb shell ime set $P/.PalmrestIme; sleep 2      # the keyboard starts fresh, both already on
+sms; adb shell input tap 537 1025; sleep 3
+play "glide 900 645 2032 271 1890 966 2032 913 1890"; sleep 1.5; shot 5-fresh; said "swipe after a restart"
+size 1968x2184; sleep 6; shot 6-unfolded
+play "x"; adb logcat -d | grep -iE 'palmrest|words' | grep -viE 'WindowManager|InsetsController' | tail -60 > shots/log.txt
 adb logcat -d -b crash > shots/crash.txt
-adb shell dumpsys window windows | grep -A40 Palmrest > shots/windows.txt
 exit 0
