@@ -47,6 +47,15 @@ for line in open(sys.argv[3]):
     elif what == 'swipe':
         x, y, x2, y2, ms = v
         follow(lambda t: (x + (x2 - x) * t, y + (y2 - y) * t), ms)
+    elif what == 'glide':                           # from key to key, slowing down at each one and cutting the corners a little
+        ms, v = v[0], v[1:]; p = list(zip(v[::2], v[1::2])); n = len(p) - 1
+        def raw(t):
+            t = min(max(t, 0), 1) * n; i = min(int(t), n - 1); e = t - i; e = e * e * (3 - 2 * e)
+            return p[i][0] + (p[i + 1][0] - p[i][0]) * e, p[i][1] + (p[i + 1][1] - p[i][1]) * e
+        def at(t):
+            q = [raw(t + k * .012 / 1) for k in (-2, -1, 0, 1, 2)] if 0 < t < 1 else [raw(t)]
+            return sum(a for a, b in q) / len(q), sum(b for a, b in q) / len(q)
+        follow(at, ms)
     elif what == 'curve':
         x, y, dx, dy, r, ms = v
         def at(t):

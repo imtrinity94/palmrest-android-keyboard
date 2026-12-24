@@ -27,7 +27,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: 36, target: google_apis, arch: x86_64, profile: pixel_7, ram-size: 4096M, disable-animations: false, script: "bash ${{ inputs.script || 'tools/play-promo.sh' }}" }
+        with: { api-level: 36, target: google_apis, arch: x86_64, profile: pixel_7, ram-size: 4096M, disable-animations: false, script: "bash ${{ inputs.script || 'tools/play-typing.sh' }}" }
       - name: Keep the pictures on the play-shots branch
         if: always()
         run: |
