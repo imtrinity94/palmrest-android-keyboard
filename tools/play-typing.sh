@@ -24,13 +24,12 @@ go() { # version, apk
   adb shell am start -n $P/.SetupActivity >/dev/null; sleep 4
   tap "3. Turn on the pointer"; tap "Agree"; tap "Palmrest pointer"; tap "Use Palmrest pointer"; tap 'Allow"'
   own() { adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 3; tap "Type here"; sleep 2; }
-  size 1080x2520; sleep 4; sms; adb shell input tap 537 475; sleep 3; layer "contact"; shot $V-1
-  adb shell input text "abc"; adb shell input keycombination 113 29; adb shell input keycombination 113 31; sleep 1
-  adb shell input keyevent 111; sleep 2; shot $V-2; adb shell input tap 537 475; sleep .3; layer "copied, opening"; sleep 2; layer "copied, open"; shot $V-3
-  adb shell input tap 1010 1525; sleep .3; layer "offer closed"; sleep 2; layer "offer closed, later"; shot $V-4
-  play "tap 595 1890 785 2440"; sleep 2; top "gear right after a letter"; shot $V-5
-  sms; adb shell input tap 537 475; sleep 3
-  play "tap 785 2440"; sleep 2; top "gear alone"; shot $V-6
+  size 1080x2520; sleep 4; own; shot $V-1
+  play "tap 595 1890 785 2440"; sleep 2; shot $V-2
+  own; sleep 3; play "tap 785 2440"; sleep 2; shot $V-3
+  own; adb shell input text "abc"; adb shell input keycombination 113 29; adb shell input keycombination 113 31; sleep 1
+  play "tap 995 1638"; sleep 2; tap "abc"; layer "copied, open"; shot $V-4
+  adb shell input tap 1010 1525; sleep .3; layer "offer closed"; sleep 2; layer "offer closed, later"; shot $V-5
 }
 go old /tmp/old.apk
 go new app/build/outputs/apk/play/release/app-play-release.apk
