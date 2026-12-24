@@ -29,38 +29,20 @@ tap "3. Turn on the pointer"; tap "Agree"; tap "Palmrest pointer"; tap "Use Palm
 adb emu sms send 5550104477 "Are you still coming to the library?"; sleep 3
 sms() { adb shell am start -a android.intent.action.SENDTO -d "smsto:5550104477" >/dev/null; sleep 6; }
 said() { echo "$1: [$(dump | grep 'class="android.widget.EditText"' | tail -1 | grep -oP ' text="\K[^"]*')]" | tee -a shots/said.txt; }
-play() { echo "$4" > /tmp/s.txt; python3 tools/finger.py $1 $2 /tmp/s.txt >> shots/film.txt 2>&1; sleep 1.2; shot "$3"; said "$3"; }
+play() { echo "$4" > /tmp/s.txt; python3 tools/finger.py $1 $2 /tmp/s.txt >> shots/film.txt 2>&1; sleep 1.2; shot "$3"; }
 find() { for n in 1 2 3 4 5 6; do [ -n "$(where "$1")" ] && break; adb shell input swipe 540 1700 540 1100 500; sleep 1; done; tap "$1"; }
 
-adb shell wm size 1080x2520; sleep 5
-sms; maybe "Use Messages without"; maybe "OK"; sms
-edit 520 2350; shot c0-off
-play 1080 2520 c1-off-swipe "glide 900 645 2032 271 1890 966 2032 913 1890"
 adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 4
 find "Suggest words while I type"; find "Swipe to type"; shot settings
-sms; edit 520 2350; shot c2-on
-c() { play 1080 2520 "$@"; }
-c c3-hello "glide 1000 645 2032 271 1890 966 2032 913 1890"
-c c4-there "glide 1100 485 1890 645 2032 271 1890 378 1890 271 1890"
-c c5-backspace "tap 990 2171"
-c c6-world "glide 1200 164 1890 913 1890 378 1890 966 2032 324 2032"
-c c7-other "tap 180 1530"
-c c8-helo "tap 645 2032 271 1890 966 2032 913 1890"
-c c9-picked "tap 540 1530"
-c c10-letters "tap 485 1890 645 2032"
-c c11-space "tap 636 2317"
-c c12-keyboard "glide 1800 859 2032 271 1890 592 1890 645 2171 913 1890 110 2032 378 1890 324 2032"
-(echo "glide 3000 485 1890 645 2032 271 1890 378 1890 271 1890 110 2032 966 2032" > /tmp/t.txt; python3 tools/finger.py 1080 2520 /tmp/t.txt >> shots/film.txt) & T=$!
-sleep 1.6; shot c13-trail; wait $T; sleep 1; said c13
-adb shell input tap 847 1638; sleep 2; shot c14-pad; adb shell input tap 847 1638; sleep 1
 adb shell wm size 1968x2184; sleep 6
-sms; edit 1400 2000; sleep 2; shot u0
+sms; maybe "Use Messages without"; maybe "OK"; sms; edit 1400 2000; sleep 2; shot u0
 u() { play 1968 2184 "$@"; }
 u u1-hello "glide 1000 690 1726 289 1595 1020 1726 952 1595"
 u u2-going "glide 1100 580 1726 952 1595 841 1595 731 1857 580 1726"
 u u3-tomo "tap 510 1595 952 1595 841 1857 952 1595"
 u u4-picked "tap 620 1340"
-adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 4; shot u5-other
+u u5-helo "tap 561 1988 690 1726 289 1595 1020 1726 952 1595"
+u u6-page "tap 68 1988"
 adb logcat -d -b crash > shots/crash.txt
 if grep -q $P shots/crash.txt; then cat shots/crash.txt; BAD=1; fi
 exit $BAD
