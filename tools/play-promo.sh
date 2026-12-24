@@ -45,75 +45,62 @@ demo() { adb shell am broadcast -a com.android.systemui.demo -e command $* >/dev
 tidy() { demo enter; demo clock -e hhmm 1542; demo battery -e level 100 -e plugged false; demo notifications -e visible false; }
 sms() { adb shell am start -a android.intent.action.SENDTO -d "smsto:5550104477" >/dev/null; sleep 6; }
 
-# Runs on the device. curve: a finger that follows points at an even pace, whatever a single event costs.
-cat > /tmp/lib.sh <<'LIB'
-S0=${EPOCHREALTIME%.*}
-ms() { E=$EPOCHREALTIME; F=1${E#*.}; T=$(( (${E%.*} - S0) * 1000 + (F - 1000000) / 1000 )); }
-curve() {
-  D=$1; shift; set -A PT -- "$@"; N=$(( $# / 2 )); C=0
-  input motionevent DOWN ${PT[0]} ${PT[1]}
-  ms; B=$T
-  while :; do
-    ms; I=$(( (T - B) * (N - 1) / D )); [ $I -ge $N ] && break
-    input motionevent MOVE ${PT[$((I * 2))]} ${PT[$((I * 2 + 1))]}; C=$((C + 1))
-  done
-  input motionevent MOVE ${PT[$((N * 2 - 2))]} ${PT[$((N * 2 - 1))]}
-  input motionevent UP ${PT[$((N * 2 - 2))]} ${PT[$((N * 2 - 1))]}
-  echo "curve: $C events in $D ms"
-}
-keys() { while [ $# -gt 0 ]; do input tap $1 $2; sleep .22; shift 2; done; }
-LIB
-# points x y dx dy r: from x y, drifting by dx dy, with one round loop of size r on the way
-points() { awk -v x=$1 -v y=$2 -v dx=$3 -v dy=$4 -v r=$5 'BEGIN{n=160;for(i=0;i<n;i++){t=i/(n-1);e=t*t*(3-2*t);a=2*3.14159265*e;printf "%d %d ",x+dx*e+r*sin(a),y+dy*e+r*.6*(1-cos(a))}}'; }
-film() { # name, scene
-  cat /tmp/lib.sh "$2" > /tmp/run.sh; adb push /tmp/run.sh /data/local/tmp/run.sh >/dev/null
-  adb shell screenrecord --time-limit 60 --bit-rate 16000000 /sdcard/$1.mp4 & REC=$!
-  sleep 2; adb shell sh /data/local/tmp/run.sh | tee -a shots/film.txt; sleep 1
+film() { # name, width, height, scene. The curves are slow on purpose: speed them up afterwards for a smooth pointer.
+  adb shell screenrecord --time-limit 90 --bit-rate 16000000 /sdcard/$1.mp4 & REC=$!
+  sleep 2; echo "$1" >> shots/film.txt; python3 tools/finger.py $2 $3 $4 2>&1 | tee -a shots/film.txt; sleep 1
   adb shell pkill -INT screenrecord; wait $REC; sleep 2; adb pull /sdcard/$1.mp4 shots/$1.mp4
 }
+messages() { sms; maybe "Use Messages without"; maybe "OK"; sms; }
 
 # The cover screen: letters, then the trackpad in their place, then the letters again.
 adb shell wm size 1080x2520; sleep 5
-sms; maybe "Use Messages without"; maybe "OK"; sms
+messages
 if [ -n "$(where 'Save (555)')" ]; then
   XY=$(dump | grep -iE 'content-desc="(dismiss|close)' | head -1 | middle); echo "Banner closes at $XY"; adb shell input tap ${XY:-1006 362}; sleep 2
 fi
 tidy; edit 520 2350; sleep 2; shot cover-empty
-cat > /tmp/a.sh <<SCENE
-sleep 1
-keys 915 1890 753 2171 636 2317 859 2171 595 1890 636 2317
-sleep .8
-input tap 847 1638; sleep 1
-curve 2600 $(points 560 1800 120 40 170)
-sleep .4
-curve 1800 $(points 640 1830 -270 130 60)
-sleep .7
-input tap 500 2000; sleep 1.8
-input tap 847 1638; sleep .9
-keys 164 1890 110 2032 595 1890
-sleep 1.5
+adb shell timeout 20 getevent -l > shots/touches.txt & 
+cat > /tmp/a.txt <<SCENE
+wait 1
+tap 915 1890 753 2171 636 2317 859 2171 595 1890 636 2317
+wait .8
+tap 847 1638
+wait 1
+curve 560 1790 138 46 195 7800
+wait .6
+curve 640 1820 -310 190 60 5400
+wait .8
+tap 500 2000
+wait 1.8
+tap 847 1638
+wait .9
+tap 164 1890 110 2032 595 1890
+wait 1.5
 SCENE
-film cover /tmp/a.sh; shot cover-after
+film cover 1080 2520 /tmp/a.txt; shot cover-after
 sleep 8; shot cover-letters
 adb shell input tap 847 1638; sleep 1; adb shell input swipe 400 1900 520 1860 900; sleep .5; shot cover-trackpad
 adb shell input tap 847 1638; sleep 2
 
 # Unfolded: keys and trackpad side by side.
 adb shell wm size 1968x2184; sleep 6; tidy
-sms; edit 1400 2000; adb shell input keyevent 123; sleep 7; shot unfolded-start
-cat > /tmp/b.sh <<SCENE
-sleep 1.2
-keys 561 1988 726 1857 946 1595 179 1595
-sleep 1
-curve 3000 $(points 1420 1600 190 -40 120)
-sleep .4
-curve 2200 $(points 1450 1640 230 -10 50)
-sleep .7
-input tap 1550 1700; sleep 1.8
-input swipe 1907 1500 1907 1800 1100; sleep 2
-input swipe 1907 1800 1907 1500 1100; sleep 2
+messages; edit 1400 2000; adb shell input keyevent 123; sleep 7; shot unfolded-start
+cat > /tmp/b.txt <<SCENE
+wait 1.2
+tap 561 1988 726 1857 946 1595 179 1595
+wait 1
+curve 1420 1590 220 -40 138 9000
+wait .6
+curve 1450 1640 265 -10 55 6600
+wait .8
+tap 1550 1700
+wait 1.8
+swipe 1907 1500 1907 1800 1100
+wait 2
+swipe 1907 1800 1907 1500 1100
+wait 2
 SCENE
-film unfolded /tmp/b.sh; shot unfolded-after
+film unfolded 1968 2184 /tmp/b.txt; shot unfolded-after
 sleep 8; shot unfolded-both
 adb shell input swipe 1298 2107 1298 2107 1000; sleep 7; shot unfolded-terminal
 adb logcat -d -b crash > shots/crash.txt
