@@ -450,13 +450,15 @@ public final class PointerService extends AccessibilityService {
 
     private final class LowTouch extends View {
         private float x0, y0;
+        private float ox, oy;      // from this layer to the keyboard as they are on the screen now, even if the layer is out of place
+        private final int[] own = new int[2];
         private boolean tap;
         private final Runnable held = new Runnable() { public void run() {   // holding the gear key turns terminal mode on or off
             BoardView b = lowBoard;
             if (!tap || b == null) return;
             tap = false;
             b.lowReleased();
-            b.pointerPress(x0 + b.lay.lowL, y0 + b.lay.lowT, true);
+            b.pointerPress(x0 + ox, y0 + oy, true);
         } };
 
         LowTouch(Context c) { super(c); }
@@ -464,11 +466,13 @@ public final class PointerService extends AccessibilityService {
         @Override public boolean onTouchEvent(MotionEvent e) {
             BoardView b = lowBoard;
             if (b == null) return false;
-            float bx = e.getX() + b.lay.lowL, by = e.getY() + b.lay.lowT;
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
                     x0 = e.getX(); y0 = e.getY(); tap = true;
-                    b.lowPressed(bx, by);
+                    b.getLocationOnScreen(own);
+                    ox = e.getRawX() - e.getX() - own[0]; oy = e.getRawY() - e.getY() - own[1];
+                    b.lowPressed(x0 + ox, y0 + oy);
+                    if (Math.abs(ox - b.lay.lowL) > 2 || Math.abs(oy - b.lay.lowT) > 2) post(new Runnable() { public void run() { PalmrestIme.placeLow(); } });
                     removeCallbacks(held);
                     postDelayed(held, 500);
                     break;
@@ -478,7 +482,7 @@ public final class PointerService extends AccessibilityService {
                 case MotionEvent.ACTION_UP:
                     removeCallbacks(held);
                     b.lowReleased();
-                    if (tap) b.pointerPress(x0 + b.lay.lowL, y0 + b.lay.lowT, false);
+                    if (tap) b.pointerPress(x0 + ox, y0 + oy, false);
                     break;
                 case MotionEvent.ACTION_CANCEL:
                     removeCallbacks(held);

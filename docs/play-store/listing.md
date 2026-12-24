@@ -32,6 +32,7 @@ TERMINAL MODE
 • Esc, Tab, Ctrl, Alt, F1 to F12, Home, End and every symbol where a PC has it
 
 ALSO
+• Word suggestions and swipe typing in English, if you switch them on. They work without internet
 • Arrow keys, emoji with skin tones, and a list of things you copied
 • Five heights, set separately for the small and the large screen
 • Auto, Light, Dark, AMOLED dark and Graphite themes
@@ -43,7 +44,7 @@ ABOUT THE ACCESSIBILITY SERVICE
 Palmrest uses Android's Accessibility Service API to show the mouse pointer and to touch the screen where you click, scroll or drag. It does not use it to read your screen, and it does not collect or share any data. It asks you first, it is optional, and the keyboard works without it.
 
 GOOD TO KNOW
-• Palmrest has no word suggestions, autocorrect or swipe typing
+• Word suggestions and swipe typing are off at first. Palmrest never corrects words by itself
 • Letters are in the English QWERTY layout
 • The mic key opens the voice typing app already on your device
 • Needs Android 9 or later

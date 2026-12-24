@@ -85,7 +85,7 @@ final class Words {
             if (more == 0) {
                 if (word[i].equals(typed) || dress(word[i], typed).equals(typed)) { known |= often[i] > 60; continue; }
                 best.add(word[i], often[i] + 70);         // dont and don't, delhi and Delhi
-            } else best.add(word[i], often[i] - 2.5f * Math.min(more, 8) + 4 * n);
+            } else best.add(word[i], often[i] - 2.5f * Math.min(more, 8) + 4 * n - (Character.isUpperCase(word[i].charAt(0)) ? 15 : 0));   // names less often
         }
         // Slips of the finger. The first letter may be off by one key.
         if (n > 1) for (int c = 0; c < 26; c++) {
@@ -98,7 +98,7 @@ final class Words {
                 float room = n < 4 ? 1.1f : n < 7 ? 1.7f : 2.2f;
                 float off = distance(t, key[i], room);
                 if (off > room || off == 0) continue;
-                best.add(word[i], often[i] - 30 - 32 * off - (known ? 60 : 0));
+                best.add(word[i], often[i] - 22 - 50 * off - (known ? 60 : 0));
             }
         }
         return best.words(typed);
@@ -125,8 +125,8 @@ final class Words {
             for (int j = 1; j <= m; j++) {
                 char y = b.charAt(j - 1);
                 float v = last[j - 1] + slip(x - 'a', y - 'a');
-                v = Math.min(v, last[j] + (i > 1 && a.charAt(i - 2) == x ? .6f : 1));       // a letter too many
-                v = Math.min(v, now[j - 1] + (j > 1 && b.charAt(j - 2) == y ? .5f : .9f));  // a letter too few
+                v = Math.min(v, last[j] + (i > 1 && a.charAt(i - 2) == x ? .35f : 1));       // a letter too many
+                v = Math.min(v, now[j - 1] + (j > 1 && b.charAt(j - 2) == y ? .2f : .9f));  // a letter too few
                 if (i > 1 && j > 1 && x == b.charAt(j - 2) && y == a.charAt(i - 2)) v = Math.min(v, old[j - 2] + .7f);
                 now[j] = v;
                 if (v < low) low = v;

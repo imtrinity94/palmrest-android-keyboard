@@ -29,6 +29,15 @@ In a box that only takes numbers, such as an amount, a code or a phone number, a
 
 <img src="docs/number-pad.png" width="640" alt="The number pad for amounts and for phone numbers">
 
+## Word suggestions and swipe typing
+
+Both are off until you switch them on in Palmrest's settings.
+
+- **Suggest words while I type** shows up to three English words above the keys, for finishing a word or fixing a slip. Nothing changes unless you tap one.
+- **Swipe to type** writes a word when you slide a finger from letter to letter and lift it. Other readings of the swipe appear above the keys. Backspace right after a swipe removes the whole word.
+
+They use a word list inside the app, so they work without internet, and Palmrest does not remember what you type. They stay out of passwords, addresses and terminal mode.
+
 ## Terminal mode
 
 A PC keyboard for terminals, SSH and remote desktops, only in the apps you choose. Tick them in the settings, or hold the gear key while typing in one. The normal keyboard leaves these keys out, so it stays simple.
@@ -107,4 +116,4 @@ The emoji list comes from Unicode through [unicode-emoji-json](https://github.co
 
 ## Licence
 
-[MIT](LICENSE). The emoji list is from unicode-emoji-json, copyright (c) 2019 Mu-An Chiou, also MIT.
+[MIT](LICENSE). The emoji list is from unicode-emoji-json, copyright (c) 2019 Mu-An Chiou, also MIT. The word list is made from the English lists of the Android Open Source Project's keyboard, under the [Apache License 2.0](app/src/main/assets/words-license.txt).

@@ -179,14 +179,14 @@ figcaption{text-align:center;color:var(--dim);padding:28px 0 0;line-height:1.5;m
 .keys{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
 .cap{background:var(--c);color:#0c1220;border-radius:6px;padding:26px 28px 32px;cursor:default;transition:transform .2s}
 .cap:hover{transform:scale(1.012)}
-.w3{grid-column:span 3}.w4{grid-column:span 4}.w5{grid-column:span 5}
+.w3{grid-column:span 3}.w4{grid-column:span 4}.w5{grid-column:span 5}.w6{grid-column:span 6}
 .cap svg{display:block;width:100%;height:150px;margin-bottom:26px;--ink:#fff;--line:#4a4a4e}
 .cap p{margin-top:8px;font-size:16px;line-height:1.55;color:#0c1220d9}
 .cap .k{fill:#17171a}.cap .f{fill:#fff;fill-opacity:.5}
 .cap .p{fill:#000}.cap .i{fill:#fff}.cap .l{stroke:var(--line);fill:none}.cap .s{stroke:#fff;stroke-width:1.5;fill:none;stroke-linejoin:round}
 .cap .t{fill:#fff;font:400 15px Metropolis,sans-serif}.cap .t.c{text-anchor:middle}.cap .t.b{font-weight:600;font-size:18px}.cap .t.d{fill:#b4b4ba}
 .cap .tx1,.cap .tx2,.cap .pasted,.cap [data-dark]{fill:#17171a}
-.cap:nth-child(1),.cap:nth-child(6){--c:var(--blue)}.cap:nth-child(2),.cap:nth-child(7){--c:var(--yellow)}.cap:nth-child(3),.cap:nth-child(8){--c:var(--mint)}.cap:nth-child(4),.cap:nth-child(9){--c:var(--coral)}.cap:nth-child(5){--c:var(--lilac)}
+.cap:nth-child(1),.cap:nth-child(6){--c:var(--blue)}.cap:nth-child(2),.cap:nth-child(7){--c:var(--yellow)}.cap:nth-child(3),.cap:nth-child(8),.cap:nth-child(11){--c:var(--mint)}.cap:nth-child(4),.cap:nth-child(9){--c:var(--coral)}.cap:nth-child(5),.cap:nth-child(10){--c:var(--lilac)}
 .arrow{fill:#000;stroke:#fff;stroke-width:1.8;stroke-linejoin:round;paint-order:stroke}
 .hl{fill:#fff;fill-opacity:.65;transform-origin:18px 0}
 .emo text{font-size:22px;word-spacing:4px}
@@ -201,8 +201,9 @@ figcaption{text-align:center;color:var(--dim);padding:28px 0 0;line-height:1.5;m
 [data-a=float] .fb{opacity:0}
 [data-a=clip] .chip{opacity:.35}
 [data-a=emoji] .emo{transform:translateY(-38px)}
+.cap .gl{fill:none;stroke:#fff;stroke-opacity:.75;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100 200}.cap .w0,.cap .wk{opacity:0}.cap .wk{fill:#fff;fill-opacity:.22}
 [data-a=cover] .ck{opacity:0}[data-a=cover] .ptr{transform:translate(132px,26px)}
-.play .ptr,.play .gp,.play .gb,.play .list,.play .dot,.play .hl,.play .fb,.play .fp,.play .chip,.play .pasted,.play .emo,.play .ck,.play .cp,.play .kc,.play .kv,.play .tx1,.play .tx2,.play .k1,.play .k2{animation-duration:2.2s;animation-timing-function:cubic-bezier(.45,0,.2,1);animation-fill-mode:both}
+.play .gl,.play .gw,.play .w0,.play .w1,.play .wk,.play .ptr,.play .gp,.play .gb,.play .list,.play .dot,.play .hl,.play .fb,.play .fp,.play .chip,.play .pasted,.play .emo,.play .ck,.play .cp,.play .kc,.play .kv,.play .tx1,.play .tx2,.play .k1,.play .k2{animation-duration:2.2s;animation-timing-function:cubic-bezier(.45,0,.2,1);animation-fill-mode:both}
 .play[data-a=press] .ptr{animation-name:p1}@keyframes p1{0%{transform:translate(222px,90px)}35%,55%{transform:translate(106px,76px)}80%,to{transform:translate(152px,76px)}}
 .play .tx1{animation-name:ap1}@keyframes ap1{0%,42%{opacity:0}43%,to{opacity:1}}
 .play .tx2{animation-name:ap2}@keyframes ap2{0%,87%{opacity:0}88%,to{opacity:1}}
@@ -222,6 +223,11 @@ figcaption{text-align:center;color:var(--dim);padding:28px 0 0;line-height:1.5;m
 .play .ck{animation-name:v1}@keyframes v1{0%,30%{opacity:1}50%,to{opacity:0}}
 .play .cp{animation-name:v2}@keyframes v2{0%,30%{opacity:0}50%,to{opacity:1}}
 .play[data-a=cover] .ptr{animation-name:v3}@keyframes v3{0%,50%{opacity:0;transform:translate(104px,40px)}60%{opacity:1;transform:translate(104px,40px)}to{transform:translate(132px,26px)}}
+.play .gl{animation-name:s1}@keyframes s1{0%,10%{stroke-dashoffset:100;stroke-opacity:0}11%{stroke-opacity:.75}75%,to{stroke-dashoffset:0;stroke-opacity:.75}}
+.play .gw{animation-name:s2}@keyframes s2{0%,78%{opacity:0}80%,to{opacity:1}}
+.play .w0{animation-name:s3}@keyframes s3{0%,58%{opacity:1}60%,to{opacity:0}}
+.play .w1{animation-name:s4}@keyframes s4{0%,58%{opacity:0}60%,to{opacity:1}}
+.play .wk{animation-name:s5}@keyframes s5{0%,42%{opacity:0}48%,64%{opacity:1}75%,to{opacity:0}}
 .play .kc{animation-name:q1}@keyframes q1{0%,18%{transform:none}30%,75%{transform:translateY(5px)}88%,to{transform:none}}
 .play .kv{animation-name:q2}@keyframes q2{0%,40%{transform:none}52%,68%{transform:translateY(5px)}80%,to{transform:none}}
 
@@ -274,7 +280,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px 60px;p
   .device::before{display:none}
   .cases{gap:22px}.case,.case.half{grid-column:1/-1}.win .txt,.wide .txt,.two .txt{padding:26px 24px 32px}.art{height:200px}.art pre{padding:18px 20px;font-size:12.500px}
   .wide img{height:230px;object-position:26% 50%}
-  .w3,.w4,.w5{grid-column:1/-1}.cap{padding:22px 22px 28px}
+  .w3,.w4,.w5,.w6{grid-column:1/-1}.cap{padding:22px 22px 28px}
   .wizard ol{padding:32px 24px 38px}.wizard li{grid-template-columns:60px 1fr}.wizard li::before{font-size:54px}.foot{justify-content:stretch}.foot .btn{flex:1;text-align:center;padding-inline:12px;white-space:nowrap}
   th{padding-right:16px}
   .taskbar{padding:0 6px;grid-template-columns:1fr}.apps{grid-column:1;justify-content:space-around;gap:0}.apps a{flex-direction:column;gap:2px;justify-content:center;height:52px;padding:0 9px;font-size:11.500px}.apps img,.apps .ic{width:21px;height:21px}.clock{display:none}
