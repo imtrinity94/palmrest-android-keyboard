@@ -4,6 +4,7 @@
 
 - In terminal mode and on the number pad, resting a finger on the space bar opened the list of keyboards, so a slide to move the cursor could not start. Now the slide works there too, even after a rest.
 - To change keyboards there, hold the hide key (the down arrow) instead of the space bar.
+- A Cut key on the unfolded keyboard, beside Copy and Paste, which are smaller now. The folded keyboard stays the same.
 
 ## 0.21.1 (2026-12-24)
 
