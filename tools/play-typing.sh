@@ -29,9 +29,14 @@ size 1080x2520; sleep 3; adb shell am start -f 0x10008000 -n $P/.SetupActivity >
 find "Suggest words while I type"; find "Swipe to type"; X="tap 324 2171"
 c() { N=$1; shift; for l in "$@"; do play "$l"; done; sleep 1; shot $N; said $N; }
 HEL="tap 645 2032 271 1890 966 2032"; HELLO="glide 900 645 2032 271 1890 966 2032 913 1890"
-# folded: hello, three to the left, x, to the end, y, far left, z, held space, held emoji key
-sms; adb shell input tap 537 1025; sleep 3
-c a1-hello "$HELLO"; c a2-left3 "swipe 640 2317 537 2317 700"; c a3-x "$X"; c a4-end "swipe 480 2317 1000 2317 900"; c a5-x "$X"; c a6-start "swipe 700 2317 60 2317 900"; c a7-x "$X"
-c a8-heldspace "swipe 640 2317 641 2317 1200"; c a9-emoji "swipe 184 2317 185 2317 1200"; adb shell input keyevent 4; sleep 1
+# the shadow in every theme, folded and then unfolded: picture taken while the finger is down
+theme() { adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 2; find "$1"; }
+mid() { play "$2" & sleep 2; shot $1; wait; }
+half() { # name, words, slide
+  for t in "Light" "Dark" "AMOLED dark" "Graphite"; do n=$1-${t%% *}; theme "$t"; sms; adb shell input tap 537 1025; sleep 2; dump | grep -q "$P" || { maybe "First name"; }
+    play "$2"; mid $n "$3"; done; sleep 1; shot $1-after; said $1-after; }
+half a "$HEL" "swipe 640 2317 560 2317 4000"
+size 1968x2184; sleep 6
+half b "tap 690 1726 289 1595 1020 1726" "swipe 640 1978 560 1978 4000"
 adb logcat -d -b crash > shots/crash.txt
 exit 0
