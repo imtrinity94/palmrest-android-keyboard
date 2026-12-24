@@ -11,6 +11,7 @@ final class Key {
             CAT = 60,       // CAT + n jumps to the n-th emoji category // CARD + n is the n-th copied thing on the page
             ALT = 100, WIN = 101, TERM = 102, NEXT = 103, HOME = 104, END = 105, PAGE_UP = 106, PAGE_DOWN = 107, INSERT = 108, DELETE = 109,
             F = 110,        // F + n is the n-th function key, 1 to 12
+            TOOLS = 129,    // puts the tools back while words are suggested
             WORD = 130;     // WORD + n is the n-th suggested word, 0 being the best
 
     final int code;

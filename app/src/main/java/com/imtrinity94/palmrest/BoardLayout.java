@@ -27,8 +27,7 @@ final class BoardLayout {
     boolean padOpen, panel, floating; // floating: the whole keyboard shown without a text box
     float ratio = 0.36f, midRatio = 0.30f;
     boolean strip;            // offer the newest copied thing above the keys
-    boolean words;            // keep a row above the keys for suggested words; it shares the room with the copied thing
-    int wordCount;            // how many there are right now, up to 3
+    int wordCount;            // suggested words right now, up to 3. While there are any, they take the place of the tools row
     boolean glide;            // a finger sliding over the letters writes a word
     int clipCount, clipFrom;
     float low;                // height of the system strip under the keys, if we may draw there
@@ -77,7 +76,7 @@ final class BoardLayout {
                 float u = (keysR - keysL - w - 2 * gap) / (leftUnits + rightUnits);
                 innerL = keysL + leftUnits * u; innerR = keysR - rightUnits * u;
                 divL = innerL; divR = innerL + gap; div2L = innerR - gap; div2R = innerR;
-                setPad(divR, top + (strip || words ? STRIP_DP * d : 0), div2L, bottom, true);
+                setPad(divR, top + (strip ? STRIP_DP * d : 0), div2L, bottom, true);
             } else if (pos == LEFT) {
                 setPad(pad, top, w, bottom, true);
                 divL = w; divR = w + gap; keysL = divR;
@@ -86,12 +85,10 @@ final class BoardLayout {
                 divR = width - w; divL = divR - gap; keysR = divL;
             }
         }
-        if (strip || words) {
+        if (strip) {
             List<Key> s = new ArrayList<Key>();
-            if (strip && wordCount == 0) {
-                s.add(new Key(Key.CHIP, "", null, 8));
-                s.add(new Key(Key.CHIP_X, "", null, 1));
-            } else for (int n : new int[]{1, 0, 2}) s.add(new Key(n < wordCount ? Key.WORD + n : Key.GAP, "", null, 1));   // the best one in the middle
+            s.add(new Key(Key.CHIP, "", null, 8));
+            s.add(new Key(Key.CHIP_X, "", null, 1));
             place(s, top, top + STRIP_DP * d, 0);
             top += STRIP_DP * d;
         }
@@ -301,8 +298,18 @@ final class BoardLayout {
     }
 
     /** Unfolded: the tools, if there is no room below. Cover: arrows and the pad key, or in terminal mode Esc, Tab, Ctrl and Alt too. */
+    /** Suggested words use the tools row, so there are none when that row is under the keys, or while the pad covers the letters. */
+    private boolean wordsOnTop() { return wordCount > 0 && !term && (page == LETTERS || page == SYMBOLS || page == MORE) && (wide || !hasPad); }
+
     private void addTopRow(float t, float b) {
         List<Key> r = new ArrayList<Key>();
+        if (wordsOnTop()) {
+            r.add(new Key(Key.TOOLS, "", null, split ? .3f : .45f));       // back to the tools without finishing the word
+            r.get(0).tool = true;
+            for (int n : split ? new int[]{0, 1, 2} : new int[]{1, 0, 2}) r.add(new Key(n < wordCount ? Key.WORD + n : Key.GAP, "", null, 1));
+            if (split) halves(r, 2, t, b, true); else place(r, t, b, 0);
+            return;
+        }
         if (wide) tools(r);
         else if (term) {
             r.add(new Key(Key.ESC, "Esc", null, 1));

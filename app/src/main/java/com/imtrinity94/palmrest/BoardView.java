@@ -131,7 +131,7 @@ final class BoardView extends View {
 
     private java.util.List<String> words = new java.util.ArrayList<String>();
 
-    /** The words to offer above the keys, the best one first. */
+    /** The words to offer in place of the tools row, the best one first. None brings the tools back. */
     void setWords(java.util.List<String> w) {
         if (w.equals(words)) return;
         words = w;
@@ -140,20 +140,14 @@ final class BoardView extends View {
         invalidate();
     }
 
-    /** Whether there is a row for suggested words, and whether sliding over the letters writes. */
-    void setTyping(boolean row, boolean slide) {
-        lay.glide = slide;
-        if (row == lay.words) return;
-        lay.words = row;
-        requestLayout();
-        relayout();
-    }
+    /** Whether sliding over the letters writes. */
+    void setTyping(boolean slide) { lay.glide = slide; }
 
     private void drawWord(Canvas c, Key k, boolean down) {
         int n = k.code - Key.WORD;
         if (n >= words.size()) return;
         if (down) { p.setColor(col.pressed); round(c, k.l, k.t, k.r, k.b, 7 * d); }
-        if (n > 0) {                                  // a thin line on the side of the middle word
+        if (lay.split ? n == 1 : n > 0) {             // a thin line between two words
             float x = n == 1 ? k.r + 2.5f * d : k.l - 2.5f * d;
             p.setColor(col.line);
             c.drawRect(x - .5f * d, k.t + 9 * d, x + .5f * d, k.b - 9 * d, p);

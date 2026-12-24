@@ -31,7 +31,7 @@ ABOUT THE ACCESSIBILITY SERVICE
 Palmrest uses Android's Accessibility Service API to show the mouse pointer and to touch the screen where you click, scroll or drag. It does not use it to read your screen, and it does not collect or share any data. It asks you first, it is optional, and the keyboard works without it.
 
 GOOD TO KNOW
-• Palmrest has no word suggestions, autocorrect or swipe typing
+• Word suggestions and swipe typing are off at first. Palmrest never corrects words by itself
 • Letters are in the English QWERTY layout
 • The mic key opens the voice typing app already on your device
 • Needs Android 9 or later

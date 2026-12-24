@@ -65,6 +65,7 @@ final class Icons {
                 c.drawLine(x - s * .35f, y + s * .35f, x + s * .35f, y + s * .35f, p);
                 break;
             case Key.CHIP_X:
+            case Key.TOOLS:
                 c.drawLine(x - s * .6f, y - s * .6f, x + s * .6f, y + s * .6f, p);
                 c.drawLine(x - s * .6f, y + s * .6f, x + s * .6f, y - s * .6f, p);
                 break;
