@@ -3,6 +3,7 @@
 ## 0.20.4 (2026-12-24)
 
 - While you move the cursor with the space bar, the whole keyboard goes dark and says "Cursor, Swipe to move", in every theme. Other fingers don't type until you let go.
+- You feel a tap when the cursor starts to move and a light tick for each step, if vibration is on in the settings.
 
 ## 0.20.3 (2026-12-24)
 
