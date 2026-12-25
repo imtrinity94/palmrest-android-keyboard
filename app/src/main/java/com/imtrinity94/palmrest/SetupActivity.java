@@ -8,6 +8,8 @@ import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodInfo;
@@ -25,9 +27,12 @@ import android.widget.Toast;
 public final class SetupActivity extends Activity {
     static final String SETTINGS = "settings"; // open at the settings, past the setup steps
     private Prefs prefs;
-    private ScrollView page;
+    private static final int BOX = 1; // Android keeps the text of a view that has an id
+    private ScrollView page, side;    // side: the settings beside the setup, when the window is wide enough
+    private ScrollView last;          // the one that moved last
     private View settings;
-    private LinearLayout col;
+    private LinearLayout col, left, right;
+    private EditText box;
     private float d;
     private int ink, dim, card;
     private final TextView[] state = new TextView[3];
@@ -40,20 +45,27 @@ public final class SetupActivity extends Activity {
         ink = night ? 0xFFF5F5F5 : 0xFF111113; dim = night ? 0xFF9A9AA0 : 0xFF5F6168; card = night ? 0xFF161618 : 0xFFF1F2F5;
         int bg = night ? 0xFF000000 : 0xFFFFFFFF;
 
-        ScrollView sv = new ScrollView(this);
-        page = sv;
-        sv.setBackgroundColor(bg);
-        sv.setFillViewport(true);
-        sv.setFitsSystemWindows(true);   // from Android 15 the page reaches under the system bars
+        LinearLayout both = new LinearLayout(this);
+        both.setBackgroundColor(bg);
+        both.setFitsSystemWindows(true);   // from Android 15 the page reaches under the system bars
         getWindow().setStatusBarColor(bg);
         getWindow().setNavigationBarColor(bg);
-        if (!night) sv.setSystemUiVisibility(0x2010); // dark icons in the status and navigation bars
-        col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        int side = (int) Math.max(20 * d, (getResources().getDisplayMetrics().widthPixels - 560 * d) / 2);
-        col.setPadding(side, px(28), side, px(48));
-        sv.addView(col);
-        setContentView(sv);
+        if (!night) both.setSystemUiVisibility(0x2010); // dark icons in the status and navigation bars
+        int w = getResources().getConfiguration().screenWidthDp;
+        boolean two = w >= 700;            // an unfolded phone or a tablet, not half of a split screen
+        int edge = px(two ? Math.max(24, (w - 1160) / 2f) : Math.max(20, (w - 560) / 2f));
+        page = new ScrollView(this);
+        left = right = pane(page, edge, two ? px(16) : edge);
+        both.addView(page, new LinearLayout.LayoutParams(0, -1, 1));
+        if (two) {
+            side = new ScrollView(this);
+            right = pane(side, px(16), edge);
+            right.setPadding(px(16), px(9), edge, px(48)); // puts Settings level with the title
+            both.addView(side, new LinearLayout.LayoutParams(0, -1, 1));
+        }
+        last = page;
+        setContentView(both);
+        col = left;
 
         text("Palmrest", 30, ink, true);
         text("A keyboard with a trackpad beside the keys.", 16, dim, false);
@@ -76,6 +88,8 @@ public final class SetupActivity extends Activity {
 
         heading("Try it");
         EditText e = new EditText(this);
+        box = e;
+        e.setId(BOX);
         e.setHint("Type here, then slide a finger on the pad");
         e.setTextColor(ink); e.setHintTextColor(dim);
         e.setMinLines(2);
@@ -101,6 +115,7 @@ public final class SetupActivity extends Activity {
                 + "Slide from the space bar to move the cursor left, right, up or down. The keyboard goes dark while you do, and your finger can go anywhere on it.\n"
                 + "Hold the emoji key to change keyboards. In terminal mode and on the number pad, hold the hide key (the down arrow) instead.", 15, ink, false);
 
+        col = right;
         settings = heading("Settings");
         step(-1, "Terminal mode", "Choose the apps that get a PC keyboard with Ctrl, Alt, F1 to F12 and symbols in their usual places, such as a terminal or remote desktop.", new Runnable() {
             public void run() { open(new Intent(SetupActivity.this, TermAppsActivity.class)); }
@@ -113,7 +128,7 @@ public final class SetupActivity extends Activity {
             public void onStartTrackingTouch(SeekBar x) { }
             public void onStopTrackingTouch(SeekBar x) { }
         });
-        col.addView(s, wide(8));
+        col.addView(s, new LinearLayout.LayoutParams(-1, px(48)));
         String[] sizes = {"Extra short", "Short", "Normal", "Tall", "Extra tall"};
         int[] stored = {3, 0, 1, 2, 4};
         choice("Keyboard height: cover screen or ordinary phone", Prefs.HEIGHT, prefs.height(false), sizes, stored);
@@ -159,14 +174,66 @@ public final class SetupActivity extends Activity {
         try { v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) { }
         TextView t = text("Version " + v, 13, dim, false);
         t.setPadding(0, px(24), 0, 0);
-        jump(getIntent());
+        if (b == null) jump(getIntent());
+        else if (side != null && b.containsKey("side")) { back(b.getFloatArray("page")); back(b.getFloatArray("side")); }
+        else back(b.getFloatArray("last"));
+    }
+
+    private LinearLayout pane(final ScrollView sv, int from, int to) {
+        sv.setOnScrollChangeListener(new View.OnScrollChangeListener() {
+            public void onScrollChange(View v, int x, int y, int oldX, int oldY) { last = sv; }
+        });
+        sv.setFillViewport(true);
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setPadding(from, px(28), to, px(48));
+        sv.addView(c);
+        return c;
+    }
+
+    @Override protected void onSaveInstanceState(Bundle b) {
+        super.onSaveInstanceState(b);
+        // One page or two hold different things, so remember what was at the top, not how far down it was.
+        b.putFloatArray("page", spot(page));
+        if (side != null) b.putFloatArray("side", spot(side));
+        b.putFloatArray("last", spot(last));
+    }
+
+    /** What is at the top of the page: which pane it belongs to, its place in there, and how much of it is past the edge. */
+    private float[] spot(ScrollView sv) {
+        LinearLayout c = (LinearLayout) sv.getChildAt(0);
+        int first = c.indexOfChild(settings), y = sv.getScrollY();
+        for (int i = 0; i < c.getChildCount(); i++) {
+            View v = c.getChildAt(i);
+            if (v.getBottom() <= y) continue;
+            boolean set = first >= 0 && i >= first;
+            return new float[]{set ? 1 : 0, set ? i - first : i, y < v.getTop() ? 0 : (y - v.getTop()) / (float) Math.max(1, v.getHeight()), y == 0 ? 1 : 0};
+        }
+        return null;
+    }
+
+    private void back(final float[] at) {
+        if (at == null || at[3] == 1) return;
+        page.post(new Runnable() { public void run() {
+            LinearLayout c = at[0] == 1 ? right : left;
+            View v = c.getChildAt((at[0] == 1 ? c.indexOfChild(settings) : 0) + (int) at[1]);
+            // Unfolding can move what you were reading to the other pane.
+            if (v != null) ((ScrollView) c.getParent()).scrollTo(0, v.getTop() + (int) (at[2] * v.getHeight()));
+        } });
+    }
+
+    @Override public boolean onKeyDown(int code, KeyEvent e) {
+        if (code != KeyEvent.KEYCODE_ESCAPE) return super.onKeyDown(code, e);
+        if (box.hasFocus()) { box.clearFocus(); ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(box.getWindowToken(), 0); }
+        return true;
     }
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); jump(i); }
 
     private void jump(Intent i) {
         if (i == null || !i.getBooleanExtra(SETTINGS, false)) return;
-        page.post(new Runnable() { public void run() { page.scrollTo(0, settings.getTop() - px(16)); } });
+        final ScrollView sv = side == null ? page : side;
+        sv.post(new Runnable() { public void run() { sv.scrollTo(0, settings.getTop() - px(16)); } });
     }
 
     /** Android only greys out the pointer for apps that did not come from a store. */
@@ -243,6 +310,7 @@ public final class SetupActivity extends Activity {
         st.setPadding(px(14), 0, 0, 0);
         row.addView(st);
         if (i >= 0) state[i] = st;
+        Look.states(row, ink, 14 * d, d);
         row.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go.run(); } });
         col.addView(row, wide(8));
     }
@@ -251,6 +319,8 @@ public final class SetupActivity extends Activity {
         Switch s = new Switch(this);
         s.setText(label); s.setTextSize(16); s.setTextColor(ink); s.setChecked(on);
         s.setPadding(0, px(12), 0, px(12));
+        s.setMinHeight(px(48));
+        Look.states(s, ink, 8 * d, d);
         s.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             public void onCheckedChanged(CompoundButton b, boolean v) { prefs.set(key, v); }
         });
@@ -282,6 +352,8 @@ public final class SetupActivity extends Activity {
             if (i == 3) { col.addView(row, wide(8)); row = new LinearLayout(this); } // three to a line fits the cover screen
             TextView t = make(names[i], 14, ink, true);
             t.setPadding(px(14), px(10), px(14), px(10));
+            t.setMinHeight(px(48)); t.setMinWidth(px(48)); t.setGravity(Gravity.CENTER);
+            Look.states(t, ink, 14 * d, d);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
             lp.rightMargin = px(8);
             row.addView(t, lp);

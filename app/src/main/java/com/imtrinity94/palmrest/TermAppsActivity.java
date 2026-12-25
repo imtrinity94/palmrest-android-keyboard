@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
@@ -49,6 +50,10 @@ public final class TermAppsActivity extends Activity {
     private String find = "";
     private BaseAdapter list;
     private TextView note;
+    private EditText box;
+    private ListView rows;
+    private String at;      // the app at the top of the list, before the screen changed
+    private int past;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -71,6 +76,9 @@ public final class TermAppsActivity extends Activity {
         note = words("Loading your apps", 15, dim);
         col.addView(note, at(side, 6, 0));
         EditText e = new EditText(this);
+        box = e;
+        e.setId(1);             // Android keeps the text of a view that has an id
+        e.setMinHeight(px(48));
         e.setHint("Find an app");
         e.setSingleLine(true);
         e.setTextColor(ink); e.setHintTextColor(dim); e.setBackgroundColor(card);
@@ -82,6 +90,7 @@ public final class TermAppsActivity extends Activity {
         });
         col.addView(e, at(side, 14, 8));
         ListView v = new ListView(this);
+        rows = v;
         v.setDivider(null);
         v.setFastScrollEnabled(true);
         v.setPadding(side, 0, side, 0);
@@ -102,7 +111,22 @@ public final class TermAppsActivity extends Activity {
         setContentView(col);
         col.setFocusableInTouchMode(true);
         col.requestFocus();                 // do not open the keyboard straight away
+        if (b != null) { at = b.getString("at"); past = b.getInt("past"); }
         load();
+    }
+
+    @Override protected void onSaveInstanceState(Bundle b) {
+        super.onSaveInstanceState(b);
+        int i = rows.getFirstVisiblePosition();
+        if (i < shown.size() && rows.getChildCount() > 0) { at = shown.get(i).pkg; past = rows.getChildAt(0).getTop(); }
+        b.putString("at", at); b.putInt("past", past);
+    }
+
+    /** Esc first clears the search, then closes the page. */
+    @Override public boolean onKeyDown(int code, KeyEvent e) {
+        if (code != KeyEvent.KEYCODE_ESCAPE) return super.onKeyDown(code, e);
+        if (box.length() > 0) box.setText(""); else finish();
+        return true;
     }
 
     @Override protected void onResume() {
@@ -133,6 +157,8 @@ public final class TermAppsActivity extends Activity {
                 all.clear(); all.addAll(got);
                 note.setText("Tick the apps that should get the PC keyboard. Everywhere else Palmrest stays as it is.");
                 filter();
+                for (int i = 0; at != null && i < shown.size(); i++) if (shown.get(i).pkg.equals(at)) { rows.setSelectionFromTop(i, past); break; }
+                at = null;
             } });
         } }.start();
     }
@@ -153,6 +179,7 @@ public final class TermAppsActivity extends Activity {
                 row = new LinearLayout(TermAppsActivity.this);
                 row.setGravity(Gravity.CENTER_VERTICAL);
                 row.setPadding(0, px(9), 0, px(9));
+                Look.states(row, ink, 14 * d, d); Look.hover(row);
                 row.addView(new ImageView(TermAppsActivity.this), new LinearLayout.LayoutParams(px(38), px(38)));
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
                 lp.leftMargin = px(14);

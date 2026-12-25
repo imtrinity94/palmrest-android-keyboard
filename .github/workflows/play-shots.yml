@@ -4,7 +4,7 @@ name: Play screenshots
 on:
   workflow_dispatch:
     inputs:
-      script: { description: "What to run", default: "tools/play-shots.sh", type: choice, options: [ tools/play-shots.sh, tools/play-video.sh ] }
+      script: { description: "What to run", default: "tools/play-shots.sh", type: choice, options: [ tools/play-shots.sh, tools/play-video.sh, tools/fold-check.sh ] }
   push:
     branches: [ claude/play-release ]
 
