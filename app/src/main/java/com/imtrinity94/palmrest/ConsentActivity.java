@@ -8,6 +8,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -38,6 +39,7 @@ public final class ConsentActivity extends Activity {
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(side, px(28), side, px(16));
         ScrollView sv = new ScrollView(this);
+        sv.setId(1);            // Android keeps the place of a view that has an id
         sv.addView(col);
         all.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
 
@@ -57,6 +59,12 @@ public final class ConsentActivity extends Activity {
         button(row, "Agree", true, new View.OnClickListener() { public void onClick(View v) { agree(); } });
         all.addView(row);
         setContentView(all);
+    }
+
+    @Override public boolean onKeyDown(int code, KeyEvent e) {
+        if (code != KeyEvent.KEYCODE_ESCAPE) return super.onKeyDown(code, e);
+        finish();               // the same as Not now
+        return true;
     }
 
     private void agree() {
@@ -86,6 +94,8 @@ public final class ConsentActivity extends Activity {
         g.setColor(main ? ink : card); g.setCornerRadius(14 * d);
         t.setBackground(g);
         t.setPadding(0, px(15), 0, px(15));
+        t.setMinHeight(px(48));
+        Look.states(t, main ? bg : ink, 14 * d, d);
         t.setOnClickListener(go);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
         lp.leftMargin = main ? px(10) : 0;
