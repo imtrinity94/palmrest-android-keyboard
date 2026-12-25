@@ -1,0 +1,16 @@
+Night mode: no
+Night mode: yes
+PASS typed
+PASS text-after-unfolding
+PASS text-after-folding
+PASS text-after-turning
+Marker: text="Trackpad when unfolded
+PASS place-after-unfolding
+PASS place-after-folding
+PASS tab-focus
+PASS search-after-folding
+PASS esc-clears-search
+PASS esc-page-still-open
+PASS esc-closes
+PASS esc-consent
+BAD=0
