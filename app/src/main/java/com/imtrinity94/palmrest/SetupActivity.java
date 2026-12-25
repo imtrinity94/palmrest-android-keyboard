@@ -29,6 +29,7 @@ public final class SetupActivity extends Activity {
     private Prefs prefs;
     private static final int BOX = 1; // Android keeps the text of a view that has an id
     private ScrollView page, side;    // side: the settings beside the setup, when the window is wide enough
+    private ScrollView last;          // the one that moved last
     private View settings;
     private LinearLayout col, left, right;
     private EditText box;
@@ -59,8 +60,10 @@ public final class SetupActivity extends Activity {
         if (two) {
             side = new ScrollView(this);
             right = pane(side, px(16), edge);
+            right.setPadding(px(16), px(9), edge, px(48)); // puts Settings level with the title
             both.addView(side, new LinearLayout.LayoutParams(0, -1, 1));
         }
+        last = page;
         setContentView(both);
         col = left;
 
@@ -172,10 +175,14 @@ public final class SetupActivity extends Activity {
         TextView t = text("Version " + v, 13, dim, false);
         t.setPadding(0, px(24), 0, 0);
         if (b == null) jump(getIntent());
-        else { back(page, b.getFloatArray("page")); if (side != null) back(side, b.getFloatArray("side")); }
+        else if (side != null && b.containsKey("side")) { back(b.getFloatArray("page")); back(b.getFloatArray("side")); }
+        else back(b.getFloatArray("last"));
     }
 
-    private LinearLayout pane(ScrollView sv, int from, int to) {
+    private LinearLayout pane(final ScrollView sv, int from, int to) {
+        sv.setOnScrollChangeListener(new View.OnScrollChangeListener() {
+            public void onScrollChange(View v, int x, int y, int oldX, int oldY) { last = sv; }
+        });
         sv.setFillViewport(true);
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
@@ -188,7 +195,8 @@ public final class SetupActivity extends Activity {
         super.onSaveInstanceState(b);
         // One page or two hold different things, so remember what was at the top, not how far down it was.
         b.putFloatArray("page", spot(page));
-        b.putFloatArray("side", spot(side == null ? page : side));
+        if (side != null) b.putFloatArray("side", spot(side));
+        b.putFloatArray("last", spot(last));
     }
 
     /** What is at the top of the page: which pane it belongs to, its place in there, and how much of it is past the edge. */
@@ -204,9 +212,9 @@ public final class SetupActivity extends Activity {
         return null;
     }
 
-    private void back(final ScrollView sv, final float[] at) {
+    private void back(final float[] at) {
         if (at == null || at[3] == 1) return;
-        sv.post(new Runnable() { public void run() {
+        page.post(new Runnable() { public void run() {
             LinearLayout c = at[0] == 1 ? right : left;
             View v = c.getChildAt((at[0] == 1 ? c.indexOfChild(settings) : 0) + (int) at[1]);
             // Unfolding can move what you were reading to the other pane.

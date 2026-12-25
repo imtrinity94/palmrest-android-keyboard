@@ -1,5 +1,5 @@
 #!/bin/bash
-# Google's checks for foldables, on Palmrest's own pages: fold, unfold and turn without losing text or place, Tab, Esc and mouse.
+# Google's checks for foldables, on Palmrest's own pages: fold, unfold and turn without losing text or place, Tab and Esc.
 P=com.imtrinity94.palmrest; mkdir -p shots; BAD=0
 adb install -r app/build/outputs/apk/play/release/app-play-release.apk
 adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural
@@ -38,16 +38,17 @@ page SetupActivity; for i in 1 2 3 4 5 6; do adb shell input swipe 500 1900 500 
 M=$(dump | grep -oE 'text="(Theme|Pointer speed|Trackpad when unfolded|Swipe to type|Privacy policy|Floating button)' | head -1); echo "Marker: $M"; shot 13-scrolled
 open; sees place-after-unfolding "$M"; shot 14-scrolled-unfolded; folded; sees place-after-folding "$M"; shot 15-scrolled-folded
 
-# A connected keyboard and a mouse
+# A connected keyboard
 open; page SetupActivity; for i in 1 2 3; do adb shell input keyevent 61; sleep 1; done; shot 20-tab
 F=$(dump | grep -c 'focused="true"'); [ "$F" -gt 0 ] && echo "PASS tab-focus" || { echo "FAIL tab-focus"; BAD=1; }
 for i in $(seq 1 7); do adb shell input keyevent 61; done; sleep 1; shot 21-tab-further
-adb shell input mouse motionevent HOVER_ENTER 500 700 2>/dev/null; adb shell input mouse motionevent HOVER_MOVE 505 705 2>/dev/null; sleep 1; shot 22-mouse
 
 # The list of apps
 page TermAppsActivity; shot 30-apps
 adb shell input tap $(box); sleep 2; adb shell input text "set"; sleep 1; folded; sees search-after-folding 'text="set"'; shot 31-apps-search
-adb shell input keyevent 111; sleep 1; dump | grep -q 'text="set"' && { echo "FAIL esc-clears-search"; BAD=1; } || echo "PASS esc-clears-search"
+adb shell input keyevent 111; sleep 2; shot 32-esc-1   # the first Esc goes to the open keyboard, which closes
+adb shell input keyevent 111; sleep 2; shot 33-esc-2; dump | grep -q 'text="set"' && { echo "FAIL esc-clears-search"; BAD=1; } || echo "PASS esc-clears-search"
+adb shell dumpsys window | grep mCurrentFocus | grep -q TermApps && echo "PASS esc-page-still-open" || { echo "FAIL esc-page-still-open"; BAD=1; }
 adb shell input keyevent 111; sleep 2; adb shell dumpsys window | grep mCurrentFocus | grep -q TermApps && { echo "FAIL esc-closes"; BAD=1; } || echo "PASS esc-closes"
 open; page ConsentActivity; shot 40-consent; adb shell input keyevent 111; sleep 2; adb shell dumpsys window | grep mCurrentFocus | grep -q Consent && { echo "FAIL esc-consent"; BAD=1; } || echo "PASS esc-consent"
 echo "BAD=$BAD"
