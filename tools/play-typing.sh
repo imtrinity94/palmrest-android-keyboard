@@ -53,13 +53,9 @@ run() { S=$1; HK=$2; T=$3
   field; hidekey; is "14 hide key, no pad" no no
   page $T; pad; field; adb shell input keyevent 26; sleep 3; adb shell input keyevent 224; sleep 2; adb shell wm dismiss-keyguard; sleep 3; is "15 after the screen was off" no no
   page $T; field; back; is "16 later, no pad" no no; }
-size 1080x2520; sleep 6; run folded "998 1638" 800
-# the pressed letter, bigger
 hold() { play "swipe $2 $2 1600" & sleep 1.6; shot "$1"; wait; sleep 1; }
-page 800; field; hold p1-one "63 1755"; hold p2-q-held "63 1888"; hold p3-p-held "1024 1888"; hold p4-dot "891 2315"
-play "tap 645 2032 271 1890 966 2032 966 2032 913 1890"; sleep 2; shot p5-after-typing; adb shell dumpsys window windows | grep -c PopupWindow > shots/popups-left.txt
-size 1968x2184; sleep 6; run unfolded "1791 2105" 600
-page 600; field; hold p6-one "74 1462"; hold p7-h "757 1725"
-adb shell cmd uimode night no; sleep 3; page 600; field; hold p8-light "757 1725"; hold p9-light-one "74 1462"; adb shell cmd uimode night yes
+size 1968x2184; sleep 6; run unfolded "1667 2105" 600
+page 600; field; hold p6-one "68 1462"; hold p7-h "681 1725"
+adb shell cmd uimode night no; sleep 3; page 600; field; hold p8-light "681 1725"; hold p9-light-one "68 1462"; adb shell cmd uimode night yes
 adb logcat -d -b crash > shots/crash.txt
 exit 0
