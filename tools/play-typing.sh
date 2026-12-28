@@ -34,10 +34,10 @@ at() { frame "Palmrest $1" | awk -v a="$2" -v b="$3" -v c="$4" -v e="$5" '{print
 is() { K=no; adb shell dumpsys input_method | grep -q 'mInputShown=true' && K=yes; D=no; [ -n "$(frame "Palmrest pad")" ] && D=yes; F=no; [ -n "$(frame "Palmrest keys")" ] && F=yes
   G="keyboard=$K pad=$D"; [ "$G" = "keyboard=$2 pad=$3" ] && R=PASS || R=FAIL; echo "$R $S $1: $G floating=$F" | tee -a shots/said.txt; shot "$S-$(echo $1 | tr ' ' -)"; }
 page() { adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 3; for n in 1 2 3; do [ -n "$(box)" ] && break; adb shell input swipe 400 1500 400 1000 600; sleep 1; done
-  Y=$(box | cut -d' ' -f2); [ -n "$Y" ] && adb shell input swipe 400 $Y 400 $1 1500; sleep 2; }
+  Y=$(box | cut -d' ' -f2); [ -n "$Y" ] && adb shell input swipe 400 $Y 400 $1 1500; sleep 2; BX=$(box); sleep 4; }
 box() { dump | grep 'class="android.widget.EditText"' | head -1 | middle; }
 pad() { adb shell input tap $(at button .5 0 .5 0); sleep 2; }
-field() { adb shell input tap $(box); sleep 3; }
+field() { adb shell input tap $BX; sleep 3; }
 back() { adb shell input keyevent 4; sleep 2; }
 hidekey() { adb shell input tap $HK; sleep 2; }
 x() { adb shell input tap $(at pad 1 -58 0 55); sleep 2; }
@@ -49,11 +49,17 @@ run() { S=$1; HK=$2; T=$3
   adb shell input tap $(at pad .4 0 .4 0); sleep 3; is "7 pad click on the box" yes no; back; is "8 closed again, pad returns" no yes
   adb shell input tap $(at pad .87 0 1 -55); sleep 3; is "9 Keys button" yes no; back; sleep 1; is "10 closed after Keys, pad returns" no yes
   field; adb shell input keyevent 3; sleep 3; is "11 went home, pad returns" no yes
-  page $T; x; is "12 pad closed with its x" no no; field; back; is "13 pad stays closed" no no
+  page $T; pad; x; is "12 pad closed with its x" no no; field; back; is "13 pad stays closed" no no
   field; hidekey; is "14 hide key, no pad" no no
   page $T; pad; field; adb shell input keyevent 26; sleep 3; adb shell input keyevent 224; sleep 2; adb shell wm dismiss-keyguard; sleep 3; is "15 after the screen was off" no no
   page $T; field; back; is "16 later, no pad" no no; }
 size 1080x2520; sleep 6; run folded "998 1638" 800
+# the pressed letter, bigger
+hold() { play "swipe $2 $2 1600" & sleep 1.6; shot "$1"; wait; sleep 1; }
+page 800; field; hold p1-one "63 1755"; hold p2-q-held "63 1888"; hold p3-p-held "1024 1888"; hold p4-dot "891 2315"
+play "tap 645 2032 271 1890 966 2032 966 2032 913 1890"; sleep 2; shot p5-after-typing; adb shell dumpsys window windows | grep -c PopupWindow > shots/popups-left.txt
 size 1968x2184; sleep 6; run unfolded "1791 2105" 600
+page 600; field; hold p6-one "74 1462"; hold p7-h "757 1725"
+adb shell cmd uimode night no; sleep 3; page 600; field; hold p8-light "757 1725"; hold p9-light-one "74 1462"; adb shell cmd uimode night yes
 adb logcat -d -b crash > shots/crash.txt
 exit 0
