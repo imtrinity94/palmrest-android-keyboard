@@ -26,6 +26,7 @@ THE TRACKPAD
 • Tap to click, hold for a long press, and flick two fingers to scroll
 • The pointer can press the keyboard's own keys, so your hand can stay where it is
 • A small floating button opens the trackpad in any app, even without the keyboard
+• The small trackpad can be resized, down to just two buttons
 
 TERMINAL MODE
 • A PC layout for terminal and remote desktop apps, only in the apps you choose
@@ -33,6 +34,7 @@ TERMINAL MODE
 
 ALSO
 • Word suggestions and swipe typing in English, if you switch them on. They work without internet
+• Slide from the space bar to move the cursor through your text
 • Arrow keys, emoji with skin tones, and a list of things you copied
 • Five heights, set separately for the small and the large screen
 • Auto, Light, Dark, AMOLED dark and Graphite themes
@@ -51,9 +53,14 @@ GOOD TO KNOW
 
 ## What's new (500 at most)
 
-New, and off until you switch them on in settings: word suggestions and swipe typing in English. Both work without internet, and Palmrest does not remember what you type.
+Everything since 0.19.0:
+• Slide from the space bar to move the cursor
+• Word suggestions and swipe typing in English, off until you switch them on
+• Cut, Copy and Paste side by side on big screens
+• Resize the small trackpad, down to just Back and Keys
+• Hold the emoji key to change keyboards
 
-Fixed: Palmrest's settings no longer open by accident while you type.
+Fixed: the settings no longer open by accident while you type.
 
 ## Store settings
 

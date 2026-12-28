@@ -4,12 +4,13 @@
 
 An Android keyboard for foldables and tablets with a trackpad beside the keys, so the mouse and the keyboard are on screen together.
 
-<a href="https://rookieenough.github.io/Orion-Data/app/?id=palmrest-android-keyboard"><img src="https://raw.githubusercontent.com/RookieEnough/Orion-Store/main/assets/orion-badge.png" height="60" alt="Get it on Orion Store"></a>
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/imtrinity94/palmrest-android-keyboard"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" height="60" alt="Add to Obtainium"></a>
 
 ![The trackpad moves the pointer to the Start button of a Windows desktop on a Galaxy Z Fold 7, and a click opens the Start menu](docs/windows.webp)
 
 ![The unfolded keyboard with the trackpad on the right](docs/layout.png)
+
+Unfolded, the row below the keys has emoji, the clipboard, Cut, Copy, Paste, voice typing, settings, the small trackpad and hide.
 
 The trackpad can also sit on the left, or in the middle with the keys split for two thumbs:
 
@@ -37,7 +38,7 @@ Slide a finger from the space bar to move the cursor through the text: left and 
 
 Both are off until you switch them on in Palmrest's settings.
 
-- **Suggest words while I type** shows up to three English words in place of the arrows bar while you type a word, for finishing it or fixing a slip. The arrows come back after the word, or when you press ×. Unfolded, the words use the bar with Copy and Paste, so they only show when the strip below the keys is off. Nothing changes unless you tap one.
+- **Suggest words while I type** shows up to three English words in place of the arrows bar while you type a word, for finishing it or fixing a slip. The arrows come back after the word, or when you press ×. Unfolded, the words use the bar with Cut, Copy and Paste, so they only show when the strip below the keys is off. Nothing changes unless you tap one.
 - **Swipe to type** writes a word when you slide a finger from letter to letter and lift it. Other readings of the swipe appear in the same place. Backspace right after a swipe removes the whole word.
 
 They use a word list inside the app, so they work without internet, and Palmrest does not remember what you type. They stay out of passwords, addresses and terminal mode.

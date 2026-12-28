@@ -46,6 +46,14 @@ jobs:
         with: { name: Palmrest-apk, path: dist/*.apk }
       - uses: actions/upload-artifact@v4
         with: { name: Palmrest-play-bundle, path: play/*.aab }
+      - name: Keep the Play bundle on the play-bundle branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          cd play && git init -q -b play-bundle
+          git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          mkdir -p site && echo '{"git":{"deploymentEnabled":false}}' > site/vercel.json   # Vercel has nothing to build here
+          git add -A && git commit -qm "Palmrest $V for Google Play, from ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" play-bundle
       - name: Publish a new version
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env: { GH_TOKEN: '${{ github.token }}' }

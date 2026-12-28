@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.22.0 (2026-12-25)
+
+- On an unfolded screen, Palmrest's setup and settings now sit side by side.
+- Folding, unfolding or turning the phone keeps what you typed in the try-out box and your place on the page.
+- Bigger buttons on the setup and settings pages.
+- With a connected keyboard, Tab shows which button is selected, and Esc goes back.
+- The keyboard itself is unchanged.
+
 ## 0.21.2 (2026-12-24)
 
 - In terminal mode and on the number pad, resting a finger on the space bar opened the list of keyboards, so a slide to move the cursor could not start. Now the slide works there too, even after a rest.

@@ -186,7 +186,7 @@ figcaption{text-align:center;color:var(--dim);padding:28px 0 0;line-height:1.5;m
 .cap .p{fill:#000}.cap .i{fill:#fff}.cap .l{stroke:var(--line);fill:none}.cap .s{stroke:#fff;stroke-width:1.5;fill:none;stroke-linejoin:round}
 .cap .t{fill:#fff;font:400 15px Metropolis,sans-serif}.cap .t.c{text-anchor:middle}.cap .t.b{font-weight:600;font-size:18px}.cap .t.d{fill:#b4b4ba}
 .cap .tx1,.cap .tx2,.cap .pasted,.cap [data-dark]{fill:#17171a}
-.cap:nth-child(1),.cap:nth-child(6){--c:var(--blue)}.cap:nth-child(2),.cap:nth-child(7){--c:var(--yellow)}.cap:nth-child(3),.cap:nth-child(8),.cap:nth-child(11){--c:var(--mint)}.cap:nth-child(4),.cap:nth-child(9){--c:var(--coral)}.cap:nth-child(5),.cap:nth-child(10){--c:var(--lilac)}
+.cap:nth-child(1),.cap:nth-child(6){--c:var(--blue)}.cap:nth-child(2),.cap:nth-child(7),.cap:nth-child(12){--c:var(--yellow)}.cap:nth-child(3),.cap:nth-child(8),.cap:nth-child(11){--c:var(--mint)}.cap:nth-child(4),.cap:nth-child(9),.cap:nth-child(13){--c:var(--coral)}.cap:nth-child(5),.cap:nth-child(10){--c:var(--lilac)}
 .arrow{fill:#000;stroke:#fff;stroke-width:1.8;stroke-linejoin:round;paint-order:stroke}
 .hl{fill:#fff;fill-opacity:.65;transform-origin:18px 0}
 .emo text{font-size:22px;word-spacing:4px}
@@ -230,6 +230,12 @@ figcaption{text-align:center;color:var(--dim);padding:28px 0 0;line-height:1.5;m
 .play .wk{animation-name:s5}@keyframes s5{0%,42%{opacity:0}48%,64%{opacity:1}75%,to{opacity:0}}
 .play .kc{animation-name:q1}@keyframes q1{0%,18%{transform:none}30%,75%{transform:translateY(5px)}88%,to{transform:none}}
 .play .kv{animation-name:q2}@keyframes q2{0%,40%{transform:none}52%,68%{transform:translateY(5px)}80%,to{transform:none}}
+.cap[data-a=size] .sm{opacity:0}
+.play .cur,.play .fg,.play .sz,.play .sm{animation-duration:2.2s;animation-timing-function:cubic-bezier(.45,0,.2,1);animation-fill-mode:both}
+.play .cur{animation-name:b1}@keyframes b1{0%,15%{transform:translateX(98px)}75%,to{transform:none}}
+.play .fg{animation-name:b2}@keyframes b2{0%,15%{transform:translateX(98px)}75%,to{transform:none}}
+.play .sz{animation-name:z1;transform-origin:210px 144px}@keyframes z1{0%,10%{opacity:1;transform:none}40%{opacity:1;transform:scaleY(.35)}41%,70%{opacity:0;transform:scaleY(.35)}71%{opacity:1;transform:scaleY(.35)}to{opacity:1;transform:none}}
+.play .sm{animation-name:z2}@keyframes z2{0%,40%{opacity:0}41%,70%{opacity:1}71%,to{opacity:0}}
 
 /* ---- setup, privacy, devices ---- */
 .setup h2{margin-bottom:52px}

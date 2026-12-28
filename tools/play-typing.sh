@@ -25,30 +25,35 @@ V=pub; adb install app/build/outputs/apk/play/release/app-play-release.apk; size
 adb shell ime enable $P/.PalmrestIme; adb shell ime set $P/.PalmrestIme; sleep 3
 adb shell am start -n $P/.SetupActivity >/dev/null; sleep 4
 tap "3. Turn on the pointer"; tap "Agree"; tap "Palmrest pointer"; tap "Use Palmrest pointer"; tap 'Allow"'
-size 1080x2520; sleep 3; adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 3
-find "Suggest words while I type"; find "Swipe to type"; X="tap 324 2171"
 c() { N=$1; shift; for l in "$@"; do play "$l"; done; sleep 1; shot $N; said $N; }
 HEL="tap 645 2032 271 1890 966 2032"; HELLO="glide 900 645 2032 271 1890 966 2032 913 1890"
-# the shadow in every theme, folded and then unfolded: picture taken while the finger is down
-theme() { adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 2; find "$1"; }
-mid() { play "$2" & sleep 2; shot $1; wait; }
-half() { # name, words, slide, themes
-  H=$1; W=$2; L=$3; shift 3
-  for t in "$@"; do theme "$t"; sms; adb shell input tap 537 1025; sleep 2
-    play "$W"; mid $H-${t%% *} "$L"; done; }
-own() { adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 3; maybe "Type here"; sleep 2; adb shell input swipe 540 1300 540 $1 700; sleep 2; }
-c() { N=$1; shift; for l in "$@"; do play "$l"; done; sleep 1; shot $N; }
-B="tap 432 2171"; V="tap 540 2171"; Z="tap 216 2171"
-# unfolded: hel, Shift and slide 3 to the left, Cut, Paste twice
-size 1968x2184; sleep 6; own 700
-c a1-hel "tap 681 1724 287 1593 1008 1724"; c a2-select "tap 67 1855" "swipe 640 1987 537 1987 700"
-c a3-cut "tap 652 2105"; c a4-paste2 "tap 947 2105" "wait 0.6" "tap 947 2105"
-# terminal mode: hold the gear, hel, rest and slide 3 to the left, h, slide 3 to the right, h
-c b0-term "swipe 1297 2105 1298 2105 900"
-adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 3; maybe "Type here"; sleep 2; adb shell input swipe 400 1200 400 450 700; sleep 2
-c b1 "tap 599 1724 336 1592 842 1724"; c b2-rest-left-h "rest 640 1978 537 1978" "tap 599 1724"; c b3-right-h "swipe 640 1978 743 1978 700" "tap 599 1724"
-# folded, terminal mode: the emoji key opens the list of keyboards as well
-size 1080x2520; sleep 6; own 500; c c1-emoji-held "swipe 186 2315 187 2315 1000"
-adb shell dumpsys vibrator_manager | grep -i palmrest | tail -12 > shots/buzz.txt
+
+# Does the small pad come back after the keyboard?
+frame() { adb shell dumpsys window windows | tr -d '\r' | awk -v t="$1" '/Window #/{on=index($0,t)>0} on&&match($0,/ frame=\[[-0-9]+,[-0-9]+\]\[[-0-9]+,[-0-9]+\]/){print substr($0,RSTART,RLENGTH);exit}' | tr -c '0-9\n-' ' '; }
+at() { frame "Palmrest $1" | awk -v a="$2" -v b="$3" -v c="$4" -v e="$5" '{print int($1+($3-$1)*a+b), int($2+($4-$2)*c+e)}'; }
+is() { K=no; adb shell dumpsys input_method | grep -q 'mInputShown=true' && K=yes; D=no; [ -n "$(frame "Palmrest pad")" ] && D=yes; F=no; [ -n "$(frame "Palmrest keys")" ] && F=yes
+  G="keyboard=$K pad=$D"; [ "$G" = "keyboard=$2 pad=$3" ] && R=PASS || R=FAIL; echo "$R $S $1: $G floating=$F" | tee -a shots/said.txt; shot "$S-$(echo $1 | tr ' ' -)"; }
+page() { adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 3; for n in 1 2 3; do [ -n "$(box)" ] && break; adb shell input swipe 400 1500 400 1000 600; sleep 1; done
+  Y=$(box | cut -d' ' -f2); [ -n "$Y" ] && adb shell input swipe 400 $Y 400 $1 1500; sleep 2; }
+box() { dump | grep 'class="android.widget.EditText"' | head -1 | middle; }
+pad() { adb shell input tap $(at button .5 0 .5 0); sleep 2; }
+field() { adb shell input tap $(box); sleep 3; }
+back() { adb shell input keyevent 4; sleep 2; }
+hidekey() { adb shell input tap $HK; sleep 2; }
+x() { adb shell input tap $(at pad 1 -58 0 55); sleep 2; }
+run() { S=$1; HK=$2; T=$3
+  page $T; is "0 start" no no
+  field; is "1 keyboard, no pad before" yes no; back; is "2 closed, still no pad" no no
+  pad; is "3 pad opened" no yes; field; is "4 keyboard over pad" yes no; back; is "5 back gesture, pad returns" no yes
+  field; hidekey; is "6 hide key, pad returns" no yes
+  adb shell input tap $(at pad .4 0 .4 0); sleep 3; is "7 pad click on the box" yes no; back; is "8 closed again, pad returns" no yes
+  adb shell input tap $(at pad .87 0 1 -55); sleep 3; is "9 Keys button" yes no; back; sleep 1; is "10 closed after Keys, pad returns" no yes
+  field; adb shell input keyevent 3; sleep 3; is "11 went home, pad returns" no yes
+  page $T; x; is "12 pad closed with its x" no no; field; back; is "13 pad stays closed" no no
+  field; hidekey; is "14 hide key, no pad" no no
+  page $T; pad; field; adb shell input keyevent 26; sleep 3; adb shell input keyevent 224; sleep 2; adb shell wm dismiss-keyguard; sleep 3; is "15 after the screen was off" no no
+  page $T; field; back; is "16 later, no pad" no no; }
+size 1080x2520; sleep 6; run folded "998 1638" 800
+size 1968x2184; sleep 6; run unfolded "1791 2105" 600
 adb logcat -d -b crash > shots/crash.txt
 exit 0
