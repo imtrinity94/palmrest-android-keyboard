@@ -54,8 +54,11 @@ run() { S=$1; HK=$2; T=$3
   page $T; pad; field; adb shell input keyevent 26; sleep 3; adb shell input keyevent 224; sleep 2; adb shell wm dismiss-keyguard; sleep 3; is "15 after the screen was off" no no
   page $T; field; back; is "16 later, no pad" no no; }
 hold() { play "swipe $2 $2 1600" & sleep 1.6; shot "$1"; wait; sleep 1; }
-size 1968x2184; sleep 6; run unfolded "1667 2105" 600
-page 600; field; hold p6-one "68 1462"; hold p7-h "681 1725"
-adb shell cmd uimode night no; sleep 3; page 600; field; hold p8-light "681 1725"; hold p9-light-one "68 1462"; adb shell cmd uimode night yes
+size 1968x2184; sleep 6; page 600; field
+play "tap 681 1725 288 1593 1006 1725 1006 1725"; sleep 1; shot b1-hell
+play "tap 1141 1856"; sleep 1; shot b2-backspace
+play "tap 1168 1462"; sleep 1; shot b3-com
+play "tap 934 1987 934 1987 934 1856 1141 1987 934 1856 1017 1856"; sleep 1; shot b4-arrows-slash
+play "swipe 1141 1856 1141 1856 1500"; sleep 1; shot b5-backspace-held
 adb logcat -d -b crash > shots/crash.txt
 exit 0
