@@ -80,6 +80,13 @@ public final class PalmrestIme extends InputMethodService {
     private List<String> others = new ArrayList<String>();   // what else the swipe could have meant
     private List<String> offers = new ArrayList<String>();
 
+    /** A box that hides what is typed. */
+    private static boolean password(int type) {
+        int cls = type & InputType.TYPE_MASK_CLASS, v = type & InputType.TYPE_MASK_VARIATION;
+        return cls == InputType.TYPE_CLASS_TEXT && (v == InputType.TYPE_TEXT_VARIATION_PASSWORD || v == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD)
+                || cls == InputType.TYPE_CLASS_NUMBER && v == InputType.TYPE_NUMBER_VARIATION_PASSWORD;
+    }
+
     /** An ordinary text box, not one for a password or an address. */
     private boolean plainText() {
         int v = type & InputType.TYPE_MASK_VARIATION;
@@ -345,6 +352,7 @@ public final class PalmrestIme extends InputMethodService {
             board.setClips(store.items, store.fresh());
             store.lookForScreenshot();
         }
+        board.secret = password(type);
         findTyping();
         style();
         autoCaps();

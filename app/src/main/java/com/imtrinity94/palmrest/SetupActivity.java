@@ -144,6 +144,8 @@ public final class SetupActivity extends Activity {
         text("Slide a finger from letter to letter and lift it to write an English word. Backspace right after removes the word.", 13, dim, false);
         text("Both use a word list inside the app. Palmrest does not remember what you type.", 13, dim, false);
         toggle("Use the strip below the keys", Prefs.LOW, prefs.low());
+        toggle("Show the pressed letter bigger", Prefs.POPUP, prefs.popup());
+        text("It pops up above your finger. It stays off in password boxes.", 13, dim, false);
         toggle("Vibrate on key press", Prefs.HAPTIC, prefs.haptic());
         toggle("Keep the pad open when a click closes the keyboard", Prefs.KEEP, prefs.keepPad());
         Switch fb = toggle("Floating button", Prefs.BUTTON, prefs.button());
