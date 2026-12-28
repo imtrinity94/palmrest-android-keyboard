@@ -18,9 +18,9 @@
 
   // [id, width in key units]; the bar splits a row between two thumbs
   var WIDE = [
-    '1:1 2:1 3:1 4:1 5:1 | 6:1 7:1 8:1 9:1 0:1 back:1', 'q:1 w:1 e:1 r:1 t:1 | y:1 u:1 i:1 o:1 p:1 -:1',
-    'tab:.65 a:1 s:1 d:1 f:1 g:1 | h:1 j:1 k:1 l:1 enter:1.5', 'shift:1 z:1 x:1 c:1 v:1 | b:1 n:1 m:1 /:1 up:1 com:1', 'sym:1 ,:1 @:1 space:2.75 | space2:2 .:1 left:1 down:1 right:1'];
-  var WIDE5 = 'sym:1 ,:1 @:1 space:4 .:1 left:1 down:1 right:1';   // the last row when the space bar is in one piece
+    '1:1 2:1 3:1 4:1 5:1 | 6:1 7:1 8:1 9:1 0:1 com:1', 'q:1 w:1 e:1 r:1 t:1 | y:1 u:1 i:1 o:1 p:1 -:1',
+    'tab:.65 a:1 s:1 d:1 f:1 g:1 | h:1 j:1 k:1 l:1 enter:1.5', 'shift:1 z:1 x:1 c:1 v:1 | b:1 n:1 m:1 /:.75 up:.75 back:1.5', 'sym:1 ,:1 @:1 space:2.75 | space2:2 .:1 left:.75 down:.75 right:1.5'];
+  var WIDE5 = 'sym:1 ,:1 @:1 space:4 .:1 left:.75 down:.75 right:1.5';   // the last row when the space bar is in one piece
   var TOOLS = 'smile:1 clip:1 cut:.8 copy:.8 paste:.8 mic:1 gear:1 pad:1 hide:1';
   var COVER = ['1:1 2:1 3:1 4:1 5:1 6:1 7:1 8:1 9:1 0:1', 'q:1 w:1 e:1 r:1 t:1 y:1 u:1 i:1 o:1 p:1', 'a:1 s:1 d:1 f:1 g:1 h:1 j:1 k:1 l:1',
     'shift:1.5 z:1 x:1 c:1 v:1 b:1 n:1 m:1 back:1.5', 'sym:1.25 smile:.9 ,:.9 @:.9 space:3.9 .:.9 enter:1.25'];

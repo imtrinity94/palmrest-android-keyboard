@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.23.1 (2026-12-28)
+
+- On the unfolded keyboard, backspace and .com changed places, and backspace is wider. It now sits right below Enter.
+- To make room, the / key and the up, left and down arrows are a little narrower there. The right arrow is wider. The folded keyboard and terminal mode stay the same.
+
 ## 0.23.0 (2026-12-28)
 
 - If you were using the small trackpad when the keyboard opened, it comes back when the keyboard closes. Before, both went away.
