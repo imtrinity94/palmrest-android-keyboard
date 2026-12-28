@@ -91,7 +91,9 @@ final class BoardView extends View {
     private java.util.List<Clip> clips = new java.util.ArrayList<Clip>();
     private Clip fresh;
     private final Rect from = new Rect();
-    private boolean haptic = true;
+    private boolean haptic = true, popup = true;
+    boolean secret;            // a password box: do not show letters big
+    private final Bubble bubble;
 
     private final int[] target = new int[MAX];
     private final Key[] keys = new Key[MAX];
@@ -109,11 +111,19 @@ final class BoardView extends View {
         lay.density = d;
         pad = new PadGesture(d, out);
         emoji = new EmojiGrid(d);
+        bubble = new Bubble(this, d);
+    }
+
+    /** Shows the character of this key above it. The number pad's keys are big enough already. */
+    private void pop(Key k, String s) {
+        if (popup && !secret && k.code == Key.TEXT && k.text.length() == 1 && lay.page != BoardLayout.NUMS) bubble.show(k, s, col);
+        else bubble.hideNow();
     }
 
     void apply(Colors c, Prefs s) {
         col = c;
         haptic = s.haptic();
+        popup = s.popup();
         pad.setSpeed(s.speed());
         lay.pos = s.padPos();
         lay.ratio = s.padRatio();
@@ -197,6 +207,7 @@ final class BoardView extends View {
             if (far > 10 * d) stop(id);                // no longer a held key
             if (far < path.kw * .85f) return;
             target[id] = GLIDE; keys[id] = null;
+            bubble.hideNow();
         }
         invalidate();
     }
@@ -351,7 +362,9 @@ final class BoardView extends View {
         relayout();
     }
 
-    @Override protected void onDetachedFromWindow() { cancelAll(); super.onDetachedFromWindow(); }
+    @Override protected void onDetachedFromWindow() { cancelAll(); bubble.close(); super.onDetachedFromWindow(); }
+
+    @Override protected void onWindowVisibilityChanged(int v) { super.onWindowVisibilityChanged(v); if (v != VISIBLE) bubble.close(); }
 
     // ---- emoji list ----
 
@@ -613,7 +626,7 @@ final class BoardView extends View {
     // ---- the mouse pointer on our own keys ----
 
     private Key hover, flash;
-    private final Runnable unflash = new Runnable() { public void run() { flash = null; invalidate(); } };
+    private final Runnable unflash = new Runnable() { public void run() { bubble.release(flash); flash = null; invalidate(); } };
 
     private Key pointed(float x, float y) {
         if (x < 0 || y < 0 || x >= getWidth() || y >= getHeight() || lay.inPad(x, y) || lay.inDivider(x, y)) return null;
@@ -650,6 +663,7 @@ final class BoardView extends View {
         removeCallbacks(unflash);
         postDelayed(unflash, 130);
         buzz();
+        pop(k, held && k.hint != null ? k.hint : typed(k));
         Clip q = clipOf(k);
         if (held && k.hint != null) host.onText(k.hint);
         else if (held && picks(k)) host.onKeyboards();
@@ -755,6 +769,7 @@ final class BoardView extends View {
         target[id] = KEY; keys[id] = now; startX[id] = x; startY[id] = y; slides[id] = false;
         if (letter(now)) glideFrom(x, y);
         buzz();
+        pop(now, typed(now));
         if (now.repeats() && now.swipe) {      // wait, as this may become a swipe
             timer(id, 380, new Runnable() { public void run() { if (keys[id] == now) { used[id] = true; fire(now); timer(id, 45, this); } } });
         } else if (now.code == Key.SETTINGS || now.code == Key.PAD) {     // held: terminal mode, or just the small pad
@@ -763,7 +778,7 @@ final class BoardView extends View {
             fire(now); used[id] = true;
             timer(id, 380, new Runnable() { public void run() { if (keys[id] == now) { fire(now); timer(id, 45, this); } } });
         } else if (now.hint != null) {
-            timer(id, 330, new Runnable() { public void run() { used[id] = true; buzz(); host.onText(now.hint); invalidate(); } });
+            timer(id, 330, new Runnable() { public void run() { used[id] = true; buzz(); pop(now, now.hint); host.onText(now.hint); invalidate(); } });
         } else if (now.card()) {
             final Clip q = clipOf(now);
             if (now.code != Key.CHIP && q != null) timer(id, 500, new Runnable() { public void run() { used[id] = true; buzz(); host.onClipHeld(q); } });
@@ -781,6 +796,7 @@ final class BoardView extends View {
             stop(id);
             if (was == GLIDE) path.add(x, y);
             target[id] = FREE; keys[id] = null;
+            if (was == KEY) bubble.release(k);
             if (was == KEY && !done) fire(k);
             else if (was == GLIDE) glideEnd(id);
             else if (was == EMO) emoUp(id, x, y, t, done);
@@ -878,6 +894,7 @@ final class BoardView extends View {
         if (has(SIZE)) host.onSizePad(3, 0, 0);
         emoDown = null; emoDrag = false; emoSpeed = 0;
         for (int i = 0; i < MAX; i++) { stop(i); target[i] = FREE; keys[i] = null; }
+        bubble.hideNow();
         pad.cancel();
         invalidate();
     }
