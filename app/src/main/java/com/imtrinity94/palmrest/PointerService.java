@@ -316,7 +316,24 @@ public final class PointerService extends AccessibilityService {
 
     boolean panelOpen() { return panel != null; }
 
+    private boolean padBefore;   // the small pad was in use when the keyboard took its place
+
+    /** The keyboard is taking the place of the small pad. */
+    private void notePad() { if (panel != null && !panel.lay.floating) padBefore = true; }
+
+    /** The keyboard came up, so the pad makes room. */
+    void keyboardUp() { notePad(); imeShown(true); hidePanel(); }
+
+    /** The keyboard is closing: brings the small pad back if it was in use before. False if it was not. */
+    boolean padBack() {
+        if (!padBefore) return false;
+        if (((KeyguardManager) getSystemService(KEYGUARD_SERVICE)).isKeyguardLocked()) { padBefore = false; return false; }
+        keysToPad();
+        return true;
+    }
+
     void showPanel() {
+        padBefore = false;
         if (panel != null) return;
         final Prefs prefs = new Prefs(this);
         BoardView v = new BoardView(this, new PadHost(this) {
@@ -358,6 +375,7 @@ public final class PointerService extends AccessibilityService {
             Toast.makeText(this, "Choose Palmrest as your keyboard first", Toast.LENGTH_SHORT).show();
             return;
         }
+        notePad();
         removePanel();
         WindowManager.LayoutParams lp = overlay(-1);
         lp.gravity = Gravity.BOTTOM;
@@ -565,7 +583,7 @@ public final class PointerService extends AccessibilityService {
     /** Not on the lock screen: the button and the pad go away with the screen and the button returns after unlocking. */
     private final BroadcastReceiver screen = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
-            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { hidePointer(); removePanel(); removeButton(); removeLow(); }
+            if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { padBefore = false; hidePointer(); removePanel(); removeButton(); removeLow(); }
             else {
                 updateButton();
                 if (!((KeyguardManager) getSystemService(KEYGUARD_SERVICE)).isKeyguardLocked()) PalmrestIme.placeLow();

@@ -106,7 +106,7 @@ public final class SetupActivity extends Activity {
                 + "On the cover screen, the trackpad key swaps the keys for the pad.\n"
                 + "The key with a trackpad on it leaves just the small pad. On the cover screen, hold it for that. Drag it anywhere by the bar at its top. Its Keys button brings the keyboard back.\n"
                 + "Drag the arrow in the corner of the small pad to resize it. Make it small enough and only Back and Keys are left. Tap the arrow to switch between the two.\n"
-                + "If a click closes the keyboard, the small pad stays too.\n"
+                + "If a click closes the keyboard, the small pad stays too. If you were using the small pad before the keyboard opened, it comes back when the keyboard closes.\n"
                 + "On the emoji page, scroll or tap a category. Hold a hand or person for skin tones.\n"
                 + "The clipboard key shows what you copied. Tap to paste, hold to remove.\n"
                 + "The pointer can press the keyboard's own keys too. The key under it lights up.\n"
