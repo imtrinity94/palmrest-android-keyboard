@@ -369,9 +369,9 @@ final class BoardLayout {
         r = chars(src[2], abc ? HINTS[2] : null);
         r.add(0, abc ? new Key(Key.SHIFT, "", null, 1) : page == SYMBOLS ? new Key(Key.MORE, "~\u20AC\u00B0", null, 1)
                 : new Key(Key.SYMBOLS, "?123", null, 1));
-        r.add(abc ? new Key(Key.TEXT, "/", "?", .75f) : new Key(Key.TEXT, page == SYMBOLS ? "$" : "\u00B5", null, .75f));
-        r.add(new Key(Key.UP, "", null, .75f));
-        r.add(new Key(Key.BACKSPACE, "", null, 1.5f));
+        r.add(abc ? new Key(Key.TEXT, "/", "?", 1) : new Key(Key.TEXT, page == SYMBOLS ? "$" : "\u00B5", null, 1));
+        r.add(new Key(Key.UP, "", null, 1));
+        r.add(new Key(Key.BACKSPACE, "", null, 1));
         out.add(r);
         r = new ArrayList<Key>();
         r.add(abc ? new Key(Key.SYMBOLS, "?123", null, 1) : new Key(Key.ABC, "ABC", null, 1));
@@ -379,9 +379,9 @@ final class BoardLayout {
         r.add(new Key(Key.TEXT, "@", null, 1));
         r.add(new Key(Key.SPACE, " ", null, 4));
         r.add(new Key(Key.TEXT, ".", null, 1));
-        r.add(new Key(Key.LEFT, "", null, .75f));
-        r.add(new Key(Key.DOWN, "", null, .75f));
-        r.add(new Key(Key.RIGHT, "", null, 1.5f));
+        r.add(new Key(Key.LEFT, "", null, 1));
+        r.add(new Key(Key.DOWN, "", null, 1));
+        r.add(new Key(Key.RIGHT, "", null, 1));
         out.add(r);
         return out;
     }
