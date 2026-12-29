@@ -11,6 +11,7 @@ final class Key {
             CAT = 60,       // CAT + n jumps to the n-th emoji category // CARD + n is the n-th copied thing on the page
             ALT = 100, WIN = 101, TERM = 102, NEXT = 103, HOME = 104, END = 105, PAGE_UP = 106, PAGE_DOWN = 107, INSERT = 108, DELETE = 109,
             F = 110,        // F + n is the n-th function key, 1 to 12
+            FACT = 124,     // FACT + n is the n-th of the user's own details that fit this box
             TOOLS = 129,    // puts the tools back while words are suggested
             WORD = 130;     // WORD + n is the n-th suggested word, 0 being the best
 
@@ -29,6 +30,7 @@ final class Key {
     boolean repeats() { return code == BACKSPACE || (code >= LEFT && code <= RIGHT) || code == DELETE || code == PAGE_UP || code == PAGE_DOWN; }
     boolean category() { return code >= CAT && code < ALT; }
     boolean card() { return code == CHIP || (code >= CARD && code < CHIP); }
+    boolean fact() { return code >= FACT && code < TOOLS; }
     boolean word() { return code >= WORD; }
     boolean special() { return code != TEXT && code != SPACE && !card(); }
 }

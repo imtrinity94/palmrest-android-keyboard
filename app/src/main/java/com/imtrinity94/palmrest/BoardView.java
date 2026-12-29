@@ -20,6 +20,7 @@ final class BoardView extends View {
         void onKeyboards();         // show the phone's list of keyboards
         void onEmoji(String s);
         void onWord(int n);         // a suggested word was tapped
+        void onFact(int n);         // one of the user's own details was tapped
         void onGlide(Glide g);      // a finger drew a word
         java.util.List<String> recentEmoji();
         void onClip(Clip c);
@@ -151,6 +152,43 @@ final class BoardView extends View {
         int n = Math.min(3, w.size());
         if (n != lay.wordCount) { lay.wordCount = n; relayout(); }
         invalidate();
+    }
+
+    private java.util.List<String> facts = new java.util.ArrayList<String>();
+    private int factKind;
+
+    /** The user's own details to offer in this box, the most used first. None brings the tools back. */
+    void setFacts(int kind, java.util.List<String> l) {
+        factKind = kind > Facts.NAME ? Facts.NAME : kind;
+        if (l.equals(facts)) return;
+        facts = l;
+        int n = Math.min(3, l.size());
+        if (n != lay.facts) { lay.facts = n; relayout(); }
+        invalidate();
+    }
+
+    private void drawFact(Canvas c, Key k, boolean down) {
+        int n = k.code - Key.FACT;
+        if (n >= facts.size()) return;
+        p.setColor(down ? col.pressed : col.key);
+        round(c, k.l, k.t, k.r, k.b, (k.b - k.t) / 2);
+        String s = facts.get(n);
+        p.setTypeface(normal);
+        p.setTextAlign(Paint.Align.LEFT);
+        p.setTextSize(14 * d);
+        float icon = 22 * d, fit = k.r - k.l - 20 * d - icon, w = p.measureText(s);
+        if (w > fit) { p.setTextSize(Math.max(11.5f * d, 14 * d * fit / w)); w = p.measureText(s); }
+        if (w > fit) {
+            int e = s.length();
+            while (e > 1 && p.measureText(s.substring(0, e) + "\u2026") > fit) e--;
+            s = s.substring(0, e) + "\u2026";
+            w = p.measureText(s);
+        }
+        float x = (k.l + k.r - w - icon) / 2, y = (k.t + k.b) / 2;
+        p.setColor(col.text);
+        c.drawText(s, x + icon, y - (p.ascent() + p.descent()) / 2, p);
+        p.setColor(col.dim);
+        Icons.draw(c, p, Key.FACT + factKind, x + 8 * d, y, 7 * d, false);
     }
 
     /** Whether sliding over the letters writes. */
@@ -524,6 +562,7 @@ final class BoardView extends View {
         }
         if (k.card()) { drawCard(c, k, down); return; }
         if (k.word()) { drawWord(c, k, down); return; }
+        if (k.fact()) { drawFact(c, k, down); return; }
         int state = k.code == Key.SHIFT ? host.shiftState() : k.code == Key.CAPS ? (host.shiftState() == 2 ? 2 : 0) : k.code == Key.CTRL ? host.ctrlState()
                 : k.code == Key.ALT ? host.altState() : k.code == Key.WIN ? host.winState()
                 : k.code == Key.PAD && lay.padOpen || k.code == Key.TERM && lay.term ? 1 : 0;
@@ -845,6 +884,7 @@ final class BoardView extends View {
         else if (k.category()) { removeCallbacks(glide); emoSpeed = 0; emoji.jump(k.code - Key.CAT); }
         else if (k.card()) { Clip q = clipOf(k); if (q != null) host.onClip(q); }
         else if (k.word()) host.onWord(k.code - Key.WORD);
+        else if (k.fact()) host.onFact(k.code - Key.FACT);
         else host.onKey(k.code);
     }
 

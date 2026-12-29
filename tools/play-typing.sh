@@ -53,12 +53,36 @@ run() { S=$1; HK=$2; T=$3
   field; hidekey; is "14 hide key, no pad" no no
   page $T; pad; field; adb shell input keyevent 26; sleep 3; adb shell input keyevent 224; sleep 2; adb shell wm dismiss-keyguard; sleep 3; is "15 after the screen was off" no no
   page $T; field; back; is "16 later, no pad" no no; }
-hold() { play "swipe $2 $2 1600" & sleep 1.6; shot "$1"; wait; sleep 1; }
-size 1968x2184; sleep 6; page 600; field
-play "tap 681 1725 288 1593 1006 1725 1006 1725"; sleep 1; shot b1-hell
-play "tap 1141 1856"; sleep 1; shot b2-backspace
-play "tap 1168 1462"; sleep 1; shot b3-com
-play "tap 934 1987 934 1987 934 1856 1141 1987 934 1856 1017 1856"; sleep 1; shot b4-arrows-slash
-play "swipe 1141 1856 1141 1856 1500"; sleep 1; shot b5-backspace-held
-adb logcat -d -b crash > shots/crash.txt
+for a in form fill; do adb install boxes/build/outputs/apk/$a/debug/boxes-$a-debug.apk; done
+new() { adb shell am start -f 0x10008000 -n com.example.boxes.form/com.example.boxes.Box --es k $1 >/dev/null; sleep 4; }
+log() { echo "$1: $(adb logcat -d -s BOX:* | grep -v beginning | tail -${2:-1} | sed 's/.*BOX *: //' | tr '\n' ';')" | tee -a shots/said.txt; }
+now() { sleep 1; shot "$1"; log "$1"; }
+clip() { adb shell am start -n com.example.boxes.form/com.example.boxes.Box --es k message >/dev/null; }
+adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 4; find "Remember and suggest my details"; shot a0-settings
+size 1080x2520; sleep 6
+# cover: tsv px = x*2.625, y = 2520-(361-y)*2.625
+q() { L="tap"; for w in "$@"; do L="$L $(echo $w | awk -F, '{printf "%d %d", $1*2.625, 2520-(361-$2)*2.625}')"; done; play "$L"; }
+A=43,175; H=246,175; E=104,121; L=368,175; AT=144,283; DOT=340,283; C=165,228; O=348,121; M=328,228
+mail() { q $H $E $L $AT $H $DOT $C $O $M; }
+new email; now a1-email-empty; mail; now a2-email-typed-once
+new email; now a3-second-visit; mail; now a4-typed-twice
+new email; now a5-offered; q $H; now a6-narrowed; q 95,25; now a7-picked
+new email; q 389,25; now a8-tools-back
+new message; now a9-message; mail; new message; mail; new email; now a10-email-still-one
+new password; mail; new password; mail; now a11-password
+new email-private; now a12-private-offers; q $A; mail; new email-private; q $A; mail; new email; now a13-nothing-from-private
+new name; q $H $E $L; now a14-name; new name; q $H $E $L; new name; now a15-name-offered; q 95,25; now a16-name-picked
+num() { q 256,197 155,197 53,197 256,120 155,120 53,120 256,44 155,44 53,44 155,273; }
+new phone; num; now a17-phone; new phone; num; new phone; now a18-phone-offered; q 180,331; now a19-phone-picked
+adb shell am start -f 0x10008000 -n $P/.DetailsActivity >/dev/null 2>&1; sleep 2
+size 1968x2184; sleep 6
+u() { L="tap"; for w in "$@"; do L="$L $(echo $w | awk -F, '{printf "%d %d", $1*2.3654, 2184-(306-$2)*2.625}')"; done; play "$L"; }
+new email; now b1-email; u 216,276; now b2-picked; new name; now b3-name; new phone; now b4-phone
+new email; u 736,276; now b5-tools-back
+adb shell settings put secure autofill_service com.example.boxes.fill/com.example.boxes.Fill; sleep 3
+new code; sleep 2; now c1-code-unfolded; log c1 4; size 1080x2520; sleep 6; new code; sleep 2; now c2-code-cover; log c2 4
+adb shell settings delete secure autofill_service
+adb shell am force-stop com.example.boxes.form; size 1080x2520
+adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 4; find "My details"; sleep 1; shot d1-list; tap "Delete"; shot d2-deleted; tap "Delete all"; shot d3-empty
+adb logcat -d -b crash > shots/crash.txt; adb logcat -d | grep -iE 'inline' | tail -40 > shots/inline.txt
 exit 0

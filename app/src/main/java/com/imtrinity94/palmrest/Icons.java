@@ -17,6 +17,22 @@ final class Icons {
         p.setStrokeJoin(Paint.Join.ROUND);
         path.reset();
         switch (code) {
+            case Key.FACT + Facts.EMAIL:
+                box.set(x - s, y - s * .75f, x + s, y + s * .75f);
+                c.drawRoundRect(box, s * .25f, s * .25f, p);
+                path.moveTo(x - s * .9f, y - s * .5f); path.lineTo(x, y + s * .15f); path.lineTo(x + s * .9f, y - s * .5f);
+                c.drawPath(path, p);
+                break;
+            case Key.FACT + Facts.PHONE:
+                box.set(x - s * .6f, y - s, x + s * .6f, y + s);
+                c.drawRoundRect(box, s * .25f, s * .25f, p);
+                c.drawLine(x - s * .15f, y + s * .65f, x + s * .15f, y + s * .65f, p);
+                break;
+            case Key.FACT + Facts.NAME:
+                c.drawCircle(x, y - s * .4f, s * .45f, p);
+                box.set(x - s * .85f, y + s * .25f, x + s * .85f, y + s * 1.75f);
+                c.drawArc(box, 180, 180, false, p);
+                break;
             case Key.SHIFT:
                 path.moveTo(x, y - s); path.lineTo(x + s, y + s * .05f); path.lineTo(x + s * .45f, y + s * .05f);
                 path.lineTo(x + s * .45f, y + s * .8f); path.lineTo(x - s * .45f, y + s * .8f);

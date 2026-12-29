@@ -29,6 +29,7 @@ final class BoardLayout {
     boolean padOpen, panel, floating; // floating: the whole keyboard shown without a text box
     float ratio = 0.36f, midRatio = 0.30f;
     boolean strip;            // offer the newest copied thing above the keys
+    int facts;                // the user's own details that fit this box, up to 3. They take the place of the tools row too
     int wordCount;            // suggested words right now, up to 3. While there are any, they take the place of the tools row
     boolean glide;            // a finger sliding over the letters writes a word
     int clipCount, clipFrom;
@@ -162,7 +163,8 @@ final class BoardLayout {
     /** Between Android's two icons and above its home bar. Unfolded: all the tools. Cover: the ones that did not fit on top. */
     private void addLowRow(float t, float b) {
         List<Key> r = new ArrayList<Key>();
-        if (wide) tools(r);
+        if (factsOn() && (wide || page == NUMS)) factKeys(r);
+        else if (wide) tools(r);
         else if (term) {
             r.add(new Key(Key.CLIPS, "", null, 1));
             r.add(new Key(Key.COPY, "Copy", null, 1));
@@ -302,10 +304,25 @@ final class BoardLayout {
 
     /** Unfolded: the tools, if there is no room below. Cover: arrows and the pad key, or in terminal mode Esc, Tab, Ctrl and Alt too. */
     /** Suggested words use the tools row, so there are none when that row is under the keys, or while the pad covers the letters. */
-    private boolean wordsOnTop() { return wordCount > 0 && !term && (page == LETTERS || page == SYMBOLS || page == MORE) && (wide || !hasPad); }
+    private boolean wordsOnTop() { return facts == 0 && wordCount > 0 && !term && (page == LETTERS || page == SYMBOLS || page == MORE) && (wide || !hasPad); }
+
+    /** Details do go under the keys: they show before you type, so nothing changes under a moving finger. */
+    private boolean factsOn() { return facts > 0 && !term && (page == LETTERS || page == SYMBOLS || page == MORE || page == NUMS) && (wide || !hasPad); }
+
+    private void factKeys(List<Key> r) {
+        int n = Math.max(page == NUMS && !wide ? 1 : 2, facts);       // the row under the number pad is short
+        for (int i = 0; i < n; i++) r.add(new Key(i < facts ? Key.FACT + i : Key.GAP, "", null, page == NUMS && !wide ? 8f / n : 4));
+        r.add(new Key(Key.TOOLS, "", null, 1));        // back to the tools
+    }
 
     private void addTopRow(float t, float b) {
         List<Key> r = new ArrayList<Key>();
+        if (factsOn()) {
+            factKeys(r);
+            for (Key k : r) k.tool = true;
+            if (split) halves(r, 1, t, b, true); else place(r, t, b, 0);
+            return;
+        }
         if (wordsOnTop()) {
             r.add(new Key(Key.TOOLS, "", null, split ? .3f : .45f));       // back to the tools without finishing the word
             r.get(0).tool = true;
