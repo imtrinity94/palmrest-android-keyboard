@@ -120,6 +120,7 @@ public final class PalmrestIme extends InputMethodService {
         ic.endBatchEdit();
         if (learns) facts.used(fact, s);
         typedHere = false;
+        if (board.lay.page == BoardLayout.NUMS) hushed = true;       // done, so the number pad gets its room back
     }
 
     @Override public void onFinishInput() { keepFact(); fact = 0; clearInline(); super.onFinishInput(); }
@@ -147,6 +148,9 @@ public final class PalmrestIme extends InputMethodService {
             BoardView.Colors c = colors(this, prefs);
             above.setBackgroundColor(c.bg);
             above.addView(Inline.row(this, inline, c));
+            BoardLayout l = board == null ? null : board.lay;       // over the keys, not over the trackpad
+            boolean side = l != null && board.getWidth() > 0 && l.wide && !l.split && l.keysR > l.keysL;
+            above.setPadding(side ? (int) l.keysL : 0, 0, side ? (int) (board.getWidth() - l.keysR) : 0, 0);
         }
         above.setVisibility(any ? View.VISIBLE : View.GONE);
     }

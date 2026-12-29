@@ -62,29 +62,21 @@ look() { adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep
 size 1080x2400; sleep 5; look "Remember and suggest my details"; shot a0-settings
 size 1080x2520; sleep 6
 adb shell settings put secure autofill_service com.example.boxes.fill/com.example.boxes.Fill; sleep 3
-new code; sleep 2; now c1-code-cover; adb shell input tap 540 1330; now c3-code-tapped; size 1968x2184; sleep 6; new code; sleep 2; now c2-code-unfolded; size 1080x2520; sleep 6
+new code; sleep 2; now c1-code-cover; adb shell input tap 530 1524; now c3-code-tapped; size 1968x2184; sleep 6; new code; sleep 2; now c2-code-unfolded; size 1080x2520; sleep 6
 adb shell settings delete secure autofill_service
 # cover: tsv px = x*2.625, y = 2520-(361-y)*2.625
 q() { L="tap"; for w in "$@"; do L="$L $(echo $w | awk -F, '{printf "%d %d", $1*2.625, 2520-(361-$2)*2.625}')"; done; play "$L"; }
 A=43,175; H=246,175; E=104,121; L=368,175; AT=144,283; DOT=340,283; C=165,228; O=348,121; M=328,228
 mail() { q $H $E $L $AT $H $DOT $C $O $M; }
-new email; now a1-email-empty; for n in 1 2 3; do adb shell input tap 966 2032; sleep 1; done; log a1-slow-l-three-times; q $L; sleep 1; q $L $A $L $A; sleep 1; log a1-finger-l; new email; mail; now a2-email-typed-once
-new email; now a3-second-visit; mail; now a4-typed-twice
-new email; now a5-offered; q $H; now a6-narrowed; q 95,25; now a7-picked
-new email; q 389,25; now a8-tools-back
-new message; now a9-message; mail; new message; mail; new email; now a10-email-still-one
-new password; mail; new password; mail; now a11-password
-new email-private; now a12-private-offers; q $A; mail; new email-private; q $A; mail; new email; now a13-nothing-from-private
-new name; q $H $E $L; now a14-name; new name; q $H $E $L; new name; now a15-name-offered; q 95,25; now a16-name-picked
-num() { q 256,197 155,197 53,197 256,120 155,120 53,120 256,44 155,44 53,44 155,273; }
-new phone; num; now a17-phone; new phone; num; new phone; now a18-phone-offered; q 85,25; now a19-phone-picked
-adb shell am start -f 0x10008000 -n $P/.DetailsActivity >/dev/null 2>&1; sleep 2
-size 1968x2184; sleep 6
-u() { L="tap"; for w in "$@"; do L="$L $(echo $w | awk -F, '{printf "%d %d", $1*2.3654, 2184-(306-$2)*2.625}')"; done; play "$L"; }
-new email; now b1-email; u 216,276; now b2-picked; new name; now b3-name; new phone; now b4-phone
-new email; u 736,276; now b5-tools-back
-adb shell settings delete secure autofill_service
-adb shell am force-stop com.example.boxes.form; size 1080x2520
-adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 4; sleep 1; look "My details"; sleep 1; shot d1-list; tap "Delete"; shot d2-deleted; tap "Delete all"; shot d3-empty
+three() { new email; log $1-start; q $H $E $L; sleep 1; log $1-hel; new email; q $A $L $A $L; sleep 1; log $1-alal; new email; q 328,175 287,175 328,175; sleep 1; log $1-kjk; new email; q 389,121 $L 348,121 $L; sleep 1; log $1-plol
+  adb shell getevent -lt > shots/$1-events.txt & G=$!; new email; q $H $E $L; sleep 1; kill $G; log $1-hel-again; new email; play "tap 645 2032 966 2040 645 2032 940 2032 645 2032 990 2032"; sleep 1; log $1-h-l-moved; }
+new phone; num() { q 256,197 155,197 53,197 256,120 155,120 53,120 256,44 155,44 53,44 155,273; }; num; new phone; num; new phone; q 85,25; now a19-phone-picked
+three new
+# https://github.com/imtrinity94/palmrest-android-keyboard/releases/download/v0.23.2/Palmrest-0.23.2.apk
+curl -fsSL -o /tmp/old.apk https://github.com/imtrinity94/palmrest-android-keyboard/releases/download/v0.23.2/Palmrest-0.23.2.apk
+size 1080x1920; adb uninstall $P; adb install /tmp/old.apk; sleep 3; adb shell ime enable $P/.PalmrestIme; adb shell ime set $P/.PalmrestIme; sleep 3
+adb shell am start -n $P/.SetupActivity >/dev/null; sleep 4
+tap "3. Turn on the pointer"; tap "Agree"; tap "Palmrest pointer"; tap "Use Palmrest pointer"; tap 'Allow"'
+size 1080x2520; sleep 6; three old
 adb logcat -d -b crash > shots/crash.txt; adb logcat -d | grep -iE 'inline' | tail -40 > shots/inline.txt
 exit 0
