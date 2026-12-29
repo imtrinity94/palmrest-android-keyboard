@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.2 (2026-12-28)
+
+- On the unfolded keyboard, backspace, / and the arrow keys are back to their normal size. Backspace and .com stay swapped.
+
 ## 0.23.1 (2026-12-28)
 
 - On the unfolded keyboard, backspace and .com changed places, and backspace is wider. It now sits right below Enter.
