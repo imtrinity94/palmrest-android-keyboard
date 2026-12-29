@@ -62,7 +62,7 @@ look() { adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep
 size 1080x2400; sleep 5; look "Remember and suggest my details"; shot a0-settings
 size 1080x2520; sleep 6
 adb shell settings put secure autofill_service com.example.boxes.fill/com.example.boxes.Fill; sleep 3
-new code; sleep 2; adb shell dumpsys activity service $P/.PalmrestIme > shots/view.txt; now c1-code-unfolded; log c1 4; size 1080x2520; sleep 6; new code; sleep 2; now c2-code-cover; adb shell input tap 540 1330; now c3-code-tapped
+new code; sleep 2; now c1-code-cover; adb shell input tap 540 1330; now c3-code-tapped; size 1968x2184; sleep 6; new code; sleep 2; now c2-code-unfolded; size 1080x2520; sleep 6
 adb shell settings delete secure autofill_service
 # cover: tsv px = x*2.625, y = 2520-(361-y)*2.625
 q() { L="tap"; for w in "$@"; do L="$L $(echo $w | awk -F, '{printf "%d %d", $1*2.625, 2520-(361-$2)*2.625}')"; done; play "$L"; }
