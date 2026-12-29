@@ -23,5 +23,7 @@ public class Box extends Activity {
         l.addView(h); l.addView(e);
         TextView f = new TextView(this); f.setText("Bottom of the page"); f.setGravity(Gravity.BOTTOM); l.addView(f, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(l); e.requestFocus();
+        final String cp = getIntent().getStringExtra("copy");
+        if (cp != null) e.postDelayed(new Runnable() { public void run() { ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("", cp)); } }, 5000);
     }
 }
