@@ -158,11 +158,12 @@ final class BoardView extends View {
     private int factKind;
 
     /** The user's own details to offer in this box, the most used first. None brings the tools back. */
-    void setFacts(int kind, java.util.List<String> l) {
+    void setFacts(int kind, java.util.List<String> l, boolean typing) {
         factKind = kind > Facts.NAME ? Facts.NAME : kind;
         if (l.equals(facts)) return;
         facts = l;
         int n = Math.min(3, l.size());
+        if (n == 0 && typing && lay.page == BoardLayout.NUMS) n = lay.facts;    // the number keys must not move under the finger
         if (n != lay.facts) { lay.facts = n; relayout(); }
         invalidate();
     }

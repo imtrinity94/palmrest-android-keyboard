@@ -41,7 +41,13 @@ Both are off until you switch them on in Palmrest's settings.
 - **Suggest words while I type** shows up to three English words in place of the arrows bar while you type a word, for finishing it or fixing a slip. The arrows come back after the word, or when you press ×. Unfolded, the words use the bar with Cut, Copy and Paste, so they only show when the strip below the keys is off. Nothing changes unless you tap one.
 - **Swipe to type** writes a word when you slide a finger from letter to letter and lift it. Other readings of the swipe appear in the same place. Backspace right after a swipe removes the whole word.
 
-They use a word list inside the app, so they work without internet, and Palmrest does not remember what you type. They stay out of passwords, addresses and terminal mode.
+They use a word list inside the app, so they work without internet, and do not remember what you type. They stay out of passwords, addresses and terminal mode.
+
+## Your own details and one-time codes
+
+- **Remember and suggest my details** (off until you switch it on) offers your name, email address or phone number in boxes that ask for one, from the second time you use it. One tap fills it in, and × brings the tools back.
+- Palmrest learns only from boxes marked as a name, email address or phone number. It never learns from passwords, codes, messages, contacts and mail apps, or private browsing. Everything stays on the device, and **My details** in the settings shows the list, where you can delete any of it.
+- **One-time codes** appear in a row above the keys when your phone's own autofill offers them (Android 11 or later). Palmrest cannot read your messages, so it depends on that autofill. A code you copy is offered too, even while the keyboard is open, unless it was marked as sensitive.
 
 ## Terminal mode
 

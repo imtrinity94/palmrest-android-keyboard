@@ -65,8 +65,9 @@ final class Inline {
         HorizontalScrollView all = new HorizontalScrollView(c);
         all.setHorizontalScrollBarEnabled(false);
         all.setBackgroundColor(col.bg);
+        all.setFillViewport(true);
         LinearLayout row = new LinearLayout(c);
-        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setGravity(Gravity.CENTER);
         row.setPadding((int) (4 * d), (int) (6 * d), (int) (4 * d), 0);
         all.addView(row);
         final Handler main = new Handler(Looper.getMainLooper());

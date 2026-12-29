@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.24.0 (2026-12-29)
+
+- New setting, off at first: "Remember and suggest my details". Palmrest offers your name, email address or phone number in boxes that ask for one, from the second time you use it.
+- "My details" in the settings shows what is remembered and deletes any of it. It all stays on the phone.
+- Suggestions from the phone's own autofill, such as one-time codes, show above the keys on Android 11 and later.
+- A code you copy is offered right away, even while the keyboard is open.
+
 ## 0.23.2 (2026-12-28)
 
 - On the unfolded keyboard, backspace, / and the arrow keys are back to their normal size. Backspace and .com stay swapped.

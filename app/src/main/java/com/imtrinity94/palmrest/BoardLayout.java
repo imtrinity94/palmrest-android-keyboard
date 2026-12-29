@@ -97,7 +97,9 @@ final class BoardLayout {
         }
         float lap = lowRow && wide ? 0 : Math.min(TOP_DP * d, (bottom - top) * 0.16f);
         if (term) lap = Math.min(TOP_DP * d, (bottom - top) * 0.13f);
-        if (page == NUMS && lowRow && !hasPad) lap = 0;   // just the numbers
+        boolean over = page == NUMS && factsOn();      // the number pad has a row above it only for these
+        if (over) lap = Math.min(TOP_DP * d, (bottom - top) * 0.16f);
+        else if (page == NUMS && lowRow && !hasPad) lap = 0;   // just the numbers
         if (lap > 0 && !(pc && lowRow)) { addTopRow(top, top + lap); top += lap; }
         if (term) { if (pc) addFunctionRow(top, top + lap); else addExtraRow(top, top + lap); top += lap; }
         if (lowRow) addLowRow(height - low, height - 12 * d);
@@ -163,7 +165,7 @@ final class BoardLayout {
     /** Between Android's two icons and above its home bar. Unfolded: all the tools. Cover: the ones that did not fit on top. */
     private void addLowRow(float t, float b) {
         List<Key> r = new ArrayList<Key>();
-        if (factsOn() && (wide || page == NUMS)) factKeys(r);
+        if (factsOn() && wide && page != NUMS) factKeys(r);
         else if (wide) tools(r);
         else if (term) {
             r.add(new Key(Key.CLIPS, "", null, 1));
@@ -310,8 +312,8 @@ final class BoardLayout {
     private boolean factsOn() { return facts > 0 && !term && (page == LETTERS || page == SYMBOLS || page == MORE || page == NUMS) && (wide || !hasPad); }
 
     private void factKeys(List<Key> r) {
-        int n = Math.max(page == NUMS && !wide ? 1 : 2, facts);       // the row under the number pad is short
-        for (int i = 0; i < n; i++) r.add(new Key(i < facts ? Key.FACT + i : Key.GAP, "", null, page == NUMS && !wide ? 8f / n : 4));
+        int n = Math.max(2, facts);
+        for (int i = 0; i < n; i++) r.add(new Key(i < facts ? Key.FACT + i : Key.GAP, "", null, 4));
         r.add(new Key(Key.TOOLS, "", null, 1));        // back to the tools
     }
 

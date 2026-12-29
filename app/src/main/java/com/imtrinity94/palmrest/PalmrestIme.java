@@ -31,6 +31,8 @@ import android.view.inputmethod.InputMethodManager;
 import android.view.inputmethod.InputMethodSubtype;
 import android.widget.Toast;
 
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -99,7 +101,7 @@ public final class PalmrestIme extends InputMethodService {
                 if (!hushed && TextUtils.isEmpty(a)) own = facts.find(fact, draft, board.lay.wide ? 3 : 2);
             }
         }
-        board.setFacts(fact, own);
+        board.setFacts(fact, own, !hushed && draft.length() > 0);
     }
 
     /** Leaving the box: what was typed by hand counts as used once. */
@@ -135,21 +137,21 @@ public final class PalmrestIme extends InputMethodService {
         return true;
     }
 
-    /** Only above open keys: by itself this row would open the keyboard. */
+    private FrameLayout above;      // the row above the keys, part of the keyboard
+
     private void showInline() {
-        if (inline == null || inline.isEmpty()) { setCandidatesViewShown(false); return; }
-        if (!shown) return;
-        setCandidatesView(Inline.row(this, inline, colors(this, prefs)));
-        setCandidatesViewShown(true);
+        if (above == null) return;
+        above.removeAllViews();
+        boolean any = inline != null && !inline.isEmpty();
+        if (any) {
+            BoardView.Colors c = colors(this, prefs);
+            above.setBackgroundColor(c.bg);
+            above.addView(Inline.row(this, inline, c));
+        }
+        above.setVisibility(any ? View.VISIBLE : View.GONE);
     }
 
-    private void clearInline() { if (inline != null) { inline = null; setCandidatesViewShown(false); } }
-
-    /** The app makes room for that row as well. */
-    @Override public void onComputeInsets(Insets out) {
-        super.onComputeInsets(out);
-        if (inline != null && !inline.isEmpty()) out.contentTopInsets = out.visibleTopInsets;
-    }
+    private void clearInline() { if (inline != null) { inline = null; showInline(); } }
 
     // ---- suggested words and swipe typing ----
 
@@ -378,7 +380,14 @@ public final class PalmrestIme extends InputMethodService {
         h.view = board;
         board.onPlaced(new Runnable() { public void run() { placeLow(); placeAgain(); } });
         style();
-        return board;
+        LinearLayout all = new LinearLayout(this);
+        all.setOrientation(LinearLayout.VERTICAL);
+        above = new FrameLayout(this);
+        above.setVisibility(View.GONE);
+        all.addView(above, new LinearLayout.LayoutParams(-1, -2));
+        all.addView(board, new LinearLayout.LayoutParams(-1, -2));
+        showInline();
+        return all;
     }
 
     private void style() {
@@ -452,7 +461,6 @@ public final class PalmrestIme extends InputMethodService {
         super.onWindowShown();
         closing = false;
         shown = true;
-        if (inline != null) showInline();
         placeLow();
         placeAgain();
         PointerService s = PointerService.instance;
@@ -463,7 +471,6 @@ public final class PalmrestIme extends InputMethodService {
         super.onWindowHidden();
         shown = false;
         keepFact();
-        if (inline != null) setCandidatesViewShown(false);
         placeLow();
         PointerService s = PointerService.instance;
         boolean all = closing;
