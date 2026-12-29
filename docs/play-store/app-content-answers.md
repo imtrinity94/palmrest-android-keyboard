@@ -17,7 +17,7 @@ They match version 0.19.0. Check them again if the app ever gets internet access
 ## Data safety
 
 - Does the app collect or share any of the listed user data? **No.** Google counts only data that leaves the device, and Palmrest has no internet permission.
-- Typed text, the clipboard list and settings stay on the device.
+- Typed text, the clipboard list and settings stay on the device. So do the names, email addresses and phone numbers it remembers when "Remember and suggest my details" is on (off at first, from 0.24.0).
 
 ## Content rating
 

@@ -18,6 +18,9 @@ final class Clip {
         text = null; file = f; this.mime = mime; this.thumb = thumb; this.screenshot = screenshot;
     }
 
+    /** Short and all digits, like a one-time code. It is offered even while the keyboard is open. */
+    boolean code() { return text != null && text.trim().matches("[0-9]{3}[ -]?[0-9]{3}|[0-9]{4,8}"); }
+
     boolean picture() { return file != null; }
 
     String label() { return picture() ? (screenshot ? "Screenshot" : "Picture") : text.trim().replaceAll("\\s+", " "); }

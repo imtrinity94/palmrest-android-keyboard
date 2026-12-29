@@ -8,7 +8,7 @@ final class Prefs {
     static final String LEFT = "padLeft", RATIO = "padRatio", SPEED = "speed", HEIGHT = "height", HEIGHT_WIDE = "heightWide",
             HAPTIC = "haptic", THEME = "theme", KEEP = "keepPad", CLIPS = "clips", SHOTS = "shots",
             BUTTON = "button", OPENS = "opens", LOW = "low", POS = "padPos", MID = "midRatio", TERM = "termApps", AGREED = "pointerAgreed",
-            SUGGEST = "suggest", GLIDE = "glide", POPUP = "popup";
+            SUGGEST = "suggest", GLIDE = "glide", DETAILS = "details", POPUP = "popup";
     private final SharedPreferences p;
 
     Prefs(Context c) { p = c.getSharedPreferences("palmrest", Context.MODE_PRIVATE); }
@@ -25,6 +25,7 @@ final class Prefs {
     boolean clips() { return p.getBoolean(CLIPS, true); }
     boolean suggest() { return p.getBoolean(SUGGEST, false); }
     boolean glide() { return p.getBoolean(GLIDE, false); }
+    boolean details() { return p.getBoolean(DETAILS, false); }
     boolean popup() { return p.getBoolean(POPUP, true); }
     boolean shots() { return p.getBoolean(SHOTS, false); }
     boolean button() { return p.getBoolean(BUTTON, true); }

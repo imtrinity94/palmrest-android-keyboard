@@ -186,7 +186,7 @@ figcaption{text-align:center;color:var(--dim);padding:28px 0 0;line-height:1.5;m
 .cap .p{fill:#000}.cap .i{fill:#fff}.cap .l{stroke:var(--line);fill:none}.cap .s{stroke:#fff;stroke-width:1.5;fill:none;stroke-linejoin:round}
 .cap .t{fill:#fff;font:400 15px Metropolis,sans-serif}.cap .t.c{text-anchor:middle}.cap .t.b{font-weight:600;font-size:18px}.cap .t.d{fill:#b4b4ba}
 .cap .tx1,.cap .tx2,.cap .pasted,.cap [data-dark]{fill:#17171a}
-.cap:nth-child(1),.cap:nth-child(6){--c:var(--blue)}.cap:nth-child(2),.cap:nth-child(7),.cap:nth-child(12){--c:var(--yellow)}.cap:nth-child(3),.cap:nth-child(8),.cap:nth-child(11){--c:var(--mint)}.cap:nth-child(4),.cap:nth-child(9),.cap:nth-child(13){--c:var(--coral)}.cap:nth-child(5),.cap:nth-child(10){--c:var(--lilac)}
+.cap:nth-child(1),.cap:nth-child(6),.cap:nth-child(14){--c:var(--blue)}.cap:nth-child(2),.cap:nth-child(7),.cap:nth-child(12){--c:var(--yellow)}.cap:nth-child(3),.cap:nth-child(8),.cap:nth-child(11){--c:var(--mint)}.cap:nth-child(4),.cap:nth-child(9),.cap:nth-child(13){--c:var(--coral)}.cap:nth-child(5),.cap:nth-child(10),.cap:nth-child(15){--c:var(--lilac)}
 .arrow{fill:#000;stroke:#fff;stroke-width:1.8;stroke-linejoin:round;paint-order:stroke}
 .hl{fill:#fff;fill-opacity:.65;transform-origin:18px 0}
 .emo text{font-size:22px;word-spacing:4px}

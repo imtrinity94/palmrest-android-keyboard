@@ -31,6 +31,8 @@ import android.view.inputmethod.InputMethodManager;
 import android.view.inputmethod.InputMethodSubtype;
 import android.widget.Toast;
 
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -66,7 +68,94 @@ public final class PalmrestIme extends InputMethodService {
         board.setTerm(term);
         if (!term) alt = win = 0;
         findTyping();
+        findFact();
     }
+
+    // ---- the user's own details, such as an email address ----
+
+    private Facts facts;                // only while it is switched on
+    private int fact;                   // what this box asks for, 0 for anything else
+    private boolean learns, typedHere, hushed;
+    private String draft = "";          // what is in the box now
+    private List<String> own = new ArrayList<String>();
+
+    private void findFact() {
+        EditorInfo e = getCurrentInputEditorInfo();
+        if (!prefs.details()) { facts = null; fact = 0; }
+        else {
+            if (facts == null) facts = new Facts(this); else facts.load();
+            fact = term || password(type) ? 0 : Facts.kind(e, type);
+            learns = e != null && (e.imeOptions & 0x1000000) == 0;       // private browsing asks keyboards not to learn
+        }
+        showFacts();
+    }
+
+    private void showFacts() {
+        if (board == null) return;
+        own = new ArrayList<String>();
+        InputConnection ic = fact == 0 ? null : getCurrentInputConnection();
+        if (ic != null) {
+            CharSequence b = ic.getTextBeforeCursor(100, 0), a = ic.getTextAfterCursor(100, 0);
+            if (b != null) {
+                draft = b.toString() + (a == null ? "" : a);
+                if (!hushed && TextUtils.isEmpty(a)) own = facts.find(fact, draft, board.lay.wide ? 3 : 2);
+            }
+        }
+        board.setFacts(fact, own, !hushed && draft.length() > 0);
+    }
+
+    /** Leaving the box: what was typed by hand counts as used once. */
+    private void keepFact() {
+        if (fact != 0 && facts != null && typedHere && learns) facts.used(fact, draft);
+        typedHere = false;
+    }
+
+    private void pickFact(int n) {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null || n >= own.size()) return;
+        String s = own.get(n);
+        ic.beginBatchEdit();
+        ic.deleteSurroundingText(draft.length(), 0);
+        ic.commitText(s, 1);
+        ic.endBatchEdit();
+        if (learns) facts.used(fact, s);
+        typedHere = false;
+        if (board.lay.page == BoardLayout.NUMS) hushed = true;       // done, so the number pad gets its room back
+    }
+
+    @Override public void onFinishInput() { keepFact(); fact = 0; clearInline(); super.onFinishInput(); }
+
+    // ---- what the phone's autofill offers, such as a one-time code ----
+
+    private List<android.view.inputmethod.InlineSuggestion> inline;
+
+    /** Android asks this from version 11 on. */
+    public android.view.inputmethod.InlineSuggestionsRequest onCreateInlineSuggestionsRequest(Bundle b) { return Inline.request(this, colors(this, prefs)); }
+
+    public boolean onInlineSuggestionsResponse(android.view.inputmethod.InlineSuggestionsResponse r) {
+        inline = r.getInlineSuggestions();
+        showInline();
+        return true;
+    }
+
+    private FrameLayout above;      // the row above the keys, part of the keyboard
+
+    private void showInline() {
+        if (above == null) return;
+        above.removeAllViews();
+        boolean any = inline != null && !inline.isEmpty();
+        if (any) {
+            BoardView.Colors c = colors(this, prefs);
+            above.setBackgroundColor(c.bg);
+            above.addView(Inline.row(this, inline, c));
+            BoardLayout l = board == null ? null : board.lay;       // over the keys, not over the trackpad
+            boolean side = l != null && board.getWidth() > 0 && l.wide && !l.split && l.keysR > l.keysL;
+            above.setPadding(side ? (int) l.keysL : 0, 0, side ? (int) (board.getWidth() - l.keysR) : 0, 0);
+        }
+        above.setVisibility(any ? View.VISIBLE : View.GONE);
+    }
+
+    private void clearInline() { if (inline != null) { inline = null; showInline(); } }
 
     // ---- suggested words and swipe typing ----
 
@@ -275,7 +364,7 @@ public final class PalmrestIme extends InputMethodService {
     private void clipsChanged() {
         if (board == null) return;
         Clip f = store.fresh();
-        boolean offer = f != null && (board.lay.strip || f.picture());
+        boolean offer = f != null && (board.lay.strip || f.picture() || f.code());
         board.setClips(store.items, offer ? f : null);
     }
 
@@ -295,7 +384,14 @@ public final class PalmrestIme extends InputMethodService {
         h.view = board;
         board.onPlaced(new Runnable() { public void run() { placeLow(); placeAgain(); } });
         style();
-        return board;
+        LinearLayout all = new LinearLayout(this);
+        all.setOrientation(LinearLayout.VERTICAL);
+        above = new FrameLayout(this);
+        above.setVisibility(View.GONE);
+        all.addView(above, new LinearLayout.LayoutParams(-1, -2));
+        all.addView(board, new LinearLayout.LayoutParams(-1, -2));
+        showInline();
+        return all;
     }
 
     private void style() {
@@ -339,6 +435,8 @@ public final class PalmrestIme extends InputMethodService {
         if (!restarting) {
             shift = ctrl = alt = win = 0; shiftByHand = capsOnly = false;
             done = null;
+            keepFact();
+            hushed = false; draft = "";
             findMode();
             int cls = type & InputType.TYPE_MASK_CLASS;
             board.lay.numbers = cls == InputType.TYPE_CLASS_NUMBER ? BoardLayout.NUMBER : cls == InputType.TYPE_CLASS_PHONE ? BoardLayout.PHONE
@@ -357,6 +455,7 @@ public final class PalmrestIme extends InputMethodService {
         style();
         autoCaps();
         suggest();
+        if (restarting) showFacts();
         board.requestLayout();
     }
 
@@ -375,6 +474,7 @@ public final class PalmrestIme extends InputMethodService {
     @Override public void onWindowHidden() {
         super.onWindowHidden();
         shown = false;
+        keepFact();
         placeLow();
         PointerService s = PointerService.instance;
         boolean all = closing;
@@ -393,6 +493,7 @@ public final class PalmrestIme extends InputMethodService {
         super.onUpdateSelection(os, oe, ns, ne, cs, ce);
         autoCaps();
         suggest();
+        if (fact != 0) showFacts();
     }
 
     private void autoCaps() {
@@ -543,6 +644,7 @@ public final class PalmrestIme extends InputMethodService {
         InputConnection ic = getCurrentInputConnection();
         EditorInfo e = getCurrentInputEditorInfo();
         if (ic == null || e == null) return;
+        if (fact != 0) { showFacts(); keepFact(); }
         int action = e.imeOptions & EditorInfo.IME_MASK_ACTION;
         boolean useAction = (e.imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) == 0
                 && action != EditorInfo.IME_ACTION_NONE && action != EditorInfo.IME_ACTION_UNSPECIFIED;
@@ -641,6 +743,7 @@ public final class PalmrestIme extends InputMethodService {
         @Override public void onText(String s) {
             typedAt = wordAt = SystemClock.uptimeMillis();
             if (nowhere()) return;
+            typedHere = true;
             InputConnection ic = getCurrentInputConnection();
             if (held() && s.length() == 1) shortcut(s);
             else ic.commitText(Character.isLetterOrDigit(s.charAt(0)) && justDone(ic) ? " " + s : s, 1);
@@ -649,7 +752,10 @@ public final class PalmrestIme extends InputMethodService {
 
         @Override public void onKey(int code) {
             long now = SystemClock.uptimeMillis();
-            if (code == Key.TOOLS) { quiet = true; noWords(); return; }
+            if (code == Key.TOOLS) {
+                if (board != null && board.lay.facts > 0) { hushed = true; showFacts(); return; }
+                quiet = true; noWords(); return;
+            }
             if (code == Key.BACKSPACE) wordAt = now;
             else if (code != Key.SHIFT && code != Key.CAPS && code != Key.SPACE && code != Key.SYMBOLS && code != Key.MORE && code != Key.ABC) {
                 wordAt = 0;             // an arrow, for example, which must stay under the finger
@@ -757,7 +863,8 @@ public final class PalmrestIme extends InputMethodService {
         }
 
         @Override public void onWord(int n) { if (!nowhere()) { pick(n); afterKey(); } }
-        @Override public void onGlide(Glide g) { typedAt = wordAt = SystemClock.uptimeMillis(); if (!nowhere()) write(g); }
+        @Override public void onGlide(Glide g) { typedAt = wordAt = SystemClock.uptimeMillis(); typedHere = true; if (!nowhere()) write(g); }
+        @Override public void onFact(int n) { if (!nowhere()) { pickFact(n); afterKey(); } }
 
         private void show() { view.setClips(store.items, view.lay.strip ? store.fresh() : null); }
 

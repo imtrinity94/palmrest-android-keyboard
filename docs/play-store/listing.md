@@ -34,13 +34,14 @@ TERMINAL MODE
 
 ALSO
 • Word suggestions and swipe typing in English, if you switch them on. They work without internet
+• Your name, email or phone number offered in forms, if you switch it on
 • Slide from the space bar to move the cursor through your text
 • Arrow keys, emoji with skin tones, and a list of things you copied
 • Five heights, set separately for the small and the large screen
 • Auto, Light, Dark, AMOLED dark and Graphite themes
 
 PRIVATE
-Palmrest has no internet access, no ads and no account. It keeps no record of what you type. The code is open for anyone to read.
+Palmrest has no internet access, no ads and no account. What you type never leaves your device. It remembers your name, email or phone number only if you switch that on, and you can delete them at any time. The code is open for anyone to read.
 
 ABOUT THE ACCESSIBILITY SERVICE
 Palmrest uses Android's Accessibility Service API to show the mouse pointer and to touch the screen where you click, scroll or drag. It does not use it to read your screen, and it does not collect or share any data. It asks you first, it is optional, and the keyboard works without it.
