@@ -7,7 +7,7 @@ import android.media.SoundPool;
 
 import java.io.IOException;
 
-/** The deep thud of a mechanical key on each key press. It follows the phone's system volume and is silent when the phone is on silent or vibrate. */
+/** A low, soft thump on each key press. It follows the phone's system volume and is silent when the phone is on silent or vibrate. */
 final class KeySound {
     private static final float LOUD = .5f;
     private static KeySound one;

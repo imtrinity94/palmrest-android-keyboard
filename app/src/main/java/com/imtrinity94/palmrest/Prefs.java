@@ -8,7 +8,7 @@ final class Prefs {
     static final String LEFT = "padLeft", RATIO = "padRatio", SPEED = "speed", HEIGHT = "height", HEIGHT_WIDE = "heightWide",
             HAPTIC = "haptic", SOUND = "sound", THEME = "theme", KEEP = "keepPad", CLIPS = "clips", SHOTS = "shots",
             BUTTON = "button", OPENS = "opens", LOW = "low", POS = "padPos", MID = "midRatio", TERM = "termApps", AGREED = "pointerAgreed",
-            SUGGEST = "suggest", GLIDE = "glide", DETAILS = "details", POPUP = "popup";
+            SUGGEST = "suggest", GLIDE = "glide", DETAILS = "details", POPUP = "popup", FONT = "font";
     private final SharedPreferences p;
 
     Prefs(Context c) { p = c.getSharedPreferences("palmrest", Context.MODE_PRIVATE); }
@@ -23,6 +23,7 @@ final class Prefs {
     boolean haptic() { return p.getBoolean(HAPTIC, true); }
     boolean sound() { return p.getBoolean(SOUND, true); }
     int theme() { return p.getInt(THEME, 0); }         // 0 system, 1 AMOLED dark, 2 light, 3 graphite, 4 dark
+    int font() { return p.getInt(FONT, 0); }           // a place in Fonts.NAMES, 0 the phone's own
     boolean clips() { return p.getBoolean(CLIPS, true); }
     boolean suggest() { return p.getBoolean(SUGGEST, false); }
     boolean glide() { return p.getBoolean(GLIDE, false); }

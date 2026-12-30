@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.26.0 (2026-12-30)
+
+- New setting: "Font on the keys". Choose from Inter, Rubik, Space Grotesk and Martian Mono (code style), or keep your phone's own font.
+- The key press sound is deeper, softer and quieter.
+
 ## 0.25.0 (2026-12-30)
 
 - Keys make the deep thud of a mechanical keyboard when you press them, a little deeper for space, Enter and backspace. It follows the phone's system volume and stays quiet on silent and vibrate.

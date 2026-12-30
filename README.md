@@ -107,11 +107,15 @@ Press the gear key to open the settings. The height has five sizes, set separate
 
 ## Key sound
 
-Keys make the deep thud of a mechanical keyboard, a little deeper for space, Enter and backspace. It follows the phone's system volume and stays quiet on silent and vibrate. Switch it off with **Sound on key press** in the settings.
+Keys make a low, soft thump, a little deeper for space, Enter and backspace. It follows the phone's system volume and stays quiet on silent and vibrate. Switch it off with **Sound on key press** in the settings.
 
 ## Floating button
 
 A small round button opens the trackpad from any app. In the Palmrest app you choose whether a tap opens just the trackpad or the whole keyboard with it; holding the button opens the other one. The trackpad works with any keyboard, but the keyboard option needs Palmrest to be the one in use.
+
+## Fonts
+
+Pick the font on the keys in the settings: your phone's own, Inter, Rubik, Space Grotesk or Martian Mono.
 
 ## Themes
 
@@ -131,4 +135,4 @@ The emoji list comes from Unicode through [unicode-emoji-json](https://github.co
 
 ## Licence
 
-[MIT](LICENSE). The emoji list is from unicode-emoji-json, copyright (c) 2019 Mu-An Chiou, also MIT. The word list is made from the English lists of the Android Open Source Project's keyboard, under the [Apache License 2.0](app/src/main/assets/words-license.txt).
+[MIT](LICENSE). The emoji list is from unicode-emoji-json, copyright (c) 2019 Mu-An Chiou, also MIT. The word list is made from the English lists of the Android Open Source Project's keyboard, under the [Apache License 2.0](app/src/main/assets/words-license.txt). The fonts are under the [SIL Open Font License](app/src/main/assets/fonts/license.txt).
