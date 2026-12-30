@@ -61,13 +61,18 @@ clip() { adb shell am start -n com.example.boxes.form/com.example.boxes.Box --es
 look() { adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 4; for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do [ -n "$(where "$1")" ] && break; adb shell input swipe 300 1500 300 700 400; sleep 1; done; sleep 1; tap "$1"; }
 t() { while [ $# -gt 1 ]; do adb shell input tap $1 $2; shift 2; sleep .15; done; sleep .5; }
 BIRTH="646 2172 806 1890 378 1890 485 1890 645 2032"; UBIRTH="686 1640 930 1380 437 1380 562 1380 756 1510"; HAPPY="645 2032 110 2032 1020 1890 1020 1890 592 1890"
-size 1080x2520; sleep 6; look "Suggest words"
-size 2184x1968; sleep 6; new message
-t 392 1889; t 1000 1889; t $UBIRTH; now u2-search
-t 1779 1889; now u3-all
-t 1910 1889; t 1910 1889; t 392 1889; t 1000 1889; t $UBIRTH; t 790 1889; now u6-picked
-t 756 1510; now u6b-then-h
-t 1785 1210; now m1-pad-moved; t 392 1889; now m2-page; t 1000 1889; now m3-search
-size 1080x2520; sleep 5; look "Use the strip below the keys"; size 2184x1968; sleep 6; new message; now s1-strip-off
+DAY="378 2032 110 2032 700 1890"
+size 1080x2520; sleep 6; new message; t $BIRTH; now a1-typing-no-words; t $DAY; now a2-whole; t 680 2315; now a3-finished
+t 180 1638; now a4-picked; t 645 2032; now a5-next-letter
+new message; t $BIRTH $DAY; t 60 1638; now b1-closed; t 680 2315; now b2-still-closed; t $BIRTH; now b2b-same-word; t 680 2315 $HAPPY; now b3-other-word
+new message; t $BIRTH $DAY 680 2315; t 186 2315; now c1-emoji-key; t 60 1810; now c2-picked-on-page
+new message; t $BIRTH $DAY; t 1013 1638; now c3-grid; t 60 1810; now c4-picked
+new message; t 186 2315; now c5-no-word
+new password; t $BIRTH; now c6-password
+size 2184x1968; sleep 6; new message; t $UBIRTH; now u1-bottom-row; t 1060 1889; now u2-picked; t 392 1889; now u3-page
+size 1080x2520; sleep 5; look "Use the strip below the keys"; size 2184x1968; sleep 6; new message; t $UBIRTH; now v1-top-row; t 341 1125; now v2-picked
+size 1080x2520; sleep 5; look "Suggest words"; shot v3-settings; new message; t $BIRTH; now w1-words-folded
+size 2184x1968; sleep 6; new message; t $UBIRTH; now w2-words-unfolded
+size 1080x2520; sleep 5; look "Show emoji for the word"; new message; t $BIRTH; now x1-switched-off
 adb logcat -d -b crash > shots/crash.txt
 exit 0

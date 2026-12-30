@@ -20,7 +20,7 @@ final class BoardView extends View {
         void onKeyboards();         // show the phone's list of keyboards
         void onEmoji(String s);
         void onWord(int n);         // a suggested word was tapped
-        void onHit(String e);       // an emoji in the search row, or beside the suggested words
+        void onHit(String e);       // an emoji for the word being typed
         void onFact(int n);         // one of the user's own details was tapped
         void onGlide(Glide g);      // a finger drew a word
         java.util.List<String> recentEmoji();
@@ -160,94 +160,45 @@ final class BoardView extends View {
         invalidate();
     }
 
-    // ---- emoji search ----
+    // ---- emoji for the word being typed ----
 
-    private String asked = "";            // what is being looked for
-    private String word = "";             // the word that near goes with
+    private String word = "";             // the word they go with
+    private String asked = "";            // the word the emoji page was opened with
     private java.util.List<String> hits = new java.util.ArrayList<String>(), near = new java.util.ArrayList<String>();
 
-    boolean finding() { return lay.find; }
-
-    String asked() { return asked; }
-
-    /** The emoji beside the suggested words. */
+    /** The emoji for this word, in the row with the suggested words or in place of the tools. */
     void setNear(String w, java.util.List<String> l) {
         word = w;
         if (l.equals(near)) return;
         near = l;
-        if (l.size() != lay.near) { lay.near = l.size(); relayout(); }
+        int n = Math.min(BoardLayout.NEAR_MOST, l.size());
+        if (n != lay.near) { lay.near = n; relayout(); }
         invalidate();
     }
 
-    /** The keys come back, and type into the search. */
-    void startFind() { lay.find = true; lay.page = BoardLayout.LETTERS; look(asked); }
-
-    /** Back to typing. */
-    void endFind() {
-        if (!lay.find && asked.isEmpty()) return;
-        lay.find = false;
-        look("");
-    }
-
-    void look(String s) {
-        asked = s;
-        EmojiFind f = Emoji.find;
-        hits = f == null ? new java.util.ArrayList<String>() : f.search(s, 60);
-        lay.asked = !s.isEmpty();
-        lay.hits = Math.min(BoardLayout.MAX_HITS(true), hits.size());
+    /** The emoji page, with the ones for this word first. */
+    void openEmoji(String w, java.util.List<String> found) {
+        lay.page = BoardLayout.EMOJI;
+        asked = found.isEmpty() ? "" : w;
+        hits = found;
+        emoji.scrollTo(0);
         relayout();
     }
 
-    /** A whole page of what was found, with every other emoji below. */
-    void showAll() {
-        String s = lay.find ? asked : word;
-        lay.find = false;
-        setPage(BoardLayout.EMOJI);
-        look(s);
-        emoji.scrollTo(0);
-    }
+    /** The word the emoji page is showing matches for, or nothing. */
+    String asked() { return asked; }
+
+    String word() { return word; }
 
     private void drawHit(Canvas c, Key k, boolean down) {
         int n = k.code - Key.HIT;
-        java.util.List<String> l = lay.find ? hits : near;
-        if (n >= l.size()) return;
+        if (n >= near.size()) return;
         if (down) { p.setColor(col.pressed); round(c, k.l, k.t, k.r, k.b, 7 * d); }
         p.setTypeface(normal);
         p.setTextAlign(Paint.Align.CENTER);
         p.setTextSize(Math.min(23 * d, Math.min((k.b - k.t) * .72f, (k.r - k.l) * .74f)));
         p.setColor(col.text);
-        c.drawText(l.get(n), (k.l + k.r) / 2, (k.t + k.b) / 2 - (p.ascent() + p.descent()) / 2, p);
-    }
-
-    /** The search field. It has an outline and a cursor while the keys type into it. */
-    private void drawFind(Canvas c, Key k, boolean down) {
-        float rad = (k.b - k.t) / 2, y = (k.t + k.b) / 2, x = k.l + rad + 2 * d;
-        int line = col.accent != 0 ? col.accent : col.text;
-        if (lay.find) { p.setColor(line); round(c, k.l, k.t, k.r, k.b, rad); }
-        float e = lay.find ? 1.5f * d : 0;
-        p.setColor(down ? col.pressed : col.chip != 0 ? col.chip : col.key);
-        round(c, k.l + e, k.t + e, k.r - e, k.b - e, rad - e);
-        p.setColor(col.dim);
-        Icons.draw(c, p, Key.FIND, x, y, 7 * d, false);
-        x += 14 * d;
-        float room = k.r - rad / 2 - 4 * d - x;
-        p.setTypeface(normal);
-        p.setTextAlign(Paint.Align.LEFT);
-        p.setTextSize(15 * d);
-        String s = asked;
-        if (s.isEmpty()) {
-            s = "Search emoji";
-            p.setColor(col.dim);
-            if (p.measureText(s) > room) s = "Search";
-        } else {
-            p.setColor(col.text);
-            while (s.length() > 1 && p.measureText(s) > room) s = s.substring(1);     // the end is what is being typed
-        }
-        c.drawText(s, x + (asked.isEmpty() && lay.find ? 3 * d : 0), y - (p.ascent() + p.descent()) / 2, p);
-        if (!lay.find) return;
-        float at = x + (asked.isEmpty() ? 0 : p.measureText(s) + 1.5f * d);
-        p.setColor(line);
-        c.drawRect(at, y - 9 * d, at + 1.5f * d, y + 9 * d, p);
+        c.drawText(near.get(n), (k.l + k.r) / 2, (k.t + k.b) / 2 - (p.ascent() + p.descent()) / 2, p);
     }
 
     private java.util.List<String> facts = new java.util.ArrayList<String>();
@@ -459,7 +410,7 @@ final class BoardView extends View {
 
     @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); requestApplyInsets(); }
 
-    void setPage(int page) { if (lay.page != page) { if (!lay.find && !asked.isEmpty()) look(""); lay.page = page; if (page == BoardLayout.EMOJI) emoji.scrollTo(0); relayout(); } }
+    void setPage(int page) { if (lay.page != page) { asked = ""; lay.page = page; if (page == BoardLayout.EMOJI) emoji.scrollTo(0); relayout(); } }
 
     /** Terminal mode on or off. It needs more height, so the keyboard is measured again. */
     void setTerm(boolean on) {
@@ -661,7 +612,6 @@ final class BoardView extends View {
         if (k.word()) { drawWord(c, k, down); return; }
         if (k.fact()) { drawFact(c, k, down); return; }
         if (k.hit()) { drawHit(c, k, down); return; }
-        if (k.code == Key.FIND) { drawFind(c, k, down); return; }
         int state = k.code == Key.SHIFT ? host.shiftState() : k.code == Key.CAPS ? (host.shiftState() == 2 ? 2 : 0) : k.code == Key.CTRL ? host.ctrlState()
                 : k.code == Key.ALT ? host.altState() : k.code == Key.WIN ? host.winState()
                 : k.code == Key.PAD && lay.padOpen || k.code == Key.TERM && lay.term ? 1 : 0;
@@ -985,7 +935,7 @@ final class BoardView extends View {
         else if (k.card()) { Clip q = clipOf(k); if (q != null) host.onClip(q); }
         else if (k.word()) host.onWord(k.code - Key.WORD);
         else if (k.fact()) host.onFact(k.code - Key.FACT);
-        else if (k.hit()) { java.util.List<String> l = lay.find ? hits : near; int n = k.code - Key.HIT; if (n < l.size()) host.onHit(l.get(n)); }
+        else if (k.hit()) { int n = k.code - Key.HIT; if (n < near.size()) host.onHit(near.get(n)); }
         else host.onKey(k.code);
     }
 

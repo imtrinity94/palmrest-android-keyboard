@@ -31,10 +31,7 @@ final class BoardLayout {
     boolean strip;            // offer the newest copied thing above the keys
     int facts;                // the user's own details that fit this box, up to 3. They take the place of the tools row too
     int wordCount;            // suggested words right now, up to 3. While there are any, they take the place of the tools row
-    int near;                 // emoji that go with the word being typed, up to 3, beside the suggested words
-    boolean find;             // the emoji search has the keys: what is typed goes there
-    boolean asked;            // there is something in the search
-    int hits;                 // how many emoji the search row can show right now
+    int near;                 // emoji that go with the word being typed, up to 8. They sit beside the suggested words, or have the row to themselves
     boolean glide;            // a finger sliding over the letters writes a word
     int clipCount, clipFrom;
     float low;                // height of the system strip under the keys, if we may draw there
@@ -106,7 +103,7 @@ final class BoardLayout {
         else if (page == NUMS && lowRow && !hasPad) lap = 0;   // just the numbers
         if (lap > 0 && !(pc && lowRow)) { addTopRow(top, top + lap); top += lap; }
         if (term) { if (pc) addFunctionRow(top, top + lap); else addExtraRow(top, top + lap); top += lap; }
-        if (lowRow) { lowPass = true; addLowRow(height - low, height - 12 * d); lowPass = false; }
+        if (lowRow) addLowRow(height - low, height - 12 * d);
         float y = top;
         if (hasPad && !wide) {
             setPad(pad, y + 4 * d, width - pad, bottom, false);
@@ -169,7 +166,7 @@ final class BoardLayout {
     /** Between Android's two icons and above its home bar. Unfolded: all the tools. Cover: the ones that did not fit on top. */
     private void addLowRow(float t, float b) {
         List<Key> r = new ArrayList<Key>();
-        if (finding()) findKeys(r);
+        if (wide && nearOn()) nearKeys(r, NEAR_MOST);
         else if (factsOn() && wide && page != NUMS) factKeys(r);
         else if (wide) tools(r);
         else if (term) {
@@ -311,30 +308,26 @@ final class BoardLayout {
 
     /** Unfolded: the tools, if there is no room below. Cover: arrows and the pad key, or in terminal mode Esc, Tab, Ctrl and Alt too. */
     /** Suggested words use the tools row, so there are none when that row is under the keys, or while the pad covers the letters. */
-    private boolean wordsOnTop() { return facts == 0 && !find && wordCount + near > 0 && !term && (page == LETTERS || page == SYMBOLS || page == MORE) && (wide || !hasPad); }
+    private boolean wordsOnTop() { return facts == 0 && wordCount > 0 && !term && (page == LETTERS || page == SYMBOLS || page == MORE) && (wide || !hasPad); }
 
     /** Details do go under the keys: they show before you type, so nothing changes under a moving finger. */
-    private boolean factsOn() { return facts > 0 && !find && !term && (page == LETTERS || page == SYMBOLS || page == MORE || page == NUMS) && (wide || !hasPad); }
+    private boolean factsOn() { return facts > 0 && !term && (page == LETTERS || page == SYMBOLS || page == MORE || page == NUMS) && (wide || !hasPad); }
 
-    /** The search bar shows: on the emoji page, and while the keys type into it. Unfolded it goes under the keys if there is room. */
-    private boolean finding() { return (page == EMOJI || find) && !panel && (wide || !hasPad) && (wide || !lowPass); }
+    static final int NEAR_MOST = 8;
 
-    private boolean lowPass;  // the row under the keys is being made: on a narrow screen it keeps its tools
+    /** Emoji for the word being typed or just finished. They go under the keys as well: a tap there never types a letter. */
+    private boolean nearOn() { return facts == 0 && near > 0 && !term && (page == LETTERS || page == SYMBOLS || page == MORE) && (wide || !hasPad); }
 
-    private void findKeys(List<Key> r) {
-        if (page == EMOJI) {
-            r.add(new Key(Key.FIND, "", null, 9));
-            r.add(new Key(asked || wide ? Key.FIND_X : Key.CLOSE, "", null, wide ? .7f : 1));
-            return;
-        }
-        int n = MAX_HITS(wide);
-        r.add(new Key(Key.FIND, "", null, wide ? 4 : 3.4f));
-        for (int i = 0; i < n; i++) r.add(new Key(i < hits ? Key.HIT + i : Key.GAP, "", null, .95f));
+    /** A row of only emoji, together in the middle. */
+    private void nearKeys(List<Key> r, int max) {
+        int n = Math.min(near, max);
+        float side = (max - n) * .5f;
+        r.add(new Key(Key.TOOLS, "", null, 1));
+        if (side > 0) r.add(new Key(Key.GAP, "", null, side));
+        for (int i = 0; i < n; i++) r.add(new Key(Key.HIT + i, "", null, 1));
+        if (side > 0) r.add(new Key(Key.GAP, "", null, side));
         r.add(new Key(Key.GRID, "", null, 1));
-        r.add(new Key(Key.FIND_X, "", null, 1));
     }
-
-    static int MAX_HITS(boolean wide) { return wide ? 8 : 4; }
 
     private void factKeys(List<Key> r) {
         int n = Math.max(2, facts);
@@ -350,10 +343,10 @@ final class BoardLayout {
             if (split) halves(r, 1, t, b, true); else place(r, t, b, 0);
             return;
         }
-        if (finding()) {
-            findKeys(r);
+        if (nearOn() && wordCount == 0) {
+            nearKeys(r, wide ? NEAR_MOST : 7);
             for (Key k : r) k.tool = !k.hit();
-            if (split) halves(r, 3, t, b, true); else place(r, t, b, 0);
+            if (split) halves(r, r.size() / 2, t, b, true); else place(r, t, b, 0);
             return;
         }
         if (wordsOnTop() && near > 0) {
@@ -564,7 +557,7 @@ final class BoardLayout {
         Key hit = null;
         best = Float.MAX_VALUE;
         for (Key k : row) {
-            if (k.code == Key.GAP && page != CLIPS && !find) continue;   // empty room belongs to the key beside it
+            if (k.code == Key.GAP && page != CLIPS && near == 0) continue;   // empty room belongs to the key beside it
             float dx = x < k.l ? k.l - x : x > k.r ? x - k.r : 0;
             if (dx < best) { best = dx; hit = k; }
         }
