@@ -61,7 +61,7 @@ clip() { adb shell am start -n com.example.boxes.form/com.example.boxes.Box --es
 look() { adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 4; for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do [ -n "$(where "$1")" ] && break; adb shell input swipe 300 1500 300 700 400; sleep 1; done; sleep 1; tap "$1"; }
 size 1080x2520; sleep 6; new message
 n=0
-for F in "Inter" "Manrope" "Outfit" "Nunito" "Lexend" "JetBrains Mono"; do n=$((n+1)); look "$F"; [ $n = 6 ] && shot f0-settings; new message; adb shell input tap 645 2032; sleep 1; shot f$n; done
-adb shell input swipe 645 2032 645 2032 900 & sleep .6; shot f7-held; wait
+for F in "Inter" "Manrope" "Outfit" "Nunito" "Lexend" "JetBrains Mono" "Fira Code"; do n=$((n+1)); look "$F"; [ $n = 7 ] && shot f0-settings; new message; adb shell input tap 645 2032; sleep 1; shot f$n; done
+adb shell input swipe 645 2032 645 2032 900 & sleep .6; shot f8-held; wait
 adb logcat -d -b crash > shots/crash.txt; adb logcat -d | grep -iE 'inline' | tail -40 > shots/inline.txt
 exit 0

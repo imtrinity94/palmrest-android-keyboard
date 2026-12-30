@@ -107,7 +107,7 @@ Press the gear key to open the settings. The height has five sizes, set separate
 
 ## Key sound
 
-Keys make the deep thud of a mechanical keyboard, a little deeper for space, Enter and backspace. It follows the phone's system volume and stays quiet on silent and vibrate. Switch it off with **Sound on key press** in the settings.
+Keys make a low, soft thump, a little deeper for space, Enter and backspace. It follows the phone's system volume and stays quiet on silent and vibrate. Switch it off with **Sound on key press** in the settings.
 
 ## Floating button
 
@@ -115,7 +115,7 @@ A small round button opens the trackpad from any app. In the Palmrest app you ch
 
 ## Fonts
 
-Pick the font on the keys in the settings: your phone's own, Inter, Manrope, Outfit, Nunito, Lexend or JetBrains Mono.
+Pick the font on the keys in the settings: your phone's own, Inter, Manrope, Outfit, Nunito, Lexend, JetBrains Mono or Fira Code.
 
 ## Themes
 

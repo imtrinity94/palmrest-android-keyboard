@@ -2,7 +2,7 @@
 
 ## 0.26.0 (2026-12-30)
 
-- New setting: "Font on the keys". Choose from Inter, Manrope, Outfit, Nunito, Lexend and JetBrains Mono, or keep your phone's own font.
+- New setting: "Font on the keys". Choose from Inter, Manrope, Outfit, Nunito, Lexend, JetBrains Mono and Fira Code, or keep your phone's own font.
 - The key press sound is deeper, softer and quieter.
 
 ## 0.25.0 (2026-12-30)
