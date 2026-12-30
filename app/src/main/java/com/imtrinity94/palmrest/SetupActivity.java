@@ -136,6 +136,7 @@ public final class SetupActivity extends Activity {
         text("Also used when an ordinary phone is held sideways.", 13, dim, false);
         choice("Theme", Prefs.THEME, prefs.theme(), new String[]{"Auto", "Light", "Dark", "AMOLED dark", "Graphite"}, new int[]{0, 2, 4, 1, 3});
         text("Auto follows your phone: Light by day, Dark at night.", 13, dim, false);
+        choice("Font on the keys", Prefs.FONT, prefs.font(), Fonts.NAMES);
         choice("Trackpad when unfolded", Prefs.POS, prefs.padPos(), new String[]{"Left", "Middle", "Right"});
         text("Middle splits the keys for your two thumbs.", 13, dim, false);
         now(toggle("Suggest words while I type", Prefs.SUGGEST, prefs.suggest()), Prefs.SUGGEST);
@@ -358,8 +359,9 @@ public final class SetupActivity extends Activity {
         final TextView[] all = new TextView[names.length];
         for (int i = 0; i < names.length; i++) {
             final int n = i;
-            if (i == 3) { col.addView(row, wide(8)); row = new LinearLayout(this); } // three to a line fits the cover screen
+            if (i > 0 && i % 3 == 0) { col.addView(row, wide(8)); row = new LinearLayout(this); } // three to a line fits the cover screen
             TextView t = make(names[i], 14, ink, true);
+            if (key.equals(Prefs.FONT)) t.setTypeface(Fonts.get(this, i, true));
             t.setPadding(px(14), px(10), px(14), px(10));
             t.setMinHeight(px(48)); t.setMinWidth(px(48)); t.setGravity(Gravity.CENTER);
             Look.states(t, ink, 14 * d, d);

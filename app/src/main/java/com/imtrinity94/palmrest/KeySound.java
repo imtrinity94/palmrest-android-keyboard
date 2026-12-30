@@ -9,7 +9,7 @@ import java.io.IOException;
 
 /** The deep thud of a mechanical key on each key press. It follows the phone's system volume and is silent when the phone is on silent or vibrate. */
 final class KeySound {
-    private static final float LOUD = .5f;
+    private static final float LOUD = .3f;
     private static KeySound one;
 
     private final SoundPool pool;
@@ -40,6 +40,6 @@ final class KeySound {
         ready(c);
         if (one.audio.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) return;
         int s = code == Key.SPACE ? one.space : code == Key.ENTER ? one.enter : code == Key.BACKSPACE ? one.back : one.key[one.turn++ % one.key.length];
-        android.util.Log.i("SND", "sound " + s + " stream " + one.pool.play(s, LOUD, LOUD, 1, 0, 1));
+        one.pool.play(s, LOUD, LOUD, 1, 0, 1);
     }
 }

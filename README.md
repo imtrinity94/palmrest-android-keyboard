@@ -113,6 +113,10 @@ Keys make the deep thud of a mechanical keyboard, a little deeper for space, Ent
 
 A small round button opens the trackpad from any app. In the Palmrest app you choose whether a tap opens just the trackpad or the whole keyboard with it; holding the button opens the other one. The trackpad works with any keyboard, but the keyboard option needs Palmrest to be the one in use.
 
+## Fonts
+
+Pick the font on the keys in the settings: your phone's own, Inter, Manrope, Outfit, Nunito, Lexend or JetBrains Mono.
+
 ## Themes
 
 Auto, Light, Dark, AMOLED dark and Graphite. Auto follows the phone and uses Light or Dark.
@@ -131,4 +135,4 @@ The emoji list comes from Unicode through [unicode-emoji-json](https://github.co
 
 ## Licence
 
-[MIT](LICENSE). The emoji list is from unicode-emoji-json, copyright (c) 2019 Mu-An Chiou, also MIT. The word list is made from the English lists of the Android Open Source Project's keyboard, under the [Apache License 2.0](app/src/main/assets/words-license.txt).
+[MIT](LICENSE). The emoji list is from unicode-emoji-json, copyright (c) 2019 Mu-An Chiou, also MIT. The word list is made from the English lists of the Android Open Source Project's keyboard, under the [Apache License 2.0](app/src/main/assets/words-license.txt). The fonts are under the [SIL Open Font License](app/src/main/assets/fonts/license.txt).

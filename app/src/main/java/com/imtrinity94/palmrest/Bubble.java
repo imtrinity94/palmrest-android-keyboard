@@ -17,7 +17,7 @@ final class Bubble {
     private final View board;
     private final float d;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Typeface normal = Typeface.create("sans-serif", Typeface.NORMAL);
+    Typeface font = Typeface.create("sans-serif", Typeface.NORMAL);
     private final int[] at = new int[2];
     private final View face;
     private PopupWindow win;
@@ -86,7 +86,7 @@ final class Bubble {
         p.setColor(col.lightBar ? col.key : col.pressed);
         c.drawRoundRect(d, d, w - d, h - d, r - d, r - d, p);
         p.setColor(col.text);
-        p.setTypeface(normal);
+        p.setTypeface(font);
         p.setTextAlign(Paint.Align.CENTER);
         p.setTextSize(34 * d);
         c.drawText(text, w / 2f, h / 2f - (p.ascent() + p.descent()) / 2, p);

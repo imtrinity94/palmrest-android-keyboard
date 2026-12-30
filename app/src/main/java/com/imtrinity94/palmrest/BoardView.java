@@ -85,8 +85,8 @@ final class BoardView extends View {
     private final PadGesture pad;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF box = new RectF();
-    private final Typeface normal = Typeface.create("sans-serif", Typeface.NORMAL);
-    private final Typeface medium = Typeface.create("sans-serif-medium", Typeface.NORMAL);
+    private Typeface normal = Typeface.create("sans-serif", Typeface.NORMAL);
+    private Typeface medium = Typeface.create("sans-serif-medium", Typeface.NORMAL);
     private final float d;
     private Colors col = Colors.dark();
     private java.util.List<Clip> clips = new java.util.ArrayList<Clip>();
@@ -127,6 +127,9 @@ final class BoardView extends View {
         sound = s.sound();
         if (sound) KeySound.ready(getContext());
         popup = s.popup();
+        normal = Fonts.get(getContext(), s.font(), false);
+        medium = Fonts.get(getContext(), s.font(), true);
+        bubble.font = normal;
         pad.setSpeed(s.speed());
         lay.pos = s.padPos();
         lay.ratio = s.padRatio();
