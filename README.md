@@ -34,6 +34,12 @@ In a box that only takes numbers, such as an amount, a code or a phone number, a
 
 Slide a finger from the space bar to move the cursor through the text: left and right by letter, up and down by line. The keyboard goes dark and says Cursor while you do, and your finger can go anywhere on it. Hold the emoji key to change keyboards. Terminal mode and the number pad have no emoji key, so there you hold the hide key (the down arrow) instead.
 
+## Emoji search
+
+Press the emoji key and tap **Search emoji**. The letters come back, and what you type goes into the search instead of the app. Matches appear beside it: tap one to put it in your text, or tap the grid button for a page with every match first and all the other emoji below. Folded, the search is above the keys. Unfolded, it is in the strip below them. With word suggestions on, up to three matching emoji also appear beside the suggested words while you type.
+
+The search understands English words and works without internet.
+
 ## Word suggestions and swipe typing
 
 Both are off until you switch them on in Palmrest's settings.
@@ -129,10 +135,10 @@ Copied text is kept in memory only, 12 items at most, and is gone when the keybo
 
 ## Build
 
-The emoji list comes from Unicode through [unicode-emoji-json](https://github.com/muan/unicode-emoji-json) (MIT); `tools/make-emoji.py` rebuilds it.
+The emoji list comes from Unicode through [unicode-emoji-json](https://github.com/muan/unicode-emoji-json) (MIT); `tools/make-emoji.py` rebuilds it. The search words come from the Unicode CLDR and [emojilib](https://github.com/muan/emojilib) (MIT); `tools/make-emoji-words.py` rebuilds them.
 
 `gradle assembleRelease`, or `tools/build-offline.sh` on Ubuntu without access to Google's servers. Both give a test build. Released versions are signed on GitHub with a private key that is not in this repo.
 
 ## Licence
 
-[MIT](LICENSE). The emoji list is from unicode-emoji-json, copyright (c) 2019 Mu-An Chiou, also MIT. The word list is made from the English lists of the Android Open Source Project's keyboard, under the [Apache License 2.0](app/src/main/assets/words-license.txt). The fonts are under the [SIL Open Font License](app/src/main/assets/fonts/license.txt).
+[MIT](LICENSE). The emoji list is from unicode-emoji-json, copyright (c) 2019 Mu-An Chiou, also MIT. The emoji search words are from emojilib, copyright (c) 2014 Mu-An Chiou, MIT, and from the Unicode CLDR, copyright (c) Unicode, Inc., under the [Unicode License](https://www.unicode.org/license.txt). The word list is made from the English lists of the Android Open Source Project's keyboard, under the [Apache License 2.0](app/src/main/assets/words-license.txt). The fonts are under the [SIL Open Font License](app/src/main/assets/fonts/license.txt).

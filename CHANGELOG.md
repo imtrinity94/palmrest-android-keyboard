@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.27.0 (2026-12-30)
+
+- Search for emoji. Press the emoji key, tap "Search emoji" and type a word, such as birthday or rain. Matches appear beside what you type, and the grid button shows all of them, with every other emoji below.
+- With word suggestions on, matching emoji appear beside the suggested words while you type.
+- The search works without internet, and nothing you type in it reaches the app you are in.
+
 ## 0.26.0 (2026-12-30)
 
 - New setting: "Font on the keys". Choose from Inter, Rubik, Space Grotesk and Martian Mono (code style), or keep your phone's own font.

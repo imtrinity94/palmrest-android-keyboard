@@ -80,7 +80,19 @@ final class Icons {
                 c.drawLine(x - s * .35f, y - s * .15f, x + s * .35f, y - s * .15f, p);
                 c.drawLine(x - s * .35f, y + s * .35f, x + s * .35f, y + s * .35f, p);
                 break;
+            case Key.FIND:
+                c.drawCircle(x - s * .2f, y - s * .2f, s * .62f, p);
+                c.drawLine(x + s * .26f, y + s * .26f, x + s * .85f, y + s * .85f, p);
+                break;
+            case Key.GRID:
+                for (int i = 0; i < 4; i++) {
+                    float cx = x + (i % 2 == 0 ? -.5f : .5f) * s, cy = y + (i < 2 ? -.5f : .5f) * s;
+                    box.set(cx - s * .33f, cy - s * .33f, cx + s * .33f, cy + s * .33f);
+                    c.drawRoundRect(box, s * .1f, s * .1f, p);
+                }
+                break;
             case Key.CHIP_X:
+            case Key.FIND_X:
             case Key.TOOLS:
                 c.drawLine(x - s * .6f, y - s * .6f, x + s * .6f, y + s * .6f, p);
                 c.drawLine(x - s * .6f, y + s * .6f, x + s * .6f, y - s * .6f, p);
