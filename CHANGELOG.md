@@ -2,7 +2,7 @@
 
 ## 0.25.0 (2026-12-30)
 
-- Keys make a soft sound when you press them, a little deeper for space, Enter and backspace. It follows the phone's system volume and stays quiet on silent and vibrate.
+- Keys make the deep thud of a mechanical keyboard when you press them, a little deeper for space, Enter and backspace. It follows the phone's system volume and stays quiet on silent and vibrate.
 - New setting: "Sound on key press". It starts switched on.
 
 ## 0.24.0 (2026-12-29)

@@ -107,7 +107,7 @@ Press the gear key to open the settings. The height has five sizes, set separate
 
 ## Key sound
 
-Keys make a soft sound, a little deeper for space, Enter and backspace. It follows the phone's system volume and stays quiet on silent and vibrate. Switch it off with **Sound on key press** in the settings.
+Keys make the deep thud of a mechanical keyboard, a little deeper for space, Enter and backspace. It follows the phone's system volume and stays quiet on silent and vibrate. Switch it off with **Sound on key press** in the settings.
 
 ## Floating button
 
