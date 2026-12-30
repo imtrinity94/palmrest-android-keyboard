@@ -152,6 +152,8 @@ public final class SetupActivity extends Activity {
         toggle("Show the pressed letter bigger", Prefs.POPUP, prefs.popup());
         text("It pops up above your finger. It stays off in password boxes.", 13, dim, false);
         toggle("Vibrate on key press", Prefs.HAPTIC, prefs.haptic());
+        toggle("Sound on key press", Prefs.SOUND, prefs.sound());
+        text("The deep thud of a mechanical keyboard. It follows the phone's system volume and stays quiet on silent and vibrate.", 13, dim, false);
         toggle("Keep the pad open when a click closes the keyboard", Prefs.KEEP, prefs.keepPad());
         Switch fb = toggle("Floating button", Prefs.BUTTON, prefs.button());
         fb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {

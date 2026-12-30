@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.25.0 (2026-12-30)
+
+- Keys make the deep thud of a mechanical keyboard when you press them, a little deeper for space, Enter and backspace. It follows the phone's system volume and stays quiet on silent and vibrate.
+- New setting: "Sound on key press". It starts switched on.
+
 ## 0.24.0 (2026-12-29)
 
 - New setting, off at first: "Remember and suggest my details". Palmrest offers your name, email address or phone number in boxes that ask for one, from the second time you use it.

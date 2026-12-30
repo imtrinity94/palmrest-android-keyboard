@@ -92,7 +92,7 @@ final class BoardView extends View {
     private java.util.List<Clip> clips = new java.util.ArrayList<Clip>();
     private Clip fresh;
     private final Rect from = new Rect();
-    private boolean haptic = true, popup = true;
+    private boolean haptic = true, sound, popup = true;
     boolean secret;            // a password box: do not show letters big
     private final Bubble bubble;
 
@@ -124,6 +124,8 @@ final class BoardView extends View {
     void apply(Colors c, Prefs s) {
         col = c;
         haptic = s.haptic();
+        sound = s.sound();
+        if (sound) KeySound.ready(getContext());
         popup = s.popup();
         pad.setSpeed(s.speed());
         lay.pos = s.padPos();
@@ -809,6 +811,7 @@ final class BoardView extends View {
         target[id] = KEY; keys[id] = now; startX[id] = x; startY[id] = y; slides[id] = false;
         if (letter(now)) glideFrom(x, y);
         buzz();
+        if (sound) KeySound.play(getContext(), now.code);
         pop(now, typed(now));
         if (now.repeats() && now.swipe) {      // wait, as this may become a swipe
             timer(id, 380, new Runnable() { public void run() { if (keys[id] == now) { used[id] = true; fire(now); timer(id, 45, this); } } });
