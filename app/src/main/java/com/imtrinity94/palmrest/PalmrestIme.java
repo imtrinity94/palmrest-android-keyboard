@@ -210,7 +210,17 @@ public final class PalmrestIme extends InputMethodService {
         } });
     }
 
-    private void offer(List<String> w) { offers = w; if (board != null) board.setWords(w); }
+    private void offer(List<String> w) { offer(w, "", new ArrayList<String>()); }
+
+    private void offer(List<String> w, String typed, List<String> emoji) {
+        offers = w;
+        if (board != null) { board.setNear(typed, emoji); board.setWords(w); }
+    }
+
+    private static List<String> beside(String word) {
+        EmojiFind f = Emoji.find;
+        return f == null ? new ArrayList<String>() : f.beside(word, 3);
+    }
 
     /** True while the cursor is still right behind the word that was swiped or picked. */
     private boolean justDone(InputConnection ic) {
@@ -233,8 +243,8 @@ public final class PalmrestIme extends InputMethodService {
         final int me = ++asked;
         final InputConnection ic = getCurrentInputConnection();
         boolean just = justDone(ic);
-        if (!plainText() || SystemClock.uptimeMillis() - wordAt > 1000) { noWords(); return; }
-        if (just) { if (quiet) noWords(); else offer(others); return; }
+        if (board.finding() || !plainText() || SystemClock.uptimeMillis() - wordAt > 1000) { noWords(); return; }
+        if (just) { if (quiet) noWords(); else offer(others, done, suggesting() ? beside(done) : new ArrayList<String>()); return; }
         final Words w = words;
         String typed = "";
         if (ic != null && w != null && think != null && suggesting() && TextUtils.isEmpty(ic.getSelectedText(0))) {
@@ -247,7 +257,8 @@ public final class PalmrestIme extends InputMethodService {
         think.post(new Runnable() { public void run() {
             if (me != asked) return;
             final List<String> found = w.guess(now, 3);
-            main.post(new Runnable() { public void run() { if (me == asked) offer(found); } });
+            final List<String> emoji = beside(now);
+            main.post(new Runnable() { public void run() { if (me == asked) offer(found, now, emoji); } });
         } });
     }
 
@@ -267,7 +278,8 @@ public final class PalmrestIme extends InputMethodService {
         ic.commitText(w, 1);
         ic.endBatchEdit();
         done = w; others = new ArrayList<String>();
-        noWords();                      // the word is finished
+        wordAt = SystemClock.uptimeMillis();
+        noWords();                      // the word is finished, and only emoji can still go with it
     }
 
     private void write(Glide g) {
@@ -437,6 +449,7 @@ public final class PalmrestIme extends InputMethodService {
             done = null;
             keepFact();
             hushed = false; draft = "";
+            board.endFind();
             findMode();
             int cls = type & InputType.TYPE_MASK_CLASS;
             board.lay.numbers = cls == InputType.TYPE_CLASS_NUMBER ? BoardLayout.NUMBER : cls == InputType.TYPE_CLASS_PHONE ? BoardLayout.PHONE
@@ -474,6 +487,7 @@ public final class PalmrestIme extends InputMethodService {
     @Override public void onWindowHidden() {
         super.onWindowHidden();
         shown = false;
+        if (board != null) board.endFind();
         keepFact();
         placeLow();
         PointerService s = PointerService.instance;
@@ -497,7 +511,7 @@ public final class PalmrestIme extends InputMethodService {
     }
 
     private void autoCaps() {
-        if (shift == 2 || shiftByHand || board == null) return;
+        if (shift == 2 || shiftByHand || board == null || board.finding()) return;
         InputConnection ic = getCurrentInputConnection();
         EditorInfo e = getCurrentInputEditorInfo();
         int caps = ic == null || e == null || term || e.inputType == InputType.TYPE_NULL ? 0 : ic.getCursorCapsMode(e.inputType);
@@ -740,7 +754,39 @@ public final class PalmrestIme extends InputMethodService {
         @Override public int altState() { return alt; }
         @Override public int winState() { return win; }
 
+        /** While the emoji search is open the keys belong to it, and nothing reaches the app. False for keys that work as always. */
+        private boolean findKey(int code) {
+            String q = view.asked();
+            switch (code) {
+                case Key.BACKSPACE: if (!q.isEmpty()) view.look(q.substring(0, q.length() - 1)); return true;
+                case Key.SPACE: if (!q.isEmpty() && !q.endsWith(" ") && q.length() < 40) view.look(q + " "); return true;
+                case Key.ENTER: if (q.isEmpty()) endFind(); else view.showAll(); return true;
+                case Key.FIND: return true;
+                case Key.FIND_X: endFind(); return true;
+                case Key.EMOJI: view.endFind(); view.setPage(BoardLayout.EMOJI); return true;
+                case Key.SHIFT: case Key.CAPS: case Key.SYMBOLS: case Key.MORE: case Key.ABC: case Key.GRID: return false;
+                case Key.HIDE: case Key.CLOSE: case Key.CLIPS: case Key.SETTINGS: case Key.PAD: case Key.TERM: case Key.MIC: endFind(); return false;
+            }
+            return true;          // arrows, Tab, Copy and the like would act on the app behind it
+        }
+
+        private void endFind() { view.endFind(); view.setPage(home(view)); autoCaps(); }
+
+        @Override public void onHit(String e) {
+            if (view.finding()) { endFind(); onEmoji(e); return; }
+            if (nowhere()) return;
+            CharSequence b = getCurrentInputConnection().getTextBeforeCursor(1, 0);
+            onEmoji(TextUtils.isEmpty(b) || Character.isWhitespace(b.charAt(0)) ? e : " " + e);
+            done = null;
+            noWords();
+        }
+
         @Override public void onText(String s) {
+            if (view.finding()) {
+                if (view.asked().length() < 40) view.look(view.asked() + s.toLowerCase(java.util.Locale.ENGLISH));
+                if (shift == 1) { shift = 0; shiftByHand = false; redraw(); }
+                return;
+            }
             typedAt = wordAt = SystemClock.uptimeMillis();
             if (nowhere()) return;
             typedHere = true;
@@ -752,6 +798,10 @@ public final class PalmrestIme extends InputMethodService {
 
         @Override public void onKey(int code) {
             long now = SystemClock.uptimeMillis();
+            if (view.finding() && findKey(code)) return;
+            if (code == Key.FIND) { shift = ctrl = alt = win = 0; shiftByHand = capsOnly = false; noWords(); view.startFind(); return; }
+            if (code == Key.FIND_X) { if (view.asked().isEmpty()) view.setPage(home(view)); else view.look(""); return; }
+            if (code == Key.GRID) { view.showAll(); noWords(); return; }
             if (code == Key.TOOLS) {
                 if (board != null && board.lay.facts > 0) { hushed = true; showFacts(); return; }
                 quiet = true; noWords(); return;
@@ -858,12 +908,19 @@ public final class PalmrestIme extends InputMethodService {
         @Override public void onEmoji(String s) {
             if (nowhere()) return;
             getCurrentInputConnection().commitText(s, 1);
-            prefs.usedEmoji(s);          // the Recent row changes the next time the page opens, not under the finger
+            prefs.usedEmoji(s.trim());          // the Recent row changes the next time the page opens, not under the finger
             afterKey();
         }
 
         @Override public void onWord(int n) { if (!nowhere()) { pick(n); afterKey(); } }
-        @Override public void onGlide(Glide g) { typedAt = wordAt = SystemClock.uptimeMillis(); typedHere = true; if (!nowhere()) write(g); }
+        @Override public void onGlide(Glide g) { typedAt = wordAt = SystemClock.uptimeMillis(); typedHere = true;
+            if (view.finding()) {
+                List<String> l = words == null ? new ArrayList<String>() : g.words(words, 1);
+                String q = view.asked();
+                if (!l.isEmpty()) view.look((q.isEmpty() || q.endsWith(" ") ? q : q + " ") + l.get(0).toLowerCase(java.util.Locale.ENGLISH));
+                return;
+            }
+            if (!nowhere()) write(g); }
         @Override public void onFact(int n) { if (!nowhere()) { pickFact(n); afterKey(); } }
 
         private void show() { view.setClips(store.items, view.lay.strip ? store.fresh() : null); }
@@ -884,6 +941,7 @@ public final class PalmrestIme extends InputMethodService {
         }
 
         @Override public void onCursor(int arrow) {
+            if (view.finding()) return;
             // Up from the very start or down from the very end would jump out of the box. arrow() sees to left and right.
             InputConnection ic = getCurrentInputConnection();
             if (ic != null && !raw() && !term && TextUtils.isEmpty(ic.getSelectedText(0))) {

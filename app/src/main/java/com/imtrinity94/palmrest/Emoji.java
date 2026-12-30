@@ -17,6 +17,7 @@ import java.util.Set;
 /** Every emoji this phone can draw, by category. Read once, in the background. */
 final class Emoji {
     static volatile List<List<String>> groups;   // null until loaded
+    static volatile EmojiFind find;              // the words to search by, a moment later
     static Set<String> toned = new HashSet<String>();
     private static final Set<Integer> bases = new HashSet<Integer>();
     private static final Paint probe = new Paint(0);
@@ -29,6 +30,9 @@ final class Emoji {
         new Thread(new Runnable() { public void run() {
             try { read(app.getAssets().open("emoji.txt")); } catch (IOException e) { started = false; return; }
             new Handler(Looper.getMainLooper()).post(done);
+            Set<String> known = new HashSet<String>();
+            for (List<String> g : groups) known.addAll(g);
+            try { find = new EmojiFind(app.getAssets().open("emoji-words.txt"), known); } catch (IOException ignored) { }
         } }).start();
     }
 

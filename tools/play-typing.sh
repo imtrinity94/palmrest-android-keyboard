@@ -59,10 +59,35 @@ log() { echo "$1: $(adb logcat -d -s BOX:* | grep -v beginning | tail -${2:-1} |
 now() { sleep 1; shot "$1"; log "$1"; }
 clip() { adb shell am start -n com.example.boxes.form/com.example.boxes.Box --es k message >/dev/null; }
 look() { adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 4; for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do [ -n "$(where "$1")" ] && break; adb shell input swipe 300 1500 300 700 400; sleep 1; done; sleep 1; tap "$1"; }
-size 1080x2520; sleep 6; new message
-m=0
-for F in "Inter" "Rubik" "Space Grotesk" "Martian Mono"; do m=$((m+1)); look "$F"; [ $m = 4 ] && shot f0-settings; new message; adb shell input tap 645 2032; sleep 1; shot f$m; done
-adb shell input swipe 645 2032 645 2032 900 & sleep .6; shot f8-held; wait
-size 2184x1968; sleep 6; new message; shot f9-unfolded
-adb logcat -d -b crash > shots/crash.txt; adb logcat -d | grep -iE 'inline' | tail -40 > shots/inline.txt
+t() { while [ $# -gt 1 ]; do adb shell input tap $1 $2; shift 2; sleep .15; done; sleep .5; }
+size 1080x2520; sleep 6; look "Suggest words"; shot e0-settings
+BIRTH="646 2172 806 1890 378 1890 485 1890 645 2032"; UBIRTH="562 1640 930 1380 437 1380 562 1380 756 1510"; HAPPY="645 2032 110 2032 1020 1890 1020 1890 592 1890"
+new message; t $BIRTH; now e1-typing
+t 670 1638; now e2-near-tapped
+new message; t $BIRTH; t 242 1638; sleep 1; now e3-word-picked; t 784 1638; now e3b-then-emoji
+new message; t $BIRTH; t 1013 1638; now e4-grid-from-word
+new message; t 186 2315; sleep 1; now e5-page
+t 400 1638; now e6-empty-search
+t $BIRTH; now e7-search
+t 995 2172 995 2172; now e8-backspace
+t 1013 1638; now e9-closed
+t 186 2315; t 400 1638; t $BIRTH; t 900 1638; now e10-all
+t 80 1790; now e11-picked-on-page
+t 1013 1638; now e12-cleared
+t 400 1638; t $HAPPY; t 680 2315 $BIRTH; now e13-two-words
+t 456 1638; now e14-picked-from-row
+t 645 2032 806 1890; now e15-typing-goes-to-app
+t 186 2315; t 400 1638; t 164 1890 164 1890 271 2172; now e16-nothing
+t 900 1638; now e17-nothing-page
+new message; t 186 2315; t 400 1638; t $BIRTH; adb shell input keyevent 4; sleep 2; adb shell input tap 400 270; sleep 2; now e18-after-reopening
+new password; t $BIRTH; now e19-password
+size 2184x1968; sleep 6; new message; t 392 1889; now u1-page
+t 1000 1889; t $UBIRTH; now u2-search
+t 1779 1889; now u3-all
+t 1910 1889; now u4-cleared; t 1910 1889; now u5-back
+t 392 1889; t 1000 1889; t $UBIRTH; t 790 1889; now u6-picked
+adb shell cmd uimode night no; sleep 3; t 392 1889; t 1000 1889; t $UBIRTH; now u7-light
+size 1080x2520; sleep 6; new message; t $BIRTH; now e20-light
+t 186 2315; t 400 1638; t $BIRTH; now e21-light-search
+adb logcat -d -b crash > shots/crash.txt
 exit 0
