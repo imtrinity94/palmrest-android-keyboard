@@ -59,11 +59,11 @@ log() { echo "$1: $(adb logcat -d -s BOX:* | grep -v beginning | tail -${2:-1} |
 now() { sleep 1; shot "$1"; log "$1"; }
 clip() { adb shell am start -n com.example.boxes.form/com.example.boxes.Box --es k message >/dev/null; }
 look() { adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 4; for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do [ -n "$(where "$1")" ] && break; adb shell input swipe 300 1500 300 700 400; sleep 1; done; sleep 1; tap "$1"; }
-size 1080x2520; sleep 6
-copy() { adb shell am start -f 0x10008000 -n com.example.boxes.form/com.example.boxes.Box --es k $1 --es copy $2 >/dev/null; sleep 9; }
-copy code 482913; now e1-copied-cover; adb shell input tap 480 1450; now e2-tapped
-copy message hello; now e3-word-not-offered
-adb shell settings put secure autofill_service com.example.boxes.fill/com.example.boxes.Fill; size 1968x2184; sleep 6
-new code; sleep 2; now c2-code-unfolded; adb shell settings delete secure autofill_service; sleep 2; copy code 771204; now e4-copied-unfolded
+size 1080x2520; sleep 6; new message
+heard() { echo "== $1" >> shots/sound.txt; adb shell dumpsys audio | grep -iE 'SoundPool|ASSISTANCE_SONIFICATION|ringer mode' | tail -25 >> shots/sound.txt; adb shell dumpsys media.audio_flinger | grep -A14 -iE 'Fast track|FastMixer.*writeSequence|Tracks of which' | head -40 >> shots/flinger.txt; }
+heard before; for n in 1 2 3 4 5 6; do adb shell input tap 645 2032; done; adb shell input tap 680 2315; heard typed; now s1-typed
+adb shell cmd audio set-ringer-mode VIBRATE; for n in 1 2 3; do adb shell input tap 645 2032; done; heard vibrate; adb shell cmd audio set-ringer-mode NORMAL
+adb logcat -d | grep -iE 'soundpool|openFd|key\.wav' | tail -20 >> shots/sound.txt
+look "Sound on key press"; shot s2-settings; new message; adb shell input tap 645 2032; heard off
 adb logcat -d -b crash > shots/crash.txt; adb logcat -d | grep -iE 'inline' | tail -40 > shots/inline.txt
 exit 0
