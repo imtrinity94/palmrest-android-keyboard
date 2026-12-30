@@ -5,8 +5,8 @@ import android.graphics.Typeface;
 
 /** The fonts for the keys. A letter that a font does not have comes from the phone's own font. */
 final class Fonts {
-    static final String[] NAMES = {"Phone's own", "Inter", "Manrope", "Outfit", "Nunito", "Lexend", "JetBrains Mono", "Fira Code"};
-    private static final String[] FILES = {null, "inter", "manrope", "outfit", "nunito", "lexend", "jetbrains", "firacode"};
+    static final String[] NAMES = {"Phone's own", "Inter", "Rubik", "Space Grotesk", "Geist Mono"};
+    private static final String[] FILES = {null, "inter", "rubik", "grotesk", "geistmono"};
     private static final Typeface[] KEPT = new Typeface[FILES.length * 2];
 
     private Fonts() { }

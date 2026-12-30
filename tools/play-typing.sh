@@ -60,8 +60,9 @@ now() { sleep 1; shot "$1"; log "$1"; }
 clip() { adb shell am start -n com.example.boxes.form/com.example.boxes.Box --es k message >/dev/null; }
 look() { adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 4; for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do [ -n "$(where "$1")" ] && break; adb shell input swipe 300 1500 300 700 400; sleep 1; done; sleep 1; tap "$1"; }
 size 1080x2520; sleep 6; new message
-n=0
-for F in "Inter" "Manrope" "Outfit" "Nunito" "Lexend" "JetBrains Mono" "Fira Code"; do n=$((n+1)); look "$F"; [ $n = 7 ] && shot f0-settings; new message; adb shell input tap 645 2032; sleep 1; shot f$n; done
+m=0
+for F in "Inter" "Rubik" "Space Grotesk" "Geist Mono"; do m=$((m+1)); look "$F"; [ $m = 4 ] && shot f0-settings; new message; adb shell input tap 645 2032; sleep 1; shot f$m; done
 adb shell input swipe 645 2032 645 2032 900 & sleep .6; shot f8-held; wait
+size 2184x1968; sleep 6; new message; shot f9-unfolded
 adb logcat -d -b crash > shots/crash.txt; adb logcat -d | grep -iE 'inline' | tail -40 > shots/inline.txt
 exit 0

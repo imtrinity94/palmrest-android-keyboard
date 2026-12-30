@@ -115,7 +115,7 @@ A small round button opens the trackpad from any app. In the Palmrest app you ch
 
 ## Fonts
 
-Pick the font on the keys in the settings: your phone's own, Inter, Manrope, Outfit, Nunito, Lexend, JetBrains Mono or Fira Code.
+Pick the font on the keys in the settings: your phone's own, Inter, Rubik, Space Grotesk or Geist Mono.
 
 ## Themes
 
