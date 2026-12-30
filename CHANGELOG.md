@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.28.0 (2026-12-30)
+
+- Emoji for what you type: type a word in your message, such as birthday or rain, and matching emoji appear on the keyboard. They stay when you finish the word, until you start the next one. Tap one to put it after the word.
+- The emoji key opens the emoji page with the ones for your last word first, then your recent ones.
+- The separate search box from 0.27.0 is gone.
+- Unfolded, the emoji show in the strip below the keys, or in the top row when that strip is switched off.
+- New setting: "Show emoji for the word I type". It starts switched on. Nothing you type is remembered.
+
 ## 0.27.0 (2026-12-30)
 
 - Search for emoji. Press the emoji key, tap "Search emoji" and type a word, such as birthday or rain. Matches appear beside what you type, and the grid button shows all of them, with every other emoji below.

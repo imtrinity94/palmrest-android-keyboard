@@ -8,9 +8,9 @@ final class Key {
             CLIPS = 23, CLEAR = 24, OLDER = 25, CAPS = 26, CUT = 27, SETTINGS = 28,
             CLOSE = 29,     // hides the keyboard altogether; HIDE leaves the small trackpad
             CARD = 30, CHIP = 50, CHIP_X = 51, GAP = 52, UP_SMALL = 53,
-            FIND = 54, FIND_X = 55, GRID = 56,     // the emoji search: its field, its close button, and the one that shows every match
+            GRID = 56,      // the emoji page, with the ones for this word first
             CAT = 60,       // CAT + n jumps to the n-th emoji category // CARD + n is the n-th copied thing on the page
-            HIT = 80,       // HIT + n is the n-th emoji found
+            HIT = 80,       // HIT + n is the n-th emoji that goes with the word
             ALT = 100, WIN = 101, TERM = 102, NEXT = 103, HOME = 104, END = 105, PAGE_UP = 106, PAGE_DOWN = 107, INSERT = 108, DELETE = 109,
             F = 110,        // F + n is the n-th function key, 1 to 12
             FACT = 124,     // FACT + n is the n-th of the user's own details that fit this box

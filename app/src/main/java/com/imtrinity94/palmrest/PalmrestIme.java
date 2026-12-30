@@ -163,6 +163,7 @@ public final class PalmrestIme extends InputMethodService {
     private HandlerThread thinker;
     private Handler think;
     private final Handler main = new Handler(Looper.getMainLooper());
+    private boolean loading;            // it is being read
     private volatile int asked;                  // counts the questions, so that late answers are dropped
     private String done;                // the word just swiped or picked; the next one gets a space in front
     private boolean swiped;             // it was swiped, so Backspace removes all of it
@@ -193,20 +194,25 @@ public final class PalmrestIme extends InputMethodService {
     private void findTyping() {
         boolean slide = prefs.glide() && plainText();
         board.setTyping(slide);
-        if (!prefs.glide() && !prefs.suggest()) {
+        boolean list = prefs.glide() || prefs.suggest();
+        if (!list) words = null;
+        if (!list && !prefs.emojiWord()) {
             if (thinker != null) thinker.quit();
-            thinker = null; think = null; words = null;
+            thinker = null; think = null; loading = false;
             return;
         }
-        if (words != null || think != null) return;
-        thinker = new HandlerThread("words");
-        thinker.start();
-        think = new Handler(thinker.getLooper());
+        if (think == null) {
+            thinker = new HandlerThread("words");
+            thinker.start();
+            think = new Handler(thinker.getLooper());
+        }
+        if (!list || words != null || loading) return;
+        loading = true;
         think.post(new Runnable() { public void run() {
             Words w = null;
             try { w = new Words(getAssets().open("words.txt")); } catch (IOException ignored) { }
             final Words got = w;
-            main.post(new Runnable() { public void run() { if (think != null) { words = got; suggest(); } } });
+            main.post(new Runnable() { public void run() { loading = false; if (prefs.glide() || prefs.suggest()) { words = got; suggest(); } } });
         } });
     }
 
@@ -217,9 +223,26 @@ public final class PalmrestIme extends InputMethodService {
         if (board != null) { board.setNear(typed, emoji); board.setWords(w); }
     }
 
-    private static List<String> beside(String word) {
+    private static List<String> beside(String word, int max) {
         EmojiFind f = Emoji.find;
-        return f == null ? new ArrayList<String>() : f.beside(word, 3);
+        return f == null ? new ArrayList<String>() : f.beside(word, max);
+    }
+
+    /** The word just finished with a space or a full stop, or nothing. */
+    private static String finished(CharSequence b) {
+        int e = b.length();
+        if (e > 0 && b.charAt(e - 1) == ' ') e--;
+        for (int i = 0; i < 3 && e > 0 && ".,!?".indexOf(b.charAt(e - 1)) >= 0; i++) e--;
+        return e == b.length() ? "" : Words.unfinished(b.subSequence(0, e));
+    }
+
+    /** The emoji page, with emoji for the word before the cursor first. */
+    private void openEmoji(BoardView v) {
+        InputConnection ic = getCurrentInputConnection();
+        CharSequence b = ic == null || !prefs.emojiWord() || !prose() ? null : ic.getTextBeforeCursor(40, 0);
+        String w = b == null ? "" : Words.unfinished(b);
+        if (b != null && w.isEmpty()) w = finished(b);
+        v.openEmoji(w, w.isEmpty() ? new ArrayList<String>() : beside(w, 24));
     }
 
     /** True while the cursor is still right behind the word that was swiped or picked. */
@@ -232,7 +255,7 @@ public final class PalmrestIme extends InputMethodService {
     }
 
     private long wordAt;                // when a letter was last typed, swiped or deleted
-    private boolean quiet;              // the tools were put back in the middle of this word
+    private String quiet = "";           // the tools were put back at this word, so it gets nothing more
 
     /** The tools come back. */
     private void noWords() { asked++; offer(new ArrayList<String>()); }
@@ -243,22 +266,28 @@ public final class PalmrestIme extends InputMethodService {
         final int me = ++asked;
         final InputConnection ic = getCurrentInputConnection();
         boolean just = justDone(ic);
-        if (board.finding() || !plainText() || SystemClock.uptimeMillis() - wordAt > 1000) { noWords(); return; }
-        if (just) { if (quiet) noWords(); else offer(others, done, suggesting() ? beside(done) : new ArrayList<String>()); return; }
-        final Words w = words;
-        String typed = "";
-        if (ic != null && w != null && think != null && suggesting() && TextUtils.isEmpty(ic.getSelectedText(0))) {
-            CharSequence b = ic.getTextBeforeCursor(24, 0), a = ic.getTextAfterCursor(1, 0);
-            if (b != null && (TextUtils.isEmpty(a) || !Character.isLetterOrDigit(a.charAt(0)))) typed = Words.unfinished(b);
+        if (!plainText() || SystemClock.uptimeMillis() - wordAt > 1000) { noWords(); return; }
+        String cur = just ? done : "";
+        boolean typing = false;
+        if (!just && ic != null && prose() && TextUtils.isEmpty(ic.getSelectedText(0))) {
+            CharSequence b = ic.getTextBeforeCursor(40, 0), a = ic.getTextAfterCursor(1, 0);
+            if (b != null && (TextUtils.isEmpty(a) || !Character.isLetterOrDigit(a.charAt(0)))) {
+                cur = Words.unfinished(b);
+                typing = !cur.isEmpty();
+                if (!typing) cur = finished(b);
+            }
         }
-        if (typed.isEmpty()) quiet = false;
-        if (typed.isEmpty() || quiet) { noWords(); return; }
-        final String now = typed;
+        if (cur.isEmpty() || !quiet.isEmpty() && (cur.startsWith(quiet) || quiet.startsWith(cur))) { noWords(); return; }
+        quiet = "";
+        final List<String> ready = just ? others : new ArrayList<String>();
+        if (think == null) { offer(ready, cur, new ArrayList<String>()); return; }
+        final Words w = typing && suggesting() ? words : null;
+        final boolean emoji = prefs.emojiWord() && prose();
+        final String now = cur;
         think.post(new Runnable() { public void run() {
             if (me != asked) return;
-            final List<String> found = w.guess(now, 3);
-            final List<String> emoji = beside(now);
-            main.post(new Runnable() { public void run() { if (me == asked) offer(found, now, emoji); } });
+            final List<String> found = w == null ? ready : w.guess(now, 3), near = emoji ? beside(now, BoardLayout.NEAR_MOST) : new ArrayList<String>();
+            main.post(new Runnable() { public void run() { if (me == asked) offer(found, now, near); } });
         } });
     }
 
@@ -293,7 +322,7 @@ public final class PalmrestIme extends InputMethodService {
         boolean gap = !TextUtils.isEmpty(b) && !Character.isWhitespace(b.charAt(0)) && "([{\"'/-@#_\u201C\u2018".indexOf(b.charAt(0)) < 0;
         done = found.remove(0);
         others = found;
-        swiped = true; quiet = false;
+        swiped = true; quiet = "";
         ic.commitText(gap ? " " + done : done, 1);
         afterKey();
     }
@@ -449,7 +478,6 @@ public final class PalmrestIme extends InputMethodService {
             done = null;
             keepFact();
             hushed = false; draft = "";
-            board.endFind();
             findMode();
             int cls = type & InputType.TYPE_MASK_CLASS;
             board.lay.numbers = cls == InputType.TYPE_CLASS_NUMBER ? BoardLayout.NUMBER : cls == InputType.TYPE_CLASS_PHONE ? BoardLayout.PHONE
@@ -487,7 +515,6 @@ public final class PalmrestIme extends InputMethodService {
     @Override public void onWindowHidden() {
         super.onWindowHidden();
         shown = false;
-        if (board != null) board.endFind();
         keepFact();
         placeLow();
         PointerService s = PointerService.instance;
@@ -511,7 +538,7 @@ public final class PalmrestIme extends InputMethodService {
     }
 
     private void autoCaps() {
-        if (shift == 2 || shiftByHand || board == null || board.finding()) return;
+        if (shift == 2 || shiftByHand || board == null) return;
         InputConnection ic = getCurrentInputConnection();
         EditorInfo e = getCurrentInputEditorInfo();
         int caps = ic == null || e == null || term || e.inputType == InputType.TYPE_NULL ? 0 : ic.getCursorCapsMode(e.inputType);
@@ -754,39 +781,16 @@ public final class PalmrestIme extends InputMethodService {
         @Override public int altState() { return alt; }
         @Override public int winState() { return win; }
 
-        /** While the emoji search is open the keys belong to it, and nothing reaches the app. False for keys that work as always. */
-        private boolean findKey(int code) {
-            String q = view.asked();
-            switch (code) {
-                case Key.BACKSPACE: if (!q.isEmpty()) view.look(q.substring(0, q.length() - 1)); return true;
-                case Key.SPACE: if (!q.isEmpty() && !q.endsWith(" ") && q.length() < 40) view.look(q + " "); return true;
-                case Key.ENTER: if (q.isEmpty()) endFind(); else view.showAll(); return true;
-                case Key.FIND: return true;
-                case Key.FIND_X: endFind(); return true;
-                case Key.EMOJI: view.endFind(); view.setPage(BoardLayout.EMOJI); return true;
-                case Key.SHIFT: case Key.CAPS: case Key.SYMBOLS: case Key.MORE: case Key.ABC: case Key.GRID: return false;
-                case Key.HIDE: case Key.CLOSE: case Key.CLIPS: case Key.SETTINGS: case Key.PAD: case Key.TERM: case Key.MIC: endFind(); return false;
-            }
-            return true;          // arrows, Tab, Copy and the like would act on the app behind it
-        }
-
-        private void endFind() { view.endFind(); view.setPage(home(view)); autoCaps(); }
-
         @Override public void onHit(String e) {
-            if (view.finding()) { endFind(); onEmoji(e); return; }
             if (nowhere()) return;
             CharSequence b = getCurrentInputConnection().getTextBeforeCursor(1, 0);
             onEmoji(TextUtils.isEmpty(b) || Character.isWhitespace(b.charAt(0)) ? e : " " + e);
             done = null;
+            wordAt = 0;
             noWords();
         }
 
         @Override public void onText(String s) {
-            if (view.finding()) {
-                if (view.asked().length() < 40) view.look(view.asked() + s.toLowerCase(java.util.Locale.ENGLISH));
-                if (shift == 1) { shift = 0; shiftByHand = false; redraw(); }
-                return;
-            }
             typedAt = wordAt = SystemClock.uptimeMillis();
             if (nowhere()) return;
             typedHere = true;
@@ -798,15 +802,12 @@ public final class PalmrestIme extends InputMethodService {
 
         @Override public void onKey(int code) {
             long now = SystemClock.uptimeMillis();
-            if (view.finding() && findKey(code)) return;
-            if (code == Key.FIND) { shift = ctrl = alt = win = 0; shiftByHand = capsOnly = false; noWords(); view.startFind(); return; }
-            if (code == Key.FIND_X) { if (view.asked().isEmpty()) view.setPage(home(view)); else view.look(""); return; }
-            if (code == Key.GRID) { view.showAll(); noWords(); return; }
+            if (code == Key.GRID || code == Key.EMOJI && view.lay.page != BoardLayout.EMOJI) { openEmoji(view); noWords(); return; }
             if (code == Key.TOOLS) {
                 if (board != null && board.lay.facts > 0) { hushed = true; showFacts(); return; }
-                quiet = true; noWords(); return;
+                quiet = board == null ? "" : board.word(); noWords(); return;
             }
-            if (code == Key.BACKSPACE) wordAt = now;
+            if (code == Key.BACKSPACE || code == Key.SPACE) wordAt = now;
             else if (code != Key.SHIFT && code != Key.CAPS && code != Key.SPACE && code != Key.SYMBOLS && code != Key.MORE && code != Key.ABC) {
                 wordAt = 0;             // an arrow, for example, which must stay under the finger
                 noWords();
@@ -907,6 +908,10 @@ public final class PalmrestIme extends InputMethodService {
 
         @Override public void onEmoji(String s) {
             if (nowhere()) return;
+            if (view.lay.page == BoardLayout.EMOJI && !view.asked().isEmpty()) {      // picked for the word right before it
+                CharSequence b = getCurrentInputConnection().getTextBeforeCursor(1, 0);
+                if (!TextUtils.isEmpty(b) && Character.isLetter(b.charAt(0))) s = " " + s;
+            }
             getCurrentInputConnection().commitText(s, 1);
             prefs.usedEmoji(s.trim());          // the Recent row changes the next time the page opens, not under the finger
             afterKey();
@@ -914,12 +919,6 @@ public final class PalmrestIme extends InputMethodService {
 
         @Override public void onWord(int n) { if (!nowhere()) { pick(n); afterKey(); } }
         @Override public void onGlide(Glide g) { typedAt = wordAt = SystemClock.uptimeMillis(); typedHere = true;
-            if (view.finding()) {
-                List<String> l = words == null ? new ArrayList<String>() : g.words(words, 1);
-                String q = view.asked();
-                if (!l.isEmpty()) view.look((q.isEmpty() || q.endsWith(" ") ? q : q + " ") + l.get(0).toLowerCase(java.util.Locale.ENGLISH));
-                return;
-            }
             if (!nowhere()) write(g); }
         @Override public void onFact(int n) { if (!nowhere()) { pickFact(n); afterKey(); } }
 
@@ -941,7 +940,6 @@ public final class PalmrestIme extends InputMethodService {
         }
 
         @Override public void onCursor(int arrow) {
-            if (view.finding()) return;
             // Up from the very start or down from the very end would jump out of the box. arrow() sees to left and right.
             InputConnection ic = getCurrentInputConnection();
             if (ic != null && !raw() && !term && TextUtils.isEmpty(ic.getSelectedText(0))) {

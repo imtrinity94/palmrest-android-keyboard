@@ -33,7 +33,7 @@ final class EmojiGrid {
 
     boolean ready() { return built; }
 
-    /** found takes the place of the recent ones while there is something to look for. */
+    /** found are the ones for the word asked, which come before the recent ones. */
     void build(float l, float t, float r, float b, List<String> recent, String asked, List<String> found) {
         this.l = l; this.t = t; this.r = r; this.b = b;
         tones = null;
@@ -43,12 +43,12 @@ final class EmojiGrid {
         cols = Math.max(6, (int) ((r - l) / (44 * d)));
         cell = (r - l) / cols;
         float y = 0, h = Math.min(cell, 46 * d);
-        for (int c = 0; c < CATS; c++) {
-            start[c] = y;
-            List<String> list = c == 0 ? asked.isEmpty() ? recent : found : c <= Emoji.groups.size() ? Emoji.groups.get(c - 1) : new ArrayList<String>();
-            if (list.isEmpty() && (c > 0 || asked.isEmpty())) continue;
+        for (int c = asked.isEmpty() ? 0 : -1; c < CATS; c++) {
+            if (c >= 0) start[c] = y;
+            List<String> list = c < 0 ? found : c == 0 ? recent : c <= Emoji.groups.size() ? Emoji.groups.get(c - 1) : new ArrayList<String>();
+            if (list.isEmpty()) continue;
             Row head = new Row();
-            head.head = c > 0 || asked.isEmpty() ? NAMES[c] : (list.isEmpty() ? "No emoji for \u201C" : "Matches for \u201C") + asked + "\u201D"; head.y = y; head.h = 24 * d;
+            head.head = c >= 0 ? NAMES[c] : "For \u201C" + asked + "\u201D"; head.y = y; head.h = 24 * d;
             rows.add(head);
             y += head.h;
             for (int i = 0; i < list.size(); i += cols) {
