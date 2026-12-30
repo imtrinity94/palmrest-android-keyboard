@@ -60,10 +60,10 @@ now() { sleep 1; shot "$1"; log "$1"; }
 clip() { adb shell am start -n com.example.boxes.form/com.example.boxes.Box --es k message >/dev/null; }
 look() { adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 4; for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do [ -n "$(where "$1")" ] && break; adb shell input swipe 300 1500 300 700 400; sleep 1; done; sleep 1; tap "$1"; }
 size 1080x2520; sleep 6; new message
-heard() { echo "$1: $(adb logcat -d -s SND:* | grep -v beginning | sed 's/.*SND *: //' | tr '\n' ';')" >> shots/said.txt; adb logcat -c; }
+heard() { echo "$1: $(adb logcat -d -s SND:* | grep -v beginning | sed 's/.*SND *: //' | tr '\n' ';') typed $(adb logcat -d -s BOX:* | tail -1 | sed 's/.*BOX *: //') mode $(adb shell cmd audio get-ringer-mode 2>&1 | head -1)" >> shots/said.txt; adb logcat -c; }
 keys() { for n in 1 2 3 4; do adb shell input tap 645 2032; done; adb shell input tap 680 2315; adb shell input tap 995 2165; }
-adb logcat -c; keys; adb shell input tap 1010 2315; heard "normal, h h h h space backspace enter"
-adb shell cmd audio set-ringer-mode VIBRATE; keys; heard vibrate; adb shell cmd audio set-ringer-mode SILENT; keys; heard silent; adb shell cmd audio set-ringer-mode NORMAL; keys; heard "normal again"
+adb logcat -c; keys; heard "normal, h h h h space backspace enter"
+adb shell cmd audio set-ringer-mode VIBRATE; keys; heard vibrate; adb shell cmd audio set-ringer-mode SILENT; keys; heard silent; adb shell cmd audio set-ringer-mode NORMAL; sleep 1; keys; heard "normal again"
 look "Sound on key press"; shot s2-settings; new message; adb logcat -c; keys; heard "switched off"
 adb logcat -d -b crash > shots/crash.txt; adb logcat -d | grep -iE 'inline' | tail -40 > shots/inline.txt
 exit 0
