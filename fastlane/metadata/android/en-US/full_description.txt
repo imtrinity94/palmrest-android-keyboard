@@ -24,7 +24,9 @@ ALSO
 • Word suggestions and swipe typing in English, if you switch them on. They work without internet
 • Your name, email or phone number offered in forms, if you switch it on
 • Slide from the space bar to move the cursor through your text
-• Arrow keys, emoji with skin tones, and a list of things you copied
+• Type a word and matching emoji appear, ready to tap
+• Arrow keys, every emoji with skin tones, and a list of things you copied
+• Four extra fonts for the keys, and a soft key sound you can switch off
 • Five heights, set separately for the small and the large screen
 • Auto, Light, Dark, AMOLED dark and Graphite themes
 

@@ -36,7 +36,9 @@ ALSO
 • Word suggestions and swipe typing in English, if you switch them on. They work without internet
 • Your name, email or phone number offered in forms, if you switch it on
 • Slide from the space bar to move the cursor through your text
-• Arrow keys, emoji with skin tones, and a list of things you copied
+• Type a word and matching emoji appear, ready to tap
+• Arrow keys, every emoji with skin tones, and a list of things you copied
+• Four extra fonts for the keys, and a soft key sound you can switch off
 • Five heights, set separately for the small and the large screen
 • Auto, Light, Dark, AMOLED dark and Graphite themes
 
@@ -54,14 +56,12 @@ GOOD TO KNOW
 
 ## What's new (500 at most)
 
-Everything since 0.19.0:
-• Slide from the space bar to move the cursor
-• Word suggestions and swipe typing in English, off until you switch them on
-• Cut, Copy and Paste side by side on big screens
-• Resize the small trackpad, down to just Back and Keys
-• Hold the emoji key to change keyboards
-
-Fixed: the settings no longer open by accident while you type.
+New since 0.23.2:
+• Type a word and matching emoji appear on the keyboard, ready to tap
+• Four new fonts for the keys
+• A soft sound when you press a key. You can switch it off in the settings
+• Optional: your name, email or phone number offered in forms. It is off until you switch it on, and stays on your phone
+• One-time codes from your phone's autofill show right above the keys, on Android 11 and later
 
 ## Store settings
 
