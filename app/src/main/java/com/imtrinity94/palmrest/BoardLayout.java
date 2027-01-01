@@ -9,7 +9,7 @@ final class BoardLayout {
     static final int NUMBER = 1, PHONE = 2, DATE = 3;   // kinds of boxes that only take numbers
     static final int LEFT = 0, MIDDLE = 1, RIGHT = 2;
     static final float MIN_MID = 0.22f, MAX_MID = 0.40f, LEFT_UNITS = 5.75f, RIGHT_UNITS = 6, UNITS = 11;
-    static final float LOW_MIN_DP = 36, LOW_SIDE_DP = 80, WIDE_DP = 560, STRIP_DP = 44, TOP_DP = 38, TOOL_DP = 72, NUM_DP = 104, MIN_RATIO = 0.24f, MAX_RATIO = 0.50f;
+    static final float LOW_MIN_DP = 36, LOW_SIDE_DP = 80, WIDE_DP = 560, STRIP_DP = 44, TOP_DP = 38, TOOL_DP = 72, BAR_DP = 40, NUM_DP = 104, MIN_RATIO = 0.24f, MAX_RATIO = 0.50f;
 
     private static final String DIGITS = "1234567890";
     private static final String[] ABC = {"qwertyuiop", "asdfghjkl", "zxcvbnm"};
@@ -28,6 +28,8 @@ final class BoardLayout {
     boolean sizeRight;        // its resize corner is beside the close button, as the pad stands on the left
     boolean padOpen, panel, floating; // floating: the whole keyboard shown without a text box
     float ratio = 0.36f, midRatio = 0.30f;
+    boolean blocked;          // the pointer has no accessibility access, so an unfolded pad would be no use
+    boolean notice;           // the top row says why the trackpad is off
     boolean strip;            // offer the newest copied thing above the keys
     int facts;                // the user's own details that fit this box, up to 3. They take the place of the tools row too
     int wordCount;            // suggested words right now, up to 3. While there are any, they take the place of the tools row
@@ -40,6 +42,8 @@ final class BoardLayout {
     // out
     final List<List<Key>> rows = new ArrayList<List<Key>>();
     boolean wide, hasPad;
+    boolean bar;                    // a thin bar stands where the pad would be, and the keys have the rest
+    float barL, barT, barR, barB;
     boolean pc;                     // the PC layout is showing, where Shift types the small character on a key
     private float leftUnits, rightUnits;
     private float gapX, gapY;       // half the room between keys
@@ -57,7 +61,8 @@ final class BoardLayout {
         rows.clear();
         float d = density, pad = 5 * d;
         wide = !panel && width >= WIDE_DP * d;
-        hasPad = panel || wide || padOpen;
+        bar = wide && blocked;
+        hasPad = panel || (wide ? !bar : padOpen);
         pc = term && wide;
         if (pc && (page == SYMBOLS || page == MORE)) page = LETTERS;   // everything is on one page there
         leftUnits = pc ? 7 : LEFT_UNITS; rightUnits = pc ? 9 : RIGHT_UNITS;
@@ -65,7 +70,7 @@ final class BoardLayout {
         gapX = (wide || panel ? 2.5f : NARROW_GAP_DP) * d; gapY = 3 * d;
         divL = divR = div2L = div2R = -1;
         // Emoji, copied things and the number pad need one area, so there the pad waits on the right.
-        split = wide && pos == MIDDLE && page != EMOJI && page != CLIPS && page != NUMS;
+        split = hasPad && wide && pos == MIDDLE && page != EMOJI && page != CLIPS && page != NUMS;
         float top = 6 * d, bottom = height - (low > 0 ? low + 2 * d : 6 * d);
         boolean lowRow = hasLowRow();
 
@@ -73,7 +78,12 @@ final class BoardLayout {
             setPad(pad, top, width - pad, bottom, true);
             return;
         }
-        if (wide) {
+        if (bar) {
+            boolean left = pos == LEFT;
+            barT = top; barB = bottom;
+            barL = left ? pad : width - pad - BAR_DP * d; barR = barL + BAR_DP * d;
+            if (left) keysL = barR + 4 * d; else keysR = barL - 4 * d;
+        } else if (wide) {
             float w = Math.max(MIN_RATIO, Math.min(MAX_RATIO, ratio)) * width, gap = 14 * d;
             if (split) {
                 w = Math.max(MIN_MID, Math.min(MAX_MID, midRatio)) * width;
@@ -337,6 +347,14 @@ final class BoardLayout {
 
     private void addTopRow(float t, float b) {
         List<Key> r = new ArrayList<Key>();
+        if (bar && notice) {
+            r.add(new Key(Key.OFF_TEXT, "", null, 6));
+            r.add(new Key(Key.TURN_ON, "Turn on", null, 1.3f));
+            r.add(new Key(Key.OFF_X, "", null, .7f));
+            r.get(2).tool = true;
+            place(r, t, b, 0);
+            return;
+        }
         if (factsOn()) {
             factKeys(r);
             for (Key k : r) k.tool = true;
@@ -541,7 +559,9 @@ final class BoardLayout {
 
     boolean inPad(float x, float y) { return hasPad && x >= padL && x <= padR && y >= padT && y <= padB; }
 
-    boolean inDivider(float x, float y) { return wide && y <= padB && (x >= divL - 4 * density && x <= divR + 4 * density
+    boolean inBar(float x, float y) { return bar && y >= barT && y <= barB && (pos == LEFT ? x <= barR + 2 * density : x >= barL - 2 * density); }
+
+    boolean inDivider(float x, float y) { return wide && hasPad && y <= padB && (x >= divL - 4 * density && x <= divR + 4 * density
             || split && x >= div2L - 4 * density && x <= div2R + 4 * density); }
 
     /** The nearest key, so there are no dead gaps between keys. */

@@ -69,7 +69,7 @@ public final class PointerService extends AccessibilityService {
         instance = this;
         wm = (WindowManager) getSystemService(Context.WINDOW_SERVICE);
         measure();
-        PalmrestIme.refresh();
+        PalmrestIme.restyle(); PalmrestIme.refresh();
         imeUp = PalmrestIme.visible();
         IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
         f.addAction(Intent.ACTION_USER_PRESENT);
@@ -91,7 +91,7 @@ public final class PointerService extends AccessibilityService {
         removePanel();
         removeButton();
         removeLow();
-        PalmrestIme.refresh();
+        PalmrestIme.restyle(); PalmrestIme.refresh();
     }
 
     @Override public void onAccessibilityEvent(AccessibilityEvent e) { }

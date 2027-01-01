@@ -61,13 +61,15 @@ clip() { adb shell am start -n com.example.boxes.form/com.example.boxes.Box --es
 look() { adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 4; for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do [ -n "$(where "$1")" ] && break; adb shell input swipe 300 1500 300 700 400; sleep 1; done; sleep 1; tap "$1"; }
 t() { while [ $# -gt 1 ]; do adb shell input tap $1 $2; shift 2; sleep .15; done; sleep .5; }
 BIRTH="646 2172 806 1890 378 1890 485 1890 645 2032"; UBIRTH="686 1640 930 1380 437 1380 562 1380 756 1510"; HAPPY="645 2032 110 2032 1020 1890 1020 1890 592 1890"
-DAY="378 2032 110 2032 592 1890"
-size 1080x2520; sleep 6; new message; t $BIRTH; now a1-typing-no-words; t $DAY; now a2-whole; t 680 2315; now a3-finished
-t 180 1638; now a4-picked; t 645 2032; now a5-next-letter
-new message; t $BIRTH $DAY; t 60 1638; now b1-closed; t 680 2315; now b2-still-closed; t $BIRTH; now b2b-same-word; t 680 2315 $HAPPY; now b3-other-word
-new message; t $BIRTH $DAY 680 2315; t 186 2315; now c1-emoji-key; t 60 1810; now c2-picked-on-page
-new message; t $BIRTH $DAY; t 1013 1638; now c3-grid; t 60 1810; now c4-picked
-new message; t 186 2315; now c5-no-word
-new password; t $BIRTH; now c6-password
+off() { adb shell settings delete secure enabled_accessibility_services >/dev/null; sleep 3; }
+on() { adb shell settings put secure enabled_accessibility_services $P/$P.PointerService; adb shell settings put secure accessibility_enabled 1; sleep 4; }
+app() { echo "$1: $(adb shell dumpsys activity activities | grep -m1 -oE 'topResumedActivity=.*' | grep -oE '[a-z.0-9]+/[A-Za-z.0-9]+')" | tee -a shots/said.txt; }
+size 2184x1968; sleep 6; new message; now d0-on
+off; now d1-turned-off; t 663 1374 1406 1374; now d2-typed-ri
+t 2118 1454; now d3-bar-tapped; t 1034 1633; now d4-typed-b
+t 2118 1454 1966 1131; now d5-closed-with-x; t 1691 1131; now d6-small-pad-key; t 1711 1131; sleep 3; shot d7-turn-on; app d7-turn-on
+new message; now e1-off; on; now e2-turned-on; t 1785 1210; t 1785 1210; now e3-moved; off; now e4-off-again
+adb shell cmd uimode night no; sleep 3; new message; now f1-light; t 66 1454; now f2-light-tapped; t 2118 1454; now f3-light-tapped-right; adb shell cmd uimode night yes; sleep 2
+size 1080x2520; sleep 5; new message; now g1-folded-off
 adb logcat -d -b crash > shots/crash.txt
 exit 0
