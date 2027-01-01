@@ -78,7 +78,7 @@ final class BoardView extends View {
         }
     }
 
-    private static final int FREE = 0, KEY = 1, PAD = 2, BUTTON = 3, GRIP = 4, DIVIDER = 5, SETUP = 6, BACK = 7, CLOSE = 8, KEYS = 9, STRIP = 10, EMO = 11, GLIDE = 12, SIZE = 13;
+    private static final int FREE = 0, KEY = 1, PAD = 2, BUTTON = 3, GRIP = 4, DIVIDER = 5, SETUP = 6, BACK = 7, CLOSE = 8, KEYS = 9, STRIP = 10, EMO = 11, GLIDE = 12, SIZE = 13, BAR = 14;
     private static final int MAX = 12;
 
     final BoardLayout lay = new BoardLayout();
@@ -432,6 +432,8 @@ final class BoardView extends View {
 
     void relayout() {
         lay.width = getWidth(); lay.height = getHeight() - foot;
+        lay.blocked = !lay.panel && !host.pointerReady();
+        if (!lay.blocked) lay.notice = false;
         hover = null;
         if (lay.width > 0) { lay.build(); buildEmoji(); }
         if (placed != null) post(placed);
@@ -535,7 +537,7 @@ final class BoardView extends View {
             p.setTypeface(normal); p.setTextAlign(Paint.Align.CENTER); p.setTextSize(15 * d); p.setColor(col.dim);
             c.drawText("What you copy will show up here", (lay.keysL + lay.keysR) / 2, getHeight() * .48f, p);
         }
-        if (lay.wide) {
+        if (lay.wide && lay.hasPad) {
             p.setColor(has(DIVIDER) ? col.text : col.line);
             float x = (lay.divL + lay.divR) / 2, y = (lay.padT + lay.padB) / 2;
             round(c, x - 2 * d, y - 22 * d, x + 2 * d, y + 22 * d, 2 * d);
@@ -545,8 +547,73 @@ final class BoardView extends View {
             }
         }
         if (lay.hasPad) drawPad(c);
+        if (lay.bar) drawBar(c);
         if (has(GLIDE)) drawTrail(c);
         if (sliding()) drawShade(c);
+    }
+
+    /** Amber, dark enough to read on the light theme. */
+    private int amber() { return col.lightBar ? 0xFF8A5200 : 0xFFF2B84B; }
+
+    private void drawOff(Canvas c, float x, float y, float s, int behind) {
+        p.setColor(amber());
+        Icons.draw(c, p, Key.PAD, x, y, s, false);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        p.setColor(behind); p.setStrokeWidth(s * .55f);
+        c.drawLine(x - s * 1.1f, y + s * 1.1f, x + s * 1.1f, y - s * 1.1f, p);
+        p.setColor(amber()); p.setStrokeWidth(s * .2f);
+        c.drawLine(x - s * 1.1f, y + s * 1.1f, x + s * 1.1f, y - s * 1.1f, p);
+        p.setStrokeCap(Paint.Cap.BUTT);
+    }
+
+    /** Stands where the pad would be while the pointer has no accessibility access. */
+    private void drawBar(Canvas c) {
+        float x = (lay.barL + lay.barR) / 2, y = (lay.barT + lay.barB) / 2;
+        int back = has(BAR) ? col.pressed : col.pad;
+        p.setColor(amber() & 0xFFFFFF | 0x99000000);
+        round(c, lay.barL, lay.barT, lay.barR, lay.barB, 12 * d);
+        p.setColor(0xFF000000 | back);
+        round(c, lay.barL + d, lay.barT + d, lay.barR - d, lay.barB - d, 11 * d);
+        p.setTypeface(medium); p.setTextAlign(Paint.Align.LEFT); p.setTextSize(13 * d);
+        String s = "Trackpad off";
+        float w = p.measureText(s), room = lay.barB - lay.barT - 46 * d;
+        if (w > room) { p.setTextSize(13 * d * room / w); w = room; }
+        float top = y - (w + 28 * d) / 2;
+        drawOff(c, x, top + 9 * d, 8 * d, 0xFF000000 | back);
+        p.setColor(amber());
+        c.save();
+        c.rotate(90, x, top + 28 * d);
+        c.drawText(s, x, top + 28 * d - (p.ascent() + p.descent()) / 2, p);
+        c.restore();
+    }
+
+    /** Says why the trackpad is off, in the top row, until the next key. */
+    private void notice(boolean on) {
+        if (lay.notice == on) return;
+        lay.notice = on;
+        relayout();
+    }
+
+    private void drawNotice(Canvas c, Key k, boolean down) {
+        p.setTypeface(k.code == Key.TURN_ON ? medium : normal);
+        float y = (k.t + k.b) / 2;
+        if (k.code == Key.TURN_ON) {
+            p.setColor(down ? col.pressed : amber());
+            round(c, k.l, k.t, k.r, k.b, (k.b - k.t) / 2);
+            p.setColor(down ? col.text : col.lightBar ? 0xFFFFFFFF : 0xFF16171A);
+            p.setTextAlign(Paint.Align.CENTER); p.setTextSize(13 * d);
+            c.drawText(k.text, (k.l + k.r) / 2, y - (p.ascent() + p.descent()) / 2, p);
+            return;
+        }
+        p.setColor(col.fn);
+        round(c, k.l, k.t, k.r, k.b, (k.b - k.t) / 2);
+        drawOff(c, k.l + 20 * d, y, 7.5f * d, 0xFF000000 | col.fn);
+        p.setColor(col.text);
+        p.setTextAlign(Paint.Align.LEFT); p.setTextSize(14 * d);
+        String s = "Trackpad is off. It needs accessibility access.";
+        float w = p.measureText(s), fit = k.r - k.l - 52 * d;
+        if (w > fit) p.setTextSize(14 * d * fit / w);
+        c.drawText(s, k.l + 38 * d, y - (p.ascent() + p.descent()) / 2, p);
     }
 
     /** The strip at the right edge of the pad, which scrolls. */
@@ -612,6 +679,7 @@ final class BoardView extends View {
         if (k.word()) { drawWord(c, k, down); return; }
         if (k.fact()) { drawFact(c, k, down); return; }
         if (k.hit()) { drawHit(c, k, down); return; }
+        if (k.code == Key.OFF_TEXT || k.code == Key.TURN_ON) { drawNotice(c, k, down); return; }
         int state = k.code == Key.SHIFT ? host.shiftState() : k.code == Key.CAPS ? (host.shiftState() == 2 ? 2 : 0) : k.code == Key.CTRL ? host.ctrlState()
                 : k.code == Key.ALT ? host.altState() : k.code == Key.WIN ? host.winState()
                 : k.code == Key.PAD && lay.padOpen || k.code == Key.TERM && lay.term ? 1 : 0;
@@ -845,6 +913,7 @@ final class BoardView extends View {
             return;
         }
         if (emojiPage() && emoji.inside(x, y)) { if (!has(EMO)) emoPress(id, x, y, t); invalidate(); return; }
+        if (lay.inBar(x, y)) { target[id] = BAR; buzz(); invalidate(); return; }
         if (lay.inDivider(x, y)) { if (!has(DIVIDER)) target[id] = DIVIDER; invalidate(); return; }
         final Key k = lay.keyAt(x, y);
         if (k == null) return;
@@ -853,7 +922,7 @@ final class BoardView extends View {
         for (int n = 0; n < MAX; n++) if (target[n] == KEY && !used[n]) { fire(keys[n]); used[n] = true; stop(n); }
         // Firing can change the page, so look the key up again.
         final Key now = lay.keyAt(x, y);
-        if (now == null || now.code == Key.GAP) return;
+        if (now == null || now.code == Key.GAP || now.code == Key.OFF_TEXT) return;
         target[id] = KEY; keys[id] = now; startX[id] = x; startY[id] = y; slides[id] = false;
         if (letter(now)) glideFrom(x, y);
         buzz();
@@ -893,6 +962,7 @@ final class BoardView extends View {
             else if (was == SIZE) host.onSizePad(2, 0, 0);
             else if (was == DIVIDER) host.onRatio(lay.split, lay.split ? lay.midRatio : lay.ratio);
             else if (was == SETUP) host.openSetup();
+            else if (was == BAR) { if (lay.inBar(x, y)) notice(!lay.notice); }
             else if (was == CLOSE) host.onClose();
             else if (was == BACK) host.onBack();
             else if (was == KEYS) host.onKeys();
@@ -929,6 +999,10 @@ final class BoardView extends View {
     }
 
     private void fire(Key k) {
+        if (k.code == Key.HIDE && lay.bar) { notice(true); return; }      // just the trackpad, please, but there is none
+        notice(false);
+        if (k.code == Key.OFF_X) return;
+        if (k.code == Key.TURN_ON) { host.openSetup(); return; }
         if (k.code == Key.TEXT) host.onText(typed(k));
         else if (k.code == Key.NEXT) turn(1);
         else if (k.category()) { removeCallbacks(glide); emoSpeed = 0; emoji.jump(k.code - Key.CAT); }

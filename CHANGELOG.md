@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.29.0 (2027-01-01)
+
+- Unfolded, without accessibility access, the trackpad no longer takes a third of the keyboard. The keys use that room, and a thin "Trackpad off" bar stands at the side.
+- Tap the bar to see why the trackpad is off. "Turn on" opens the setup. The trackpad returns to its place as soon as access is on.
+
 ## 0.28.0 (2026-12-30)
 
 - Emoji for what you type: type a word in your message, such as birthday or rain, and matching emoji appear on the keyboard. They stay when you finish the word, until you start the next one. Tap one to put it after the word.

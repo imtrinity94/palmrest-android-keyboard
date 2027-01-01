@@ -8,6 +8,7 @@ final class Key {
             CLIPS = 23, CLEAR = 24, OLDER = 25, CAPS = 26, CUT = 27, SETTINGS = 28,
             CLOSE = 29,     // hides the keyboard altogether; HIDE leaves the small trackpad
             CARD = 30, CHIP = 50, CHIP_X = 51, GAP = 52, UP_SMALL = 53,
+            OFF_TEXT = 54, TURN_ON = 55, OFF_X = 57,    // why the trackpad is off, and what to do about it
             GRID = 56,      // the emoji page, with the ones for this word first
             CAT = 60,       // CAT + n jumps to the n-th emoji category // CARD + n is the n-th copied thing on the page
             HIT = 80,       // HIT + n is the n-th emoji that goes with the word

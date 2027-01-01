@@ -87,7 +87,7 @@ final class Icons {
                     c.drawRoundRect(box, s * .1f, s * .1f, p);
                 }
                 break;
-            case Key.CHIP_X:
+            case Key.CHIP_X: case Key.OFF_X:
             case Key.TOOLS:
                 c.drawLine(x - s * .6f, y - s * .6f, x + s * .6f, y + s * .6f, p);
                 c.drawLine(x - s * .6f, y + s * .6f, x + s * .6f, y - s * .6f, p);

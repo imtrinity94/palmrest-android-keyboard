@@ -85,7 +85,7 @@ It needs Android 9 or later. The trackpad sits beside the keys on any screen at 
 ## Install
 
 1. Download the APK from [Releases](../../releases/latest), install it and open Palmrest.
-2. Do the three steps on its screen: turn on the keyboard, choose it, turn on the pointer in Accessibility.
+2. Do the three steps on its screen: turn on the keyboard, choose it, turn on the pointer in Accessibility. You can skip the pointer: unfolded, the keys then use the trackpad's room, and a thin "Trackpad off" bar takes you back to the setup.
 3. If Palmrest pointer is grey, tap it once so Android shows its message. Then open App info for Palmrest, tap the three dots, choose Allow restricted settings, and turn the pointer on.
 
 ## On the pad
