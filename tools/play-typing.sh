@@ -57,7 +57,7 @@ run() { S=$1; HK=$2; T=$3
   page $T; pad; field; adb shell input keyevent 26; sleep 3; adb shell input keyevent 224; sleep 2; adb shell wm dismiss-keyguard; sleep 3; is "15 after the screen was off" no no
   page $T; field; back; is "16 later, no pad" no no; }
 for a in form fill; do adb install boxes/build/outputs/apk/$a/debug/boxes-$a-debug.apk; done
-new() { adb shell am start -f 0x10008000 -n com.example.boxes.form/com.example.boxes.Box --es k $1 >/dev/null; sleep 4; }
+new() { adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10008000 -n com.example.boxes.form/com.example.boxes.Box --es k $1 >/dev/null; sleep 4; }
 log() { echo "$1: $(adb logcat -d -s BOX:* | grep -v beginning | tail -${2:-1} | sed 's/.*BOX *: //' | tr '\n' ';')" | tee -a shots/said.txt; }
 now() { sleep 1; shot "$1"; log "$1"; }
 clip() { adb shell am start -n com.example.boxes.form/com.example.boxes.Box --es k message >/dev/null; }
@@ -90,13 +90,12 @@ float() { N=$1
   k c8; see $N-8-emoji; k c7; k c21; see $N-9-pad; k c21
   adb shell input tap $(bar close); see $N-a-closed; start message; see $N-b-again; adb shell input tap $(bar dock); see $N-c-docked; k h i; see $N-d-typed
 }
-beside() { N=$1; KIND=$2; start $KIND; see $N-0-start; k c58 c9; sleep 5; see $N-1-split; wins $N; k h i t; see $N-2-typed
+beside() { N=$1; KIND=$2; start $KIND; see $N-0-start; k c58 c9; sleep 7; see $N-1-split; wins $N; k h i t; see $N-2-typed
   set -- $(key pad); adb shell input swipe $1 $2 $(($1-100)) $(($2+60)) 400; sleep 1; adb shell input tap $1 $2; see $N-3-click; k h i; see $N-4-typed
+  [ $N = tall ] && { adb shell input swipe 984 1092 984 1350 900; see $N-4b-divider; k t; see $N-4c-typed; adb shell input swipe 984 1350 984 800 900; see $N-4d-divider; k h; see $N-4e-typed; }
   k c29; sleep 2; see $N-5-closed; start $KIND; k t; see $N-6-after; }
-size 1968x2184; sleep 7
-for w in 300 1400 2600 4000; do adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null; sleep 1; start message; adb logcat -c
-  adb shell am start -n $P/.SplitActivity --es app com.example.boxes.form --ei settle $w >/dev/null
-  for n in 1 2 3 4 5 6; do adb exec-out screencap -p > shots/w$w-$n.png; sleep .8; done; sleep 2; shot w$w-7
-  adb logcat -d | grep -E 'SPLIT|adjacent|Adjacent|START u0|logEnter|logExit|BOX' | cut -c1-230 > shots/log-$w.txt; done
-adb logcat -d -b crash > shots/crash.txt
+size 1968x2184; sleep 7; beside tall message; beside tallraw raw
+size 2184x1968; sleep 7; beside side message
+size 1080x2520; sleep 7; beside foldsplit message
+adb logcat -d -b crash > shots/crash.txt; adb logcat -d | grep -E 'SPLIT|djacent|START u0|logEnter|logExit|Toast' > shots/split.txt
 exit 0

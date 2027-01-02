@@ -17,7 +17,7 @@ public final class SplitActivity extends Activity {
     static final String APP = "app";
     private static final int NEXT_TO = 0x1000;      // Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT
 
-    private static final int SETTLE_MS = 1400;      // for a second after a split starts, Android does not listen to "beside"
+    private static final int SETTLE_MS = 2000;      // for more than a second after a split starts, Android does not listen to "beside"
 
     private final Handler main = new Handler();
     private long since;
@@ -41,7 +41,7 @@ public final class SplitActivity extends Activity {
         boolean there = SideActivity.now != null && SideActivity.split(SideActivity.now);
         if (!there && SystemClock.uptimeMillis() - since < 2500) { main.postDelayed(this, 100); return; }
         if (!there) { sorry(); return; }
-        android.util.Log.i("SPLIT", "split seen"); main.postDelayed(app, getIntent().getIntExtra("settle", SETTLE_MS));
+        main.postDelayed(app, SETTLE_MS);
     } };
 
     private final Runnable app = new Runnable() { public void run() {
@@ -50,7 +50,6 @@ public final class SplitActivity extends Activity {
         SideActivity keys = SideActivity.now;
         if (i == null || keys == null) { sorry(); return; }
         // Asked for by the lower half, "beside" means the upper one. Started from here, the app would take the whole screen.
-        android.util.Log.i("SPLIT", "starting app");
         try { keys.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | NEXT_TO)); } catch (RuntimeException e) { sorry(); return; }
         main.postDelayed(new Runnable() { public void run() {
             if (SideActivity.now == null || !SideActivity.split(SideActivity.now)) sorry(); else finish();
@@ -58,7 +57,6 @@ public final class SplitActivity extends Activity {
     } };
 
     private void sorry() {
-        android.util.Log.i("SPLIT", "sorry");
         Toast.makeText(getApplicationContext(), "This app could not share the screen", Toast.LENGTH_LONG).show();
         finish();
     }

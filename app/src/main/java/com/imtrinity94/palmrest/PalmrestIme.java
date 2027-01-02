@@ -411,6 +411,10 @@ public final class PalmrestIme extends InputMethodService {
     private void splitScreen() {
         EditorInfo e = getCurrentInputEditorInfo();
         if (e == null || e.packageName == null) return;
+        if (getPackageManager().getLaunchIntentForPackage(e.packageName) == null) {      // not an app that can be opened again in its half
+            Toast.makeText(this, "This app could not share the screen", Toast.LENGTH_SHORT).show();
+            return;
+        }
         startActivity(new Intent(this, SplitActivity.class).putExtra(SplitActivity.APP, e.packageName)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
     }
