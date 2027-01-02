@@ -41,7 +41,7 @@ public final class SplitActivity extends Activity {
         boolean there = SideActivity.now != null && SideActivity.split(SideActivity.now);
         if (!there && SystemClock.uptimeMillis() - since < 2500) { main.postDelayed(this, 100); return; }
         if (!there) { sorry(); return; }
-        main.postDelayed(app, SETTLE_MS);
+        android.util.Log.i("SPLIT", "split seen"); main.postDelayed(app, getIntent().getIntExtra("settle", SETTLE_MS));
     } };
 
     private final Runnable app = new Runnable() { public void run() {
@@ -50,6 +50,7 @@ public final class SplitActivity extends Activity {
         SideActivity keys = SideActivity.now;
         if (i == null || keys == null) { sorry(); return; }
         // Asked for by the lower half, "beside" means the upper one. Started from here, the app would take the whole screen.
+        android.util.Log.i("SPLIT", "starting app");
         try { keys.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | NEXT_TO)); } catch (RuntimeException e) { sorry(); return; }
         main.postDelayed(new Runnable() { public void run() {
             if (SideActivity.now == null || !SideActivity.split(SideActivity.now)) sorry(); else finish();
@@ -57,6 +58,7 @@ public final class SplitActivity extends Activity {
     } };
 
     private void sorry() {
+        android.util.Log.i("SPLIT", "sorry");
         Toast.makeText(getApplicationContext(), "This app could not share the screen", Toast.LENGTH_LONG).show();
         finish();
     }

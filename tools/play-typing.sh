@@ -93,8 +93,10 @@ float() { N=$1
 beside() { N=$1; KIND=$2; start $KIND; see $N-0-start; k c58 c9; sleep 5; see $N-1-split; wins $N; k h i t; see $N-2-typed
   set -- $(key pad); adb shell input swipe $1 $2 $(($1-100)) $(($2+60)) 400; sleep 1; adb shell input tap $1 $2; see $N-3-click; k h i; see $N-4-typed
   k c29; sleep 2; see $N-5-closed; start $KIND; k t; see $N-6-after; }
-size 1968x2184; sleep 7; beside tall message; beside tallraw raw
-size 2184x1968; sleep 7; beside side message
-size 1080x2520; sleep 7; beside foldsplit message
-adb logcat -d -b crash > shots/crash.txt; adb logcat -d | grep -iE 'adjacent|ShellSplit' | tail -30 > shots/split.txt
+size 1968x2184; sleep 7
+for w in 300 1400 2600 4000; do adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null; sleep 1; start message; adb logcat -c
+  adb shell am start -n $P/.SplitActivity --es app com.example.boxes.form --ei settle $w >/dev/null
+  for n in 1 2 3 4 5 6; do adb exec-out screencap -p > shots/w$w-$n.png; sleep .8; done; sleep 2; shot w$w-7
+  adb logcat -d | grep -E 'SPLIT|adjacent|Adjacent|START u0|logEnter|logExit|BOX' | cut -c1-230 > shots/log-$w.txt; done
+adb logcat -d -b crash > shots/crash.txt
 exit 0
