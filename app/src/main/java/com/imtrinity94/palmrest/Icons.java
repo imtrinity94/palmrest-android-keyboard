@@ -106,6 +106,13 @@ final class Icons {
                 chevron(c, p, x - s * .15f, y - s * .05f, s * .38f, 1, 0);
                 c.drawLine(x + s * .15f, y + s * .4f, x + s * .65f, y + s * .4f, p);
                 break;
+            case Key.MODE:             // a small window in front of a big one
+                path.moveTo(x - s * .2f, y + s * .8f); path.lineTo(x - s * 1.1f, y + s * .8f); path.lineTo(x - s * 1.1f, y - s * .8f);
+                path.lineTo(x + s * 1.1f, y - s * .8f); path.lineTo(x + s * 1.1f, y - s * .25f);
+                c.drawPath(path, p);
+                box.set(x + s * .1f, y + s * .05f, x + s * 1.1f, y + s * .8f);
+                c.drawRoundRect(box, s * .15f, s * .15f, p);
+                break;
             case Key.PAD:
                 box.set(x - s * 1.1f, y - s * .8f, x + s * 1.1f, y + s * .8f);
                 c.drawRoundRect(box, s * .25f, s * .25f, p);

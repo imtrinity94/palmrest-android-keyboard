@@ -72,10 +72,29 @@ trial() { N=$1; K=$2; adb shell am force-stop com.example.boxes.form; adb shell 
   adb shell dumpsys activity activities | tr -d '\r' | grep -E 'mBounds=|ActivityRecord\{' | grep -A1 -B1 -E 'boxes|Side' | head -8 | sed "s/^ */$N split: /" >> shots/win.txt
 }
 taps() { for p in "$@"; do adb shell input tap $p; sleep .5; done; }
-pair() { trial $1 $2; taps "507 1655" "835 1655" "571 1782"; see $1-3-typed                       # palmrest below
-  adb shell input tap 500 500; sleep 2; foc $1-tapped-app; taps "507 1655" "835 1655" "571 1782"; see $1-4-typed-again
-  adb shell input swipe 1560 1700 1560 1500 500; adb shell input tap 1560 1650; sleep 1; see $1-5-trackpad; }
-size 1968x2184; sleep 7; pair a message; pair b raw
-size 2184x1968; sleep 7; trial c message; for o in 0 1104; do taps "$((485+o)) 1377" "$((806+o)) 1377" "$((645+o)) 1515"; done; see c-3-typed
+
+key() { adb logcat -d -s KEYS | tail -1 | grep -oE " $1=[0-9]+,[0-9]+" | head -1 | sed 's/.*=//;s/,/ /'; }
+k() { for q in "$@"; do XY=$(key $q); [ -n "$XY" ] && adb shell input tap $XY || echo "no key $q" >> shots/said.txt; sleep .7; done; }
+card() { adb logcat -d -s CARD | tail -1 | tr -d '\r' | sed 's/.*: //'; }
+bar() { card | awk -v w=$1 '{x=w=="dock"?$1+63:w=="close"?$1+$3-63:w=="clear"?$1+$3-189:$1+$3/2-58; print int(x), int($2+45)}'; }
+corner() { card | awk '{print int($1+$3-45), int($2+$4-29)}'; }
+wins() { adb shell dumpsys activity activities | tr -d '\r' | grep -E 'mBounds=|ActivityRecord\{' | grep -A1 -B1 -E 'boxes|Side|Split' | head -8 | sed "s/^ */$1: /" >> shots/win.txt; }
+start() { adb shell am force-stop com.example.boxes.form; new $1; }
+float() { N=$1
+  start message; see $N-0-start; k c58; see $N-1-chooser; k c59; see $N-2-float; echo "$N card $(card)" >> shots/said.txt
+  k h i c4 t; see $N-3-typed
+  set -- $(bar move); adb shell input swipe $1 $2 $(($1+${DX:-0})) $(($2-500)) 600; sleep 1; echo "$N moved $(card)" >> shots/said.txt; k t h; see $N-4-moved
+  set -- $(corner); adb shell input swipe $1 $2 $(($1-${RX:-150})) $(($2-120)) 600; sleep 1; echo "$N smaller $(card)" >> shots/said.txt; k t h; see $N-5-smaller
+  set -- $(corner); adb shell input swipe $1 $2 $(($1+220)) $(($2+220)) 600; sleep 1; echo "$N bigger $(card)" >> shots/said.txt; k t h; see $N-6-bigger
+  adb shell input tap $(bar clear); adb shell input tap $(bar clear); see $N-7-clear; adb shell input tap $(bar clear); adb shell input tap $(bar clear)
+  k c8; see $N-8-emoji; k c7; k c21; see $N-9-pad; k c21
+  adb shell input tap $(bar close); see $N-a-closed; start message; see $N-b-again; adb shell input tap $(bar dock); see $N-c-docked; k h i; see $N-d-typed
+}
+beside() { N=$1; start $2; see $N-0-start; k c58 c9; sleep 5; see $N-1-split; wins $N; k h i t; see $N-2-typed
+  set -- $(key pad); adb shell input swipe $1 $2 $(($1-100)) $(($2+60)) 400; sleep 1; adb shell input tap $1 $2; see $N-3-click; k h i; see $N-4-typed
+  k c29; sleep 2; see $N-5-closed; start $2; k t; see $N-6-after; }
+size 1080x2520; sleep 7; DX=0; float fold; beside foldsplit message
+size 2184x1968; sleep 7; DX=-700; float wide; beside side message
+size 1968x2184; sleep 7; beside tall message; beside tallraw raw
 adb logcat -d -b crash > shots/crash.txt; adb logcat -d | grep -iE 'adjacent' | tail -6 > shots/split.txt
 exit 0

@@ -29,6 +29,9 @@ final class BoardLayout {
     boolean padOpen, panel, floating; // floating: the whole keyboard shown without a text box
     float ratio = 0.36f, midRatio = 0.30f;
     boolean blocked;          // the pointer has no accessibility access, so an unfolded pad would be no use
+    boolean fixed;            // this keyboard cannot float or split the screen, so there is no key for it
+    boolean modes;            // the tools row asks where the keyboard should go
+    float roof;               // narrow: a trackpad this high stands above the keys
     boolean notice;           // the top row says why the trackpad is off
     boolean strip;            // offer the newest copied thing above the keys
     int facts;                // the user's own details that fit this box, up to 3. They take the place of the tools row too
@@ -42,6 +45,7 @@ final class BoardLayout {
     // out
     final List<List<Key>> rows = new ArrayList<List<Key>>();
     boolean wide, hasPad;
+    boolean covers;                 // the pad is in the letters' place
     boolean bar;                    // a thin bar stands where the pad would be, and the keys have the rest
     float barL, barT, barR, barB;
     boolean pc;                     // the PC layout is showing, where Shift types the small character on a key
@@ -62,7 +66,9 @@ final class BoardLayout {
         float d = density, pad = 5 * d;
         wide = !panel && width >= WIDE_DP * d;
         bar = wide && blocked;
-        hasPad = panel || (wide ? !bar : padOpen);
+        boolean roofed = roof > 0 && !wide && !panel;
+        hasPad = panel || roofed || (wide ? !bar : padOpen);
+        covers = hasPad && !wide && !roofed;
         pc = term && wide;
         if (pc && (page == SYMBOLS || page == MORE)) page = LETTERS;   // everything is on one page there
         leftUnits = pc ? 7 : LEFT_UNITS; rightUnits = pc ? 9 : RIGHT_UNITS;
@@ -78,6 +84,7 @@ final class BoardLayout {
             setPad(pad, top, width - pad, bottom, true);
             return;
         }
+        if (roofed) { setPad(pad, top, width - pad, top + roof - 8 * d, false); top += roof; }
         if (bar) {
             boolean left = pos == LEFT;
             barT = top; barB = bottom;
@@ -110,12 +117,12 @@ final class BoardLayout {
         if (term) lap = Math.min(TOP_DP * d, (bottom - top) * 0.13f);
         boolean over = page == NUMS && factsOn();      // the number pad has a row above it only for these
         if (over) lap = Math.min(TOP_DP * d, (bottom - top) * 0.16f);
-        else if (page == NUMS && lowRow && !hasPad) lap = 0;   // just the numbers
+        else if (page == NUMS && lowRow && !covers) lap = 0;   // just the numbers
         if (lap > 0 && !(pc && lowRow)) { addTopRow(top, top + lap); top += lap; }
         if (term) { if (pc) addFunctionRow(top, top + lap); else addExtraRow(top, top + lap); top += lap; }
         if (lowRow) addLowRow(height - low, height - 12 * d);
         float y = top;
-        if (hasPad && !wide) {
+        if (covers) {
             setPad(pad, y + 4 * d, width - pad, bottom, false);
             return;
         }
@@ -176,7 +183,8 @@ final class BoardLayout {
     /** Between Android's two icons and above its home bar. Unfolded: all the tools. Cover: the ones that did not fit on top. */
     private void addLowRow(float t, float b) {
         List<Key> r = new ArrayList<Key>();
-        if (wide && nearOn()) nearKeys(r, NEAR_MOST);
+        if (modes) modeKeys(r);
+        else if (wide && nearOn()) nearKeys(r, NEAR_MOST);
         else if (factsOn() && wide && page != NUMS) factKeys(r);
         else if (wide) tools(r);
         else if (term) {
@@ -186,12 +194,14 @@ final class BoardLayout {
             r.add(new Key(Key.MIC, "", null, 1));
             r.add(new Key(Key.SETTINGS, "", null, 1));
             r.add(new Key(Key.TERM, "", null, 1));
+            addMode(r);
         } else {
             r.add(new Key(Key.CLIPS, "", null, 1));
             r.add(new Key(Key.COPY, "Copy", null, 1));
             r.add(new Key(Key.PASTE, "Paste", null, 1));
             r.add(new Key(page == NUMS && !hasPad ? Key.PAD : Key.SETTINGS, "", null, 1));   // the pad key is on top otherwise
             if (page == NUMS && !hasPad) r.add(new Key(Key.CLOSE, "", null, 1));
+            else addMode(r);
         }
         float l = keysL, rt = keysR;
         float sum = 0;
@@ -202,6 +212,15 @@ final class BoardLayout {
         place(r, t, b, 0);
         lowL = r.get(0).l; lowR = r.get(r.size() - 1).r; lowT = t; lowB = b;
         keysL = l; keysR = rt;
+    }
+
+    private void addMode(List<Key> r) { if (!fixed) r.add(new Key(Key.MODE, "", null, 1)); }
+
+    /** Where the keyboard should go, in place of the row that has the key for it. */
+    private void modeKeys(List<Key> r) {
+        r.add(new Key(Key.FLOAT, "Float", null, 1.6f));
+        r.add(new Key(Key.BESIDE, "Split screen", null, 2.2f));
+        r.add(new Key(Key.OFF_X, "", null, .8f));
     }
 
     private void tools(List<Key> r) {
@@ -216,6 +235,7 @@ final class BoardLayout {
             r.add(new Key(Key.MIC, "", null, 1));
             r.add(new Key(Key.SETTINGS, "", null, 1));
             r.add(new Key(Key.TERM, "", null, 1));
+            addMode(r);
             r.add(new Key(Key.HIDE, "", null, 1));
             r.add(new Key(Key.CLOSE, "", null, 1));
             return;
@@ -227,6 +247,7 @@ final class BoardLayout {
         r.add(new Key(Key.PASTE, "Paste", null, .8f));
         r.add(new Key(Key.MIC, "", null, 1));
         r.add(new Key(Key.SETTINGS, "", null, 1));
+        addMode(r);
         r.add(new Key(Key.HIDE, "", null, 1));
         r.add(new Key(Key.CLOSE, "", null, 1));   // Android's own hide button is not always there
     }
@@ -266,6 +287,7 @@ final class BoardLayout {
                 r.add(new Key(Key.MIC, "", null, 1));
                 r.add(new Key(Key.SETTINGS, "", null, 1));
                 r.add(new Key(Key.TERM, "", null, 1));
+                addMode(r);
             }
         }
         r.add(new Key(Key.NEXT, (set + 1) + "/" + n, null, r.size() / 8f));
@@ -318,15 +340,15 @@ final class BoardLayout {
 
     /** Unfolded: the tools, if there is no room below. Cover: arrows and the pad key, or in terminal mode Esc, Tab, Ctrl and Alt too. */
     /** Suggested words use the tools row, so there are none when that row is under the keys, or while the pad covers the letters. */
-    private boolean wordsOnTop() { return facts == 0 && wordCount > 0 && !term && (page == LETTERS || page == SYMBOLS || page == MORE) && (wide || !hasPad); }
+    private boolean wordsOnTop() { return facts == 0 && wordCount > 0 && !term && (page == LETTERS || page == SYMBOLS || page == MORE) && !covers; }
 
     /** Details do go under the keys: they show before you type, so nothing changes under a moving finger. */
-    private boolean factsOn() { return facts > 0 && !term && (page == LETTERS || page == SYMBOLS || page == MORE || page == NUMS) && (wide || !hasPad); }
+    private boolean factsOn() { return facts > 0 && !term && (page == LETTERS || page == SYMBOLS || page == MORE || page == NUMS) && !covers; }
 
     static final int NEAR_MOST = 8;
 
     /** Emoji for the word being typed or just finished. They go under the keys as well: a tap there never types a letter. */
-    private boolean nearOn() { return facts == 0 && near > 0 && !term && (page == LETTERS || page == SYMBOLS || page == MORE) && (wide || !hasPad); }
+    private boolean nearOn() { return facts == 0 && near > 0 && !term && (page == LETTERS || page == SYMBOLS || page == MORE) && !covers; }
 
     /** A row of only emoji, together in the middle. */
     private void nearKeys(List<Key> r, int max) {
@@ -353,6 +375,12 @@ final class BoardLayout {
             r.add(new Key(Key.OFF_X, "", null, .7f));
             r.get(2).tool = true;
             place(r, t, b, 0);
+            return;
+        }
+        if (modes && !hasLowRow()) {
+            modeKeys(r);
+            for (Key k : r) k.tool = true;
+            if (split) halves(r, 1, t, b, true); else place(r, t, b, 0);
             return;
         }
         if (factsOn()) {
@@ -393,7 +421,7 @@ final class BoardLayout {
             r.add(new Key(Key.UP, "", null, 1));
             r.add(new Key(Key.DOWN, "", null, 1));
             r.add(new Key(Key.RIGHT, "", null, 1));
-            r.add(new Key(Key.PAD, "", null, 1));
+            if (roof <= 0) r.add(new Key(Key.PAD, "", null, 1));
             r.add(new Key(Key.CLOSE, "", null, 1));
         } else {
             r.add(new Key(Key.LEFT, "", null, 1));
@@ -404,9 +432,10 @@ final class BoardLayout {
                 r.add(new Key(Key.COPY, "Copy", null, 1));
                 r.add(new Key(Key.PASTE, "Paste", null, 1));
                 r.add(new Key(Key.SETTINGS, "", null, 1));
+                addMode(r);
             }
             r.add(new Key(Key.MIC, "", null, 1));
-            r.add(new Key(Key.PAD, "", null, 1));
+            if (roof <= 0) r.add(new Key(Key.PAD, "", null, 1));
             r.add(new Key(Key.CLOSE, "", null, 1));
         }
         if (split) {

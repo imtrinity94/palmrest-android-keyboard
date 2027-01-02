@@ -4,6 +4,7 @@ import android.content.ClipData;
 import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Point;
@@ -41,7 +42,10 @@ import java.util.List;
 public final class PalmrestIme extends InputMethodService {
     private static PalmrestIme live;
 
-    private BoardView board;
+    private BoardView board;          // the one being typed on
+    private BoardView mine;           // the one in the keyboard's own window
+    private FloatRoom room;           // holds it, at the bottom or floating
+    private SideActivity side;        // the other half of a split screen has the keys, and our own window stays away
     private Prefs prefs;
     private int shift, ctrl, alt, win;  // 0 off, 1 next key only, 2 locked
     private boolean term;             // the app you are typing in has terminal mode
@@ -149,8 +153,8 @@ public final class PalmrestIme extends InputMethodService {
             above.setBackgroundColor(c.bg);
             above.addView(Inline.row(this, inline, c));
             BoardLayout l = board == null ? null : board.lay;       // over the keys, not over the trackpad
-            boolean side = l != null && board.getWidth() > 0 && l.wide && !l.split && l.keysR > l.keysL;
-            above.setPadding(side ? (int) l.keysL : 0, 0, side ? (int) (board.getWidth() - l.keysR) : 0, 0);
+            boolean part = l != null && board.getWidth() > 0 && l.wide && !l.split && l.keysR > l.keysL;
+            above.setPadding(part ? (int) l.keysL : 0, 0, part ? (int) (board.getWidth() - l.keysR) : 0, 0);
         }
         above.setVisibility(any ? View.VISIBLE : View.GONE);
     }
@@ -369,7 +373,58 @@ public final class PalmrestIme extends InputMethodService {
 
     static BoardView shownBoard() { return visible() ? live.board : null; }
 
-    static boolean visible() { return live != null && live.isInputViewShown(); }
+    /** The keys for the other half of a split screen. From now on everything typed there goes to the app in the first half. */
+    static BoardView beside(SideActivity a) {
+        if (live == null) return null;
+        Host h = live.new Host();
+        h.act = a;
+        BoardView v = new BoardView(a, h, PadHost.OUT);
+        h.view = v;
+        v.lay.fixed = true;
+        live.side = a;
+        live.board = v;
+        EditorInfo e = live.getCurrentInputEditorInfo();
+        if (e != null) live.begin(e, false); else live.style();
+        live.updateInputViewShown();
+        if (PointerService.instance != null) PointerService.instance.keyboardUp();
+        return v;
+    }
+
+    static void besideGone() {
+        if (live == null || live.side == null) return;
+        live.side = null;
+        live.board = live.mine;
+        EditorInfo e = live.getCurrentInputEditorInfo();
+        if (live.board != null && e != null) live.begin(e, false);
+        live.updateInputViewShown();
+        PointerService s = PointerService.instance;
+        if (s != null && !visible()) { if (!s.panelOpen() && !s.padBack()) s.hidePointer(); s.imeShown(false); }
+    }
+
+    @Override public boolean onEvaluateInputViewShown() { boolean b = super.onEvaluateInputViewShown(); return b && side == null; }
+
+    @Override public void onStartInput(EditorInfo info, boolean restarting) {
+        super.onStartInput(info, restarting);
+        if (side != null) begin(info, restarting);
+    }
+
+    private void splitScreen() {
+        EditorInfo e = getCurrentInputEditorInfo();
+        if (e == null || e.packageName == null) return;
+        startActivity(new Intent(this, SplitActivity.class).putExtra(SplitActivity.APP, e.packageName)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
+    }
+
+    private void setFloating(boolean on) {
+        if (room == null) return;
+        prefs.floats(room.big, on);
+        room.set(on);
+        style();
+        mine.requestLayout();
+        mine.relayout();
+    }
+
+    static boolean visible() { return live != null && (live.side != null || live.isInputViewShown()); }
 
     /** A second copy of the keyboard for the pointer service to show when there is no text box. */
     static BoardView floatingBoard(Context c) {
@@ -377,7 +432,7 @@ public final class PalmrestIme extends InputMethodService {
         Host h = live.new Host();
         BoardView v = new BoardView(c, h, PadHost.OUT);
         h.view = v;
-        v.lay.floating = true;
+        v.lay.floating = v.lay.fixed = true;
         v.lay.padOpen = live.padOpen;
         v.lay.term = live.term;
         v.setClips(live.store.items, null);
@@ -412,44 +467,58 @@ public final class PalmrestIme extends InputMethodService {
     @Override public void onDestroy() {
         shown = false;
         placeLow();
-        live = null; board = null; if (thinker != null) thinker.quit(); if (store != null) store.close();
+        SideActivity gone = side;
+        side = null;
+        if (gone != null) gone.finish();
+        live = null; board = mine = null; if (thinker != null) thinker.quit(); if (store != null) store.close();
         // Switched to another keyboard: ours can no longer be on the screen.
         if (PointerService.instance != null) { PointerService.instance.padBack(); PointerService.instance.imeShown(false); }
         super.onDestroy(); }
 
     @Override public boolean onEvaluateFullscreenMode() { return false; }
-    @Override public boolean onEvaluateInputViewShown() { super.onEvaluateInputViewShown(); return !SideActivity.on; }
-    static void side() { if (live != null) live.updateInputViewShown(); }
 
     @Override public View onCreateInputView() {
         Host h = new Host();
-        board = new BoardView(this, h, PadHost.OUT);
-        h.view = board;
-        board.onPlaced(new Runnable() { public void run() { placeLow(); placeAgain(); } });
-        style();
+        mine = new BoardView(this, h, PadHost.OUT);
+        h.view = mine;
+        if (side == null) board = mine;
+        mine.onPlaced(new Runnable() { public void run() { placeLow(); placeAgain(); } });
         LinearLayout all = new LinearLayout(this);
         all.setOrientation(LinearLayout.VERTICAL);
         above = new FrameLayout(this);
         above.setVisibility(View.GONE);
         all.addView(above, new LinearLayout.LayoutParams(-1, -2));
-        all.addView(board, new LinearLayout.LayoutParams(-1, -2));
+        all.addView(mine, new LinearLayout.LayoutParams(-1, -2));
+        room = new FloatRoom(this, prefs, all, new FloatBar.Host() {
+            public void tap(int b) {
+                if (b == FloatBar.DOCK) setFloating(false);
+                else { closing = true; requestHideSelf(0); }
+            }
+            public void move(int phase, float x, float y) { }
+            public void size(int phase, float x, float y) { }
+        }, new Runnable() { public void run() { placeLow(); } });
+        room.addView(mine.bubble.layer(), new FrameLayout.LayoutParams(-1, -1));
+        style();
         showInline();
-        FrameLayout root = new FrameLayout(this);       // empty room on top, for the bigger letter over the top row
-        FrameLayout.LayoutParams low = new FrameLayout.LayoutParams(-1, -2);
-        low.topMargin = bubbleRoom();
-        root.addView(all, low);
-        root.addView(board.bubble.layer(), new FrameLayout.LayoutParams(-1, -1));
-        return root;
+        return room;
     }
 
-    private int bubbleRoom() { return Math.round(Bubble.ROOM_DP * getResources().getDisplayMetrics().density); }
+    private final int[] at = new int[2];
 
-    /** The room on top belongs to the app: it may draw there, and gets the touches. */
+    /** The room around the keys belongs to the app: it may draw there, and gets the touches. Under a floating keyboard the app keeps the whole screen. */
     @Override public void onComputeInsets(Insets out) {
         super.onComputeInsets(out);
-        if (board == null || !isInputViewShown()) return;
-        int[] at = new int[2];
-        View keys = above != null && above.getVisibility() == View.VISIBLE ? above : board;
+        if (mine == null || room == null || !isInputViewShown()) return;
+        if (room.on) {
+            View card = (View) mine.getParent();
+            card.getLocationInWindow(at);
+            Window w = getWindow() == null ? null : getWindow().getWindow();
+            out.contentTopInsets = out.visibleTopInsets = w == null ? at[1] : w.getDecorView().getHeight();
+            out.touchableInsets = Insets.TOUCHABLE_INSETS_REGION;
+            out.touchableRegion.set(at[0], at[1], at[0] + card.getWidth(), at[1] + card.getHeight());
+            return;
+        }
+        View keys = above != null && above.getVisibility() == View.VISIBLE ? above : mine;
         keys.getLocationInWindow(at);
         out.contentTopInsets = out.visibleTopInsets = at[1];
         out.touchableInsets = Insets.TOUCHABLE_INSETS_VISIBLE;
@@ -459,18 +528,22 @@ public final class PalmrestIme extends InputMethodService {
         BoardView.Colors c = colors(this, prefs);
         board.apply(c, prefs);
         board.setPadOpen(padOpen);
+        if (side != null || mine == null) return;
+        boolean floats = room != null && room.on;
+        mine.lay.fixed = floats;
+        if (room != null) room.colors(c);
         Window w = getWindow() == null ? null : getWindow().getWindow();
         if (w == null) return;
-        boolean low = prefs.low() && PointerService.instance != null && Build.VERSION.SDK_INT >= 30 && gestures();
+        boolean low = !floats && prefs.low() && PointerService.instance != null && Build.VERSION.SDK_INT >= 30 && gestures();
         try {
             if (Build.VERSION.SDK_INT >= 30) {
-                Window.class.getMethod("setDecorFitsSystemWindows", boolean.class).invoke(w, !low);
-                Window.class.getMethod("setNavigationBarContrastEnforced", boolean.class).invoke(w, !low && Build.VERSION.SDK_INT < 35);
+                Window.class.getMethod("setDecorFitsSystemWindows", boolean.class).invoke(w, !low && !floats);
+                Window.class.getMethod("setNavigationBarContrastEnforced", boolean.class).invoke(w, !low && !floats && Build.VERSION.SDK_INT < 35);
             }
         } catch (Exception e) { low = false; }
-        w.setNavigationBarColor(low ? 0 : c.bg);
-        board.keepFoot = Build.VERSION.SDK_INT >= 35;
-        board.useLowStrip(low);
+        w.setNavigationBarColor(low || floats ? 0 : c.bg);
+        mine.keepFoot = !floats && Build.VERSION.SDK_INT >= 35;
+        mine.useLowStrip(low);
         View v = w.getDecorView();
         int light = 0x10; // View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         v.setSystemUiVisibility(!c.lightBar ? v.getSystemUiVisibility() & ~light : v.getSystemUiVisibility() | light);
@@ -490,6 +563,11 @@ public final class PalmrestIme extends InputMethodService {
 
     @Override public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
+        if (side == null) begin(info, restarting);
+    }
+
+    /** Gets the keys ready for this text box. */
+    private void begin(EditorInfo info, boolean restarting) {
         type = info.inputType;
         // Some boxes, such as names in Google Contacts, say what kind of text they hold but not that it is text.
         if (type != InputType.TYPE_NULL && (type & InputType.TYPE_MASK_CLASS) == 0) type |= InputType.TYPE_CLASS_TEXT;
@@ -525,6 +603,7 @@ public final class PalmrestIme extends InputMethodService {
     @Override public void onWindowShown() {
         super.onWindowShown();
         closing = false;
+        if (side != null) return;
         shown = true;
         placeLow();
         placeAgain();
@@ -535,8 +614,10 @@ public final class PalmrestIme extends InputMethodService {
     @Override public void onWindowHidden() {
         super.onWindowHidden();
         shown = false;
+        if (side != null) { closing = false; placeLow(); return; }      // the keys only moved to the other half
         keepFact();
         placeLow();
+        if (mine != null && mine.lay.modes) { mine.lay.modes = false; mine.relayout(); }
         PointerService s = PointerService.instance;
         boolean all = closing;
         closing = false;
@@ -778,6 +859,7 @@ public final class PalmrestIme extends InputMethodService {
 
     private final class Host extends PadHost {
         BoardView view;
+        SideActivity act;         // these keys are the other half of a split screen
         private long told;
         private long typedAt = -9999;
 
@@ -837,6 +919,13 @@ public final class PalmrestIme extends InputMethodService {
                     || code == Key.TERM || code >= Key.HOME;
             if (code == Key.SPACE || code == Key.BACKSPACE || code == Key.SHIFT) typedAt = now;
             if (types && nowhere()) return;
+            if (act != null && (code == Key.CLOSE || code == Key.HIDE)) {
+                act.finish();
+                if (code == Key.HIDE && PointerService.instance != null) PointerService.instance.keysToPad();
+                return;
+            }
+            if (code == Key.FLOAT) { setFloating(true); return; }
+            if (code == Key.BESIDE) { splitScreen(); return; }
             if (code > Key.F) { press(KeyEvent.KEYCODE_F1 + code - Key.F - 1, meta()); afterKey(); return; }
             switch (code) {
                 case Key.SHIFT:
@@ -973,6 +1062,23 @@ public final class PalmrestIme extends InputMethodService {
         }
 
         @Override public int boardHeight(int width) {
+            float d = getResources().getDisplayMetrics().density;
+            if (act != null) return fill(width, d);
+            if (view == mine && room != null && room.on)
+                return room.keysHeight() + Math.round((view.lay.strip ? BoardLayout.STRIP_DP * d : 0) + (view.lay.term ? BoardLayout.TOP_DP * d : 0));
+            return usual(width);
+        }
+
+        /** Half a screen: wide keys fill it, and above narrow ones there is often room for a big trackpad. */
+        private int fill(int width, float d) {
+            int all = view.room, keys = Math.min(all, usual(width));
+            boolean wide = width >= BoardLayout.WIDE_DP * d;
+            view.lay.roof = !wide && all - keys >= 120 * d ? all - keys : 0;
+            if (view.lay.roof > 0) return all;
+            return Math.min(all, wide ? Math.max(keys, Math.round(430 * d)) : Math.round(keys * 1.25f));
+        }
+
+        private int usual(int width) {
             float d = getResources().getDisplayMetrics().density;
             Point s = new Point();
             ((WindowManager) getSystemService(WINDOW_SERVICE)).getDefaultDisplay().getRealSize(s);

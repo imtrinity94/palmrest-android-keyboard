@@ -77,6 +77,16 @@ final class Prefs {
         p.edit().putFloat(wide ? "wideX" : "coverX", x).putFloat(wide ? "wideY" : "coverY", y).apply();
     }
 
+    /** The floating keyboard: whether it floats, its place as 0..1 of the free room, its size in dp (0 the usual one) and how see-through it is. */
+    boolean floats(boolean wide) { return p.getBoolean(wide ? "wideFloat" : "coverFloat", false); }
+    void floats(boolean wide, boolean on) { p.edit().putBoolean(wide ? "wideFloat" : "coverFloat", on).apply(); }
+    float floatAt(boolean wide, String what, float usual) { return p.getFloat((wide ? "wideFloat" : "coverFloat") + what, usual); }
+    void floatAt(boolean wide, float x, float y, float w, float h) {
+        String k = wide ? "wideFloat" : "coverFloat";
+        p.edit().putFloat(k + "X", x).putFloat(k + "Y", y).putFloat(k + "W", w).putFloat(k + "H", h).apply();
+    }
+    int clear() { return p.getInt("floatClear", 0); }
+
     void set(String k, boolean v) { p.edit().putBoolean(k, v).apply(); }
     void set(String k, int v) { p.edit().putInt(k, v).apply(); }
     void set(String k, float v) { p.edit().putFloat(k, v).apply(); }

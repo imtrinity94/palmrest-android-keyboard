@@ -385,6 +385,8 @@ final class BoardView extends View {
     void onPlaced(Runnable r) { placed = r; }
 
     @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
+        if (roof != lay.roof) relayout();
+        tell();
         super.onLayout(changed, l, t, r, b);
         if (placed != null) post(placed);
     }
@@ -430,20 +432,35 @@ final class BoardView extends View {
 
     void setPadOpen(boolean open) { lay.padOpen = open; relayout(); }
 
+    private final Runnable teller = new Runnable() { public void run() {       // test only
+        if (getWindowVisibility() != VISIBLE || lay.panel) return;
+        int[] o = new int[2]; getLocationOnScreen(o); StringBuilder b = new StringBuilder();
+        for (java.util.List<Key> r : lay.rows) for (Key k : r) b.append(' ').append(k.code == 0 ? k.text : "c" + k.code).append('=').append(Math.round(o[0] + (k.l + k.r) / 2)).append(',').append(Math.round(o[1] + (k.t + k.b) / 2));
+        if (lay.hasPad) b.append(" pad=").append(Math.round(o[0] + (lay.padL + lay.padR) / 2)).append(',').append(Math.round(o[1] + lay.padT + (lay.padB - lay.padT) * .4f));
+        android.util.Log.i("KEYS", b + " ");
+    } };
+    private void tell() { removeCallbacks(teller); postDelayed(teller, 250); }
+
     void relayout() {
         lay.width = getWidth(); lay.height = getHeight() - foot;
         lay.blocked = !lay.panel && !host.pointerReady();
         if (!lay.blocked) lay.notice = false;
         hover = null;
+        roof = lay.roof;
         if (lay.width > 0) { lay.build(); buildEmoji(); }
         if (placed != null) post(placed);
+        tell();
         invalidate();
     }
 
     @Override protected void onMeasure(int w, int h) {
         int width = MeasureSpec.getSize(w);
+        room = MeasureSpec.getSize(h);
         setMeasuredDimension(width, host.boardHeight(width) + Math.round(foot));
     }
+
+    int room;                  // the height there is, for a keyboard that fills its place
+    private float roof;        // the one the keys were last placed for
 
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
         if (!has(SIZE)) cancelAll();      // the finger that resizes the pad must keep hold of it
@@ -470,7 +487,7 @@ final class BoardView extends View {
         }
     };
 
-    private boolean emojiPage() { return lay.page == BoardLayout.EMOJI && !(lay.hasPad && !lay.wide); }
+    private boolean emojiPage() { return lay.page == BoardLayout.EMOJI && !lay.covers; }
 
     void buildEmoji() {
         if (emojiPage()) { emoji.build(lay.emoL, lay.emoT, lay.emoR, lay.emoB, host.recentEmoji(), asked, hits); invalidate(); }
@@ -533,7 +550,7 @@ final class BoardView extends View {
                 c.drawText("Loading emoji", (lay.emoL + lay.emoR) / 2, (lay.emoT + lay.emoB) / 2, p);
             }
         }
-        if (lay.page == BoardLayout.CLIPS && lay.clipCount == 0 && !(lay.hasPad && !lay.wide)) {
+        if (lay.page == BoardLayout.CLIPS && lay.clipCount == 0 && !lay.covers) {
             p.setTypeface(normal); p.setTextAlign(Paint.Align.CENTER); p.setTextSize(15 * d); p.setColor(col.dim);
             c.drawText("What you copy will show up here", (lay.keysL + lay.keysR) / 2, getHeight() * .48f, p);
         }
@@ -1002,6 +1019,7 @@ final class BoardView extends View {
     private void fire(Key k) {
         if (k.code == Key.HIDE && lay.bar) { notice(true); return; }      // just the trackpad, please, but there is none
         notice(false);
+        if (k.code == Key.MODE || lay.modes) { lay.modes = k.code == Key.MODE; relayout(); if (lay.modes) return; }
         if (k.code == Key.OFF_X) return;
         if (k.code == Key.TURN_ON) { host.openSetup(); return; }
         if (k.code == Key.TEXT) host.onText(typed(k));
