@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.30.0 (2027-01-02)
+
+- New key with two windows, next to the gear key. It asks where the keyboard should go: Float or Split screen.
+- Float: a small keyboard over the app, which keeps the whole screen. Drag it by the bar on top, pull its corner to resize it, make it see-through, or put it back at the bottom. Folded and unfolded each remember their own place and size.
+- Split screen: Palmrest takes the lower half of the screen by itself, so the other app shrinks to fit the upper half and nothing is covered. Typing and the trackpad go to that app. Side by side, there is a big trackpad above the keys. Hide the keyboard to end it.
+
 ## 0.29.1 (2027-01-02)
 - Fixed: when typing fast, the bigger letter fell behind and seemed to float from key to key. It now appears right above the key you press, together with the key press, and never slides.
 

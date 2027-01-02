@@ -2,6 +2,8 @@ package com.imtrinity94.palmrest;
 
 /** One key: what it types or does, and where it sits. */
 final class Key {
+    static final int BESIDE = 9,         // the keyboard as the other half of a split screen
+            MODE = 58, FLOAT = 59;       // where the keyboard goes: a row with the two choices, and the floating one
     static final int TEXT = 0, SHIFT = 1, BACKSPACE = 2, ENTER = 3, SPACE = 4, SYMBOLS = 5, MORE = 6, ABC = 7, EMOJI = 8,
             ESC = 10, TAB = 11, CTRL = 12, UNDO = 13, COPY = 14, PASTE = 15,
             LEFT = 16, UP = 17, DOWN = 18, RIGHT = 19, MIC = 20, PAD = 21, HIDE = 22,

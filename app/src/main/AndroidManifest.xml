@@ -46,6 +46,25 @@
             android:label="Trackpad pointer"
             android:resizeableActivity="true" />
 
+        <!-- The keyboard as the other half of a split screen, and the page that sets it up. -->
+        <activity
+            android:name="com.imtrinity94.palmrest.SideActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|uiMode|density|keyboard|keyboardHidden|navigation|fontScale"
+            android:exported="false"
+            android:label="Palmrest keys"
+            android:launchMode="singleTask"
+            android:resizeableActivity="true"
+            android:taskAffinity="com.imtrinity94.palmrest.side"
+            android:windowSoftInputMode="stateUnchanged|adjustNothing" />
+
+        <activity
+            android:name="com.imtrinity94.palmrest.SplitActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:resizeableActivity="true"
+            android:taskAffinity="com.imtrinity94.palmrest.split" />
+
         <service
             android:name="com.imtrinity94.palmrest.PalmrestIme"
             android:exported="true"

@@ -30,6 +30,13 @@ In a box that only takes numbers, such as an amount, a code or a phone number, a
 
 <img src="docs/number-pad.png" width="640" alt="The number pad for amounts and for phone numbers">
 
+## Float or split the screen
+
+The key with two windows, next to the gear key, moves the keyboard.
+
+- **Float** makes it a small keyboard over the app, which keeps the whole screen. Drag it by its top bar, pull the corner to resize it, tap the half-filled circle to see through it, and the first button to put it back at the bottom.
+- **Split screen** gives Palmrest its own half, so the app beside it really gets smaller. Handy for apps that run a whole desktop, where a keyboard would cover the taskbar. What you type and the trackpad go to that app. Drag Android's line between the halves to share the room, and hide the keyboard to end it.
+
 ## Space bar and emoji key
 
 Slide a finger from the space bar to move the cursor through the text: left and right by letter, up and down by line. The keyboard goes dark and says Cursor while you do, and your finger can go anywhere on it. Hold the emoji key to change keyboards. Terminal mode and the number pad have no emoji key, so there you hold the hide key (the down arrow) instead.
