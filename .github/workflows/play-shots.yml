@@ -14,6 +14,11 @@ permissions:
 jobs:
   shots:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [ { dev: a11, api: 30 }, { dev: a13, api: 33 }, { dev: a14, api: 34 }, { dev: tablet, api: 36 } ]
+    env: { DEV: '${{ matrix.dev }}' }
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
@@ -27,12 +32,12 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: 36, target: google_apis, arch: x86_64, profile: pixel_7, ram-size: 4096M, disable-animations: false, script: "bash ${{ inputs.script || 'tools/play-typing.sh' }}" }
+        with: { api-level: ${{ matrix.api }}, target: google_apis, arch: x86_64, profile: pixel_7, ram-size: 4096M, disable-animations: false, script: "bash ${{ inputs.script || 'tools/play-typing.sh' }}" }
       - name: Keep the pictures on the play-shots branch
         if: always()
         run: |
-          mkdir -p /tmp/out && cp -r shots/. /tmp/out/ && cd /tmp/out && git init -q -b play-shots
+          mkdir -p /tmp/out && cp -r shots/. /tmp/out/ && cd /tmp/out && git init -q -b play-shots-$DEV
           git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
           mkdir -p site && echo '{"git":{"deploymentEnabled":false}}' > site/vercel.json   # Vercel has nothing to build here
           git add -A && git commit -qm "Pictures of ${GITHUB_SHA::7}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" play-shots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" play-shots-$DEV
