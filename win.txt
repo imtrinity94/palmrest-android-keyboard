@@ -1,0 +1,72 @@
+land-0-start: mCurrentFocus=Window{bcd08aa u0 com.example.boxes.form/com.example.boxes.Box}
+land-0-start: mFocusedApp=ActivityRecord{64556290 u0 com.example.boxes.form/com.example.boxes.Box t9}
+land-0-start: mInputShown=true
+land-0-start: mFallbackInputConnection=RemoteInputConnectionImpl{connection=android.view.inputmethod.BaseInputConnection@46cceac mDeactivateRequested=false mServedView=null}
+land-1-split: mCurrentFocus=Window{bcd08aa u0 com.example.boxes.form/com.example.boxes.Box}
+land-1-split: mFocusedApp=ActivityRecord{64556290 u0 com.example.boxes.form/com.example.boxes.Box t9}
+land-1-split: mInputShown=true
+land-1-split: mFallbackInputConnection=RemoteInputConnectionImpl{connection=android.view.inputmethod.BaseInputConnection@46cceac mDeactivateRequested=false mServedView=null}
+land: mBounds=Rect(0, 0 - 1270, 1600)
+land: topResumedActivity=ActivityRecord{64556290 u0 com.example.boxes.form/com.example.boxes.Box t9}
+land: * Hist  #0: ActivityRecord{64556290 u0 com.example.boxes.form/com.example.boxes.Box t9}
+land: mGlobalConfig={1.0 310mcc260mnc [en_US] ldltr sw635dp w635dp h800dp 320dpi lrg port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1270, 1600) mAppBounds=Rect(0, 0 - 1270, 1600) mMaxBounds=Rect(0, 0 - 2560, 1600) mDisplayRotation=ROTATION_0 mWindowingMode=multi-window mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.259 fontWeightAdjustment=0}
+land: --
+land: mBounds=Rect(1290, 0 - 2560, 1600)
+land: topResumedActivity=ActivityRecord{113853046 u0 com.imtrinity94.palmrest/.SideActivity t11}
+land: * Hist  #0: ActivityRecord{113853046 u0 com.imtrinity94.palmrest/.SideActivity t11}
+land-2-typed: mCurrentFocus=Window{bcd08aa u0 com.example.boxes.form/com.example.boxes.Box}
+land-2-typed: mFocusedApp=ActivityRecord{64556290 u0 com.example.boxes.form/com.example.boxes.Box t9}
+land-2-typed: mInputShown=true
+land-2-typed: mFallbackInputConnection=RemoteInputConnectionImpl{connection=android.view.inputmethod.BaseInputConnection@46cceac mDeactivateRequested=false mServedView=null}
+land-3-click: mCurrentFocus=Window{bcd08aa u0 com.example.boxes.form/com.example.boxes.Box}
+land-3-click: mFocusedApp=ActivityRecord{64556290 u0 com.example.boxes.form/com.example.boxes.Box t9}
+land-3-click: mInputShown=true
+land-3-click: mFallbackInputConnection=RemoteInputConnectionImpl{connection=android.view.inputmethod.BaseInputConnection@46cceac mDeactivateRequested=false mServedView=null}
+land-4-typed: mCurrentFocus=Window{bcd08aa u0 com.example.boxes.form/com.example.boxes.Box}
+land-4-typed: mFocusedApp=ActivityRecord{64556290 u0 com.example.boxes.form/com.example.boxes.Box t9}
+land-4-typed: mInputShown=true
+land-4-typed: mFallbackInputConnection=RemoteInputConnectionImpl{connection=android.view.inputmethod.BaseInputConnection@46cceac mDeactivateRequested=false mServedView=null}
+land-5-closed: mCurrentFocus=Window{bcd08aa u0 com.example.boxes.form/com.example.boxes.Box}
+land-5-closed: mFocusedApp=ActivityRecord{64556290 u0 com.example.boxes.form/com.example.boxes.Box t9}
+land-5-closed: mInputShown=false
+land-5-closed: mFallbackInputConnection=RemoteInputConnectionImpl{connection=android.view.inputmethod.BaseInputConnection@46cceac mDeactivateRequested=false mServedView=null}
+land-6-after: mCurrentFocus=Window{2e65b91 u0 com.example.boxes.form/com.example.boxes.Box}
+land-6-after: mFocusedApp=ActivityRecord{254175974 u0 com.example.boxes.form/com.example.boxes.Box t12}
+land-6-after: mInputShown=true
+land-6-after: mFallbackInputConnection=RemoteInputConnectionImpl{connection=android.view.inputmethod.BaseInputConnection@96b3057 mDeactivateRequested=false mServedView=null}
+port-0-start: mCurrentFocus=Window{6cf96ad u0 com.example.boxes.form/com.example.boxes.Box}
+port-0-start: mFocusedApp=ActivityRecord{264917204 u0 com.example.boxes.form/com.example.boxes.Box t13}
+port-0-start: mInputShown=true
+port-0-start: mFallbackInputConnection=RemoteInputConnectionImpl{connection=android.view.inputmethod.BaseInputConnection@13328b9 mDeactivateRequested=false mServedView=null}
+port-1-split: mCurrentFocus=Window{6cf96ad u0 com.example.boxes.form/com.example.boxes.Box}
+port-1-split: mFocusedApp=ActivityRecord{264917204 u0 com.example.boxes.form/com.example.boxes.Box t13}
+port-1-split: mInputShown=true
+port-1-split: mFallbackInputConnection=RemoteInputConnectionImpl{connection=android.view.inputmethod.BaseInputConnection@13328b9 mDeactivateRequested=false mServedView=null}
+port: mBounds=Rect(0, 0 - 1600, 1270)
+port: topResumedActivity=ActivityRecord{264917204 u0 com.example.boxes.form/com.example.boxes.Box t13}
+port: * Hist  #0: ActivityRecord{264917204 u0 com.example.boxes.form/com.example.boxes.Box t13}
+port: mGlobalConfig={1.0 310mcc260mnc [en_US] ldltr sw530dp w800dp h635dp 320dpi lrg land night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 1270) mAppBounds=Rect(0, 0 - 1600, 1270) mMaxBounds=Rect(0, 0 - 1600, 2560) mDisplayRotation=ROTATION_0 mWindowingMode=multi-window mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.333 fontWeightAdjustment=0}
+port: --
+port: mBounds=Rect(0, 1290 - 1600, 2560)
+port: topResumedActivity=ActivityRecord{28538182 u0 com.imtrinity94.palmrest/.SideActivity t15}
+port: * Hist  #0: ActivityRecord{28538182 u0 com.imtrinity94.palmrest/.SideActivity t15}
+port-2-typed: mCurrentFocus=Window{6cf96ad u0 com.example.boxes.form/com.example.boxes.Box}
+port-2-typed: mFocusedApp=ActivityRecord{264917204 u0 com.example.boxes.form/com.example.boxes.Box t13}
+port-2-typed: mInputShown=true
+port-2-typed: mFallbackInputConnection=RemoteInputConnectionImpl{connection=android.view.inputmethod.BaseInputConnection@13328b9 mDeactivateRequested=false mServedView=null}
+port-3-click: mCurrentFocus=Window{6cf96ad u0 com.example.boxes.form/com.example.boxes.Box}
+port-3-click: mFocusedApp=ActivityRecord{264917204 u0 com.example.boxes.form/com.example.boxes.Box t13}
+port-3-click: mInputShown=true
+port-3-click: mFallbackInputConnection=RemoteInputConnectionImpl{connection=android.view.inputmethod.BaseInputConnection@13328b9 mDeactivateRequested=false mServedView=null}
+port-4-typed: mCurrentFocus=Window{6cf96ad u0 com.example.boxes.form/com.example.boxes.Box}
+port-4-typed: mFocusedApp=ActivityRecord{264917204 u0 com.example.boxes.form/com.example.boxes.Box t13}
+port-4-typed: mInputShown=true
+port-4-typed: mFallbackInputConnection=RemoteInputConnectionImpl{connection=android.view.inputmethod.BaseInputConnection@13328b9 mDeactivateRequested=false mServedView=null}
+port-5-closed: mCurrentFocus=Window{6cf96ad u0 com.example.boxes.form/com.example.boxes.Box}
+port-5-closed: mFocusedApp=ActivityRecord{264917204 u0 com.example.boxes.form/com.example.boxes.Box t13}
+port-5-closed: mInputShown=false
+port-5-closed: mFallbackInputConnection=RemoteInputConnectionImpl{connection=android.view.inputmethod.BaseInputConnection@13328b9 mDeactivateRequested=false mServedView=null}
+port-6-after: mCurrentFocus=Window{31ca93 u0 com.example.boxes.form/com.example.boxes.Box}
+port-6-after: mFocusedApp=ActivityRecord{46705178 u0 com.example.boxes.form/com.example.boxes.Box t16}
+port-6-after: mInputShown=true
+port-6-after: mFallbackInputConnection=RemoteInputConnectionImpl{connection=android.view.inputmethod.BaseInputConnection@a0095d6 mDeactivateRequested=false mServedView=null}

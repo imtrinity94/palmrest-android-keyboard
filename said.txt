@@ -1,0 +1,14 @@
+land-0-start: 
+land-1-split: 
+land-2-typed: 01-02 09:14:55.739  4477  4477 I BOX     : message=[hit]
+land-3-click: 01-02 09:14:55.739  4477  4477 I BOX     : message=[hit]
+land-4-typed: 01-02 09:15:07.859  4477  4477 I BOX     : message=[hithi]
+land-5-closed: 01-02 09:15:07.859  4477  4477 I BOX     : message=[hithi]
+land-6-after: 01-02 09:15:21.795  5193  5193 I BOX     : message=[t]
+port-0-start: 01-02 09:15:21.795  5193  5193 I BOX     : message=[t]
+port-1-split: 01-02 09:15:21.795  5193  5193 I BOX     : message=[t]
+port-2-typed: 01-02 09:15:53.360  5372  5372 I BOX     : message=[hit]
+port-3-click: 01-02 09:15:53.360  5372  5372 I BOX     : message=[hit]
+port-4-typed: 01-02 09:16:02.362  5372  5372 I BOX     : message=[hithi]
+port-5-closed: 01-02 09:16:02.362  5372  5372 I BOX     : message=[hithi]
+port-6-after: 01-02 09:16:15.751  5890  5890 I BOX     : message=[t]
