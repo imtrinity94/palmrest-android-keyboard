@@ -1,0 +1,43 @@
+foldsplit-0-start: 
+foldsplit-1-split: 
+foldsplit-2-typed: 01-02 07:44:45.380  4394  4394 I BOX     : message=[hit]
+foldsplit-3-click: 01-02 07:44:45.380  4394  4394 I BOX     : message=[hit]
+foldsplit-4-typed: 01-02 07:44:56.773  4394  4394 I BOX     : message=[hithi]
+foldsplit-5-closed: 01-02 07:44:56.773  4394  4394 I BOX     : message=[hithi]
+foldsplit-6-after: 01-02 07:45:13.181  5277  5277 I BOX     : message=[t]
+foldraw-0-start: 01-02 07:45:13.181  5277  5277 I BOX     : message=[t]
+foldraw-1-split: 01-02 07:45:13.181  5277  5277 I BOX     : message=[t]
+foldraw-2-typed: 01-02 07:45:37.933  5374  5374 I BOX     : raw=[hit]
+foldraw-3-click: 01-02 07:45:42.897  5374  5374 I BOX     : raw touched 392 971
+foldraw-4-typed: 01-02 07:45:46.537  5374  5374 I BOX     : raw=[hithi]
+foldraw-5-closed: 01-02 07:45:46.537  5374  5374 I BOX     : raw=[hithi]
+foldraw-6-after: 01-02 07:46:00.404  5707  5707 I BOX     : raw=[t]
+small-0-start: 01-02 07:46:00.404  5707  5707 I BOX     : raw=[t]
+small-1-chooser: 01-02 07:46:00.404  5707  5707 I BOX     : raw=[t]
+small-2-float: 01-02 07:46:00.404  5707  5707 I BOX     : raw=[t]
+small card 54 1035 972 851
+small-3-typed: 01-02 07:46:21.691  6019  6019 I BOX     : message=[hi t]
+small moved 54 565 972 851
+small-4-moved: 01-02 07:46:21.691  6019  6019 I BOX     : message=[hi t]
+small smaller 54 565 836 742
+small-5-smaller: 01-02 07:46:35.353  6019  6019 I BOX     : message=[hi tth]
+small bigger 54 565 1013 919
+small-6-bigger: 01-02 07:46:42.052  6019  6019 I BOX     : message=[hi tthth]
+small-7-clear: 01-02 07:46:42.052  6019  6019 I BOX     : message=[hi tthth]
+small-8-emoji: 01-02 07:46:42.052  6019  6019 I BOX     : message=[hi tthth]
+small-9-pad: 01-02 07:46:42.052  6019  6019 I BOX     : message=[hi tthth]
+small-a-closed: 01-02 07:46:42.052  6019  6019 I BOX     : message=[hi tthth]
+small-b-again: 01-02 07:46:42.052  6019  6019 I BOX     : message=[hi tthth]
+small-c-docked: 01-02 07:46:42.052  6019  6019 I BOX     : message=[hi tthth]
+small-d-typed: 01-02 07:47:12.497  6512  6512 I BOX     : message=[hi]
+tall-0-start: 01-02 07:47:12.497  6512  6512 I BOX     : message=[hi]
+tall-1-split: 01-02 07:47:12.497  6512  6512 I BOX     : message=[hi]
+tall-2-typed: 01-02 07:47:43.742  6760  6760 I BOX     : message=[hit]
+tall-3-click: 01-02 07:47:43.742  6760  6760 I BOX     : message=[hit]
+tall-4-typed: 01-02 07:47:52.722  6760  6760 I BOX     : message=[hithi]
+tall-4b-divider: 01-02 07:47:52.722  6760  6760 I BOX     : message=[hithi]
+tall-4c-typed: 01-02 07:48:00.124  6760  6760 I BOX     : message=[hithit]
+tall-4d-divider: 01-02 07:48:00.124  6760  6760 I BOX     : message=[hithit]
+tall-4e-typed: 01-02 07:48:07.359  6760  6760 I BOX     : message=[hithith]
+tall-5-closed: 01-02 07:48:07.359  6760  6760 I BOX     : message=[hithith]
+tall-6-after: 01-02 07:48:20.754  7120  7120 I BOX     : message=[t]
