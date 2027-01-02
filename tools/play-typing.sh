@@ -93,8 +93,8 @@ float() { N=$1
 beside() { N=$1; KIND=$2; start $KIND; see $N-0-start; k c58 c9; sleep 5; see $N-1-split; wins $N; k h i t; see $N-2-typed
   set -- $(key pad); adb shell input swipe $1 $2 $(($1-100)) $(($2+60)) 400; sleep 1; adb shell input tap $1 $2; see $N-3-click; k h i; see $N-4-typed
   k c29; sleep 2; see $N-5-closed; start $KIND; k t; see $N-6-after; }
-size 1080x2520; sleep 7; DX=0; float fold; beside foldsplit message
-size 2184x1968; sleep 7; DX=-700; float wide; beside side message
 size 1968x2184; sleep 7; beside tall message; beside tallraw raw
-adb logcat -d -b crash > shots/crash.txt; adb logcat -d | grep -iE 'adjacent' | tail -6 > shots/split.txt
+size 2184x1968; sleep 7; beside side message
+size 1080x2520; sleep 7; beside foldsplit message
+adb logcat -d -b crash > shots/crash.txt; adb logcat -d | grep -iE 'adjacent|ShellSplit' | tail -30 > shots/split.txt
 exit 0
