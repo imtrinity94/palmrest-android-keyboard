@@ -16,6 +16,10 @@ THE TRACKPAD
 • A small floating button opens the trackpad in any app, even without the keyboard
 • The small trackpad can be resized, down to just two buttons
 
+FLOAT OR SPLIT THE SCREEN
+• Float the keyboard in a small window. Drag it, resize it or make it see-through
+• Split the screen, so the other app gets smaller instead of being covered. Typing and the trackpad still work in it. Needs Android 12L or later, and an app that allows split screen
+
 TERMINAL MODE
 • A PC layout for terminal and remote desktop apps, only in the apps you choose
 • Esc, Tab, Ctrl, Alt, F1 to F12, Home, End and every symbol where a PC has it

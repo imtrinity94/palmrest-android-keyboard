@@ -28,6 +28,10 @@ THE TRACKPAD
 • A small floating button opens the trackpad in any app, even without the keyboard
 • The small trackpad can be resized, down to just two buttons
 
+FLOAT OR SPLIT THE SCREEN
+• Float the keyboard in a small window. Drag it, resize it or make it see-through
+• Split the screen, so the other app gets smaller instead of being covered. Typing and the trackpad still work in it. Needs Android 12L or later, and an app that allows split screen
+
 TERMINAL MODE
 • A PC layout for terminal and remote desktop apps, only in the apps you choose
 • Esc, Tab, Ctrl, Alt, F1 to F12, Home, End and every symbol where a PC has it
@@ -56,12 +60,11 @@ GOOD TO KNOW
 
 ## What's new (500 at most)
 
-New since 0.23.2:
-• Type a word and matching emoji appear on the keyboard, ready to tap
-• Four new fonts for the keys
-• A soft sound when you press a key. You can switch it off in the settings
-• Optional: your name, email or phone number offered in forms. It is off until you switch it on, and stays on your phone
-• One-time codes from your phone's autofill show right above the keys, on Android 11 and later
+New since 0.28.0:
+• Float the keyboard: drag it, resize it, make it see-through
+• Split screen: Palmrest takes its own half, so the other app is not covered (Android 12L and later)
+• The bigger letter above a key keeps up when you type fast
+• Without accessibility access, the keys use the trackpad's room on a big screen
 
 ## Store settings
 
