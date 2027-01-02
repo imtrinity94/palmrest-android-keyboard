@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.30.1 (2027-01-02)
+
+- Split screen is no longer offered on phones older than Android 12L, where Android cannot do it. There, the key with two windows floats the keyboard right away.
+
 ## 0.30.0 (2027-01-02)
 
 - New key with two windows, next to the gear key. It asks where the keyboard should go: Float or Split screen.

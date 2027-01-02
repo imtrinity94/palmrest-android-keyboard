@@ -35,7 +35,7 @@ In a box that only takes numbers, such as an amount, a code or a phone number, a
 The key with two windows, next to the gear key, moves the keyboard.
 
 - **Float** makes it a small keyboard over the app, which keeps the whole screen. Drag it by its top bar, pull the corner to resize it, tap the half-filled circle to see through it, and the first button to put it back at the bottom.
-- **Split screen** gives Palmrest its own half, so the app beside it really gets smaller. Handy for apps that run a whole desktop, where a keyboard would cover the taskbar. What you type and the trackpad go to that app. Drag Android's line between the halves to share the room, and hide the keyboard to end it.
+- **Split screen** gives Palmrest its own half, so the app beside it really gets smaller. Handy for apps that run a whole desktop, where a keyboard would cover the taskbar. What you type and the trackpad go to that app. Drag Android's line between the halves to share the room, and hide the keyboard to end it. Needs Android 12L or newer; on older phones the key floats the keyboard right away.
 
 ## Space bar and emoji key
 
