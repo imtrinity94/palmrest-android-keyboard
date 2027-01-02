@@ -13,6 +13,10 @@ public class SideActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+        final String with = getIntent().getStringExtra("with");         // trial: put this app in the other half
+        if (with != null && b == null) new android.os.Handler().postDelayed(new Runnable() { public void run() {
+            startActivity(new android.content.Intent().setComponent(android.content.ComponentName.unflattenFromString(with))
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT)); } }, 1200);
     }
     @Override protected void onStart() {
         super.onStart(); on = true; PalmrestIme.side();

@@ -67,15 +67,15 @@ BIRTH="646 2172 806 1890 378 1890 485 1890 645 2032"; UBIRTH="686 1640 930 1380 
 foc() { adb shell dumpsys window | tr -d '\r' | grep -E 'mCurrentFocus|mFocusedApp' | head -2 | sed "s/^ */$1: /" >> shots/win.txt; adb shell dumpsys input_method | grep -m2 -E 'mInputShown|mServedView' | sed "s/^ */$1: /" >> shots/win.txt; }
 see() { sleep 2; shot $1; foc $1; echo "$1: $(adb logcat -d -s BOX | tail -1)" >> shots/said.txt; }
 where2() { dump > /tmp/u.txt; grep -oE 'text="[^"]{2,}".*bounds="[^"]*"' /tmp/u.txt | head -20 >> shots/win.txt; }
-trial() { N=$1; W=$2; H=$3; K=$4; adb shell am start -f 0x10008000 -n com.example.boxes.form/com.example.boxes.Box --es k $K >/dev/null; sleep 5; see $N-0-alone
-  adb shell am start -f 0x10001000 -n $P/.SideActivity >/dev/null; sleep 5; see $N-1-beside
-  adb shell input tap $5 $6; see $N-2-app-tapped
-  for p in "${@:7}"; do adb shell input tap $p; sleep .5; done; see $N-3-typed
+trial() { N=$1; K=$2; adb shell am force-stop com.example.boxes.form; adb shell am start -f 0x10008000 -n com.example.boxes.form/com.example.boxes.Box --es k $K >/dev/null; sleep 5; see $N-0-alone
+  adb shell am start -f 0x10008000 -n $P/.SideActivity --es with com.example.boxes.form/com.example.boxes.Box >/dev/null; sleep 7; see $N-1-beside
+  adb shell dumpsys activity activities | tr -d '\r' | grep -E 'mBounds=|ActivityRecord\{' | grep -A1 -B1 -E 'boxes|Side' | head -8 | sed "s/^ */$N split: /" >> shots/win.txt
 }
-size 2184x1968; sleep 6
-trial u 2184 1968 message 400 400 "1200 1450" "1500 1450" "1700 1560" "1900 1450"
-trial r 2184 1968 raw 400 600 "1200 1450" "1500 1450" "1700 1560" "1900 1450"
-size 1080x2520; sleep 6
-trial f 1080 2520 message 400 350 "160 1890" "485 1890" "645 2032" "806 1890"
-adb logcat -d -b crash > shots/crash.txt; adb logcat -d | grep -iE 'adjacent|SplitScreen' | tail -15 > shots/split.txt
+taps() { for p in "$@"; do adb shell input tap $p; sleep .5; done; }
+pair() { trial $1 $2; taps "507 1655" "835 1655" "571 1782"; see $1-3-typed                       # palmrest below
+  adb shell input tap 500 500; sleep 2; foc $1-tapped-app; taps "507 1655" "835 1655" "571 1782"; see $1-4-typed-again
+  adb shell input swipe 1560 1700 1560 1500 500; adb shell input tap 1560 1650; sleep 1; see $1-5-trackpad; }
+size 1968x2184; sleep 7; pair a message; pair b raw
+size 2184x1968; sleep 7; trial c message; for o in 0 1104; do taps "$((485+o)) 1377" "$((806+o)) 1377" "$((645+o)) 1515"; done; see c-3-typed
+adb logcat -d -b crash > shots/crash.txt; adb logcat -d | grep -iE 'adjacent' | tail -6 > shots/split.txt
 exit 0
