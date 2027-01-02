@@ -1019,6 +1019,7 @@ final class BoardView extends View {
     private void fire(Key k) {
         if (k.code == Key.HIDE && lay.bar) { notice(true); return; }      // just the trackpad, please, but there is none
         notice(false);
+        if (k.code == Key.MODE && !SplitActivity.WORKS) { host.onKey(Key.FLOAT); return; }      // nothing to choose from
         if (k.code == Key.MODE || lay.modes) { lay.modes = k.code == Key.MODE; relayout(); if (lay.modes) return; }
         if (k.code == Key.OFF_X) return;
         if (k.code == Key.TURN_ON) { host.openSetup(); return; }

@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [ { dev: a11, api: 30 }, { dev: a13, api: 33 }, { dev: a14, api: 34 }, { dev: tablet, api: 36 } ]
+        include: [ { dev: a11, api: 30 }, { dev: a13, api: 33 }, { dev: a16, api: 36 } ]
     env: { DEV: '${{ matrix.dev }}' }
     timeout-minutes: 25
     steps:

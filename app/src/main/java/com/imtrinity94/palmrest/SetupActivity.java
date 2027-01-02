@@ -134,8 +134,10 @@ public final class SetupActivity extends Activity {
         choice("Keyboard height: cover screen or ordinary phone", Prefs.HEIGHT, prefs.height(false), sizes, stored);
         choice("Keyboard height: unfolded screen", Prefs.HEIGHT_WIDE, prefs.height(true), sizes, stored);
         text("Also used when an ordinary phone is held sideways.", 13, dim, false);
-        text("Float or split the screen", 16, ink, false);
-        text("The key with two windows, next to the gear key, moves the keyboard. Float makes it a small window you can drag, resize and see through. Split screen gives it its own half, so the app beside it gets smaller and nothing is covered.", 13, dim, false);
+        text(SplitActivity.WORKS ? "Float or split the screen" : "Float", 16, ink, false);
+        text("The key with two windows, next to the gear key, " + (SplitActivity.WORKS
+                ? "moves the keyboard. Float makes it a small window you can drag, resize and see through. Split screen gives it its own half, so the app beside it gets smaller and nothing is covered."
+                : "makes the keyboard a small window you can drag, resize and see through."), 13, dim, false);
         choice("Theme", Prefs.THEME, prefs.theme(), new String[]{"Auto", "Light", "Dark", "AMOLED dark", "Graphite"}, new int[]{0, 2, 4, 1, 3});
         text("Auto follows your phone: Light by day, Dark at night.", 13, dim, false);
         choice("Font on the keys", Prefs.FONT, prefs.font(), Fonts.NAMES);

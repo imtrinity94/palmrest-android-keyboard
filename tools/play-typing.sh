@@ -94,9 +94,10 @@ beside() { N=$1; KIND=$2; start $KIND; see $N-0-start; k c58 c9; sleep 7; see $N
   set -- $(key pad); adb shell input swipe $1 $2 $(($1-100)) $(($2+60)) 400; sleep 1; adb shell input tap $1 $2; see $N-3-click; k h i; see $N-4-typed
   [ $N = tall ] && { adb shell input swipe 984 1092 984 1350 900; see $N-4b-divider; k t; see $N-4c-typed; adb shell input swipe 984 1350 984 800 900; see $N-4d-divider; k h; see $N-4e-typed; }
   k c29; sleep 2; see $N-5-closed; start $KIND; k t; see $N-6-after; }
-case "$DEV" in
-  tablet) adb shell wm density 320; size 2560x1600; sleep 9; beside land message; size 1600x2560; sleep 7; beside port message;;
-  *) size 1080x2400; sleep 7; beside phone message; beside phoneraw raw;;
-esac
+for n in 1 2 3; do adb shell ime enable $P/.PalmrestIme; adb shell ime set $P/.PalmrestIme; sleep 3; done
+size 1080x2400; sleep 6
+[ $DEV = a11 ] && { adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 3; for n in 1 2 3 4 5 6; do [ -n "$(where Float)" ] && break; adb shell input swipe 540 1700 540 900 500; sleep 1; done; shot settings; DX=0 RX=150 float old; }
+[ $DEV = a13 ] && { beside phone message; DX=0 RX=150 float mid; }
+[ $DEV = a16 ] && beside phone message
 adb logcat -d -b crash > shots/crash.txt; adb logcat -d | grep -E 'SPLIT|djacent|START u0|logEnter|logExit|Toast' > shots/split.txt
 exit 0

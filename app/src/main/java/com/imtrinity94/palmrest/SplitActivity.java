@@ -17,6 +17,9 @@ public final class SplitActivity extends Activity {
     static final String APP = "app";
     private static final int NEXT_TO = 0x1000;      // Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT
 
+    /** Only since Android 12L can an app split the screen by itself. */
+    static final boolean WORKS = android.os.Build.VERSION.SDK_INT >= 32;
+
     private static final int SETTLE_MS = 2000;      // for more than a second after a split starts, Android does not listen to "beside"
 
     private final Handler main = new Handler();
