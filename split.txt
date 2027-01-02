@@ -1,0 +1,33 @@
+01-02 09:35:17.329   652   652 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.googlesdksetup/.DefaultActivity (has extras)} with LAUNCH_MULTIPLE from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+01-02 09:35:18.170   652   747 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+01-02 09:35:20.963  1028  1028 V SystemUIBootTiming: StartServices com.android.systemui.toast.ToastUI took to complete: 0ms
+01-02 09:35:31.750  1028  1092 D ShellSplitScreen: logExit: no-op, mLoggerSessionId is null
+01-02 09:35:31.750   652  1929 I ActivityTaskManager: START u0 {act=com.google.android.gms.setupservices.COVERSHEET_WELCOME flg=0x14000000 xflg=0x4 pkg=com.google.android.gms cmp=com.google.android.gms/.setupservices.CoverSheetWelcomeActivity} with LAUNCH_MULTIPLE from uid 10186 (BAL_ALLOW_NON_APP_VISIBLE_WINDOW) result code=0
+01-02 09:35:33.304   652  1072 W ActivityManager: Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE xflg=0x4 pkg=com.android.vending } U=0: not found
+01-02 09:35:33.582   652  1132 W ActivityManager: Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE xflg=0x4 pkg=com.android.vending } U=0: not found
+01-02 09:35:34.576   652  2104 I ActivityTaskManager: START u0 {act=com.google.android.apps.tips.action.COVERSHEET flg=0x14000000 xflg=0x4 pkg=com.google.android.apps.tips} with LAUNCH_MULTIPLE from uid 10146 (sr=173127503) result code=-91
+01-02 09:35:34.792   652  2073 I ActivityTaskManager: START u0 {act=com.google.android.apps.tips.action.COVERSHEET flg=0x14000000 xflg=0x4 pkg=com.google.android.apps.tips} with LAUNCH_MULTIPLE from uid 10146 (sr=173127503) result code=-91
+01-02 09:35:37.401  1334  1334 D StatsLog: LAUNCHER_SPLIT_SELECTION_EXIT_INTERRUPTED
+01-02 09:35:42.138  1334  1334 D StatsLog: LAUNCHER_SPLIT_SELECTION_EXIT_INTERRUPTED
+01-02 09:36:04.860   652  2114 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x4 cmp=com.imtrinity94.palmrest/.SetupActivity} with LAUNCH_MULTIPLE from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+01-02 09:36:04.861  1028  1092 D ShellSplitScreen: logExit: no-op, mLoggerSessionId is null
+01-02 09:36:04.862  1334  1334 D StatsLog: LAUNCHER_SPLIT_SELECTION_EXIT_INTERRUPTED
+01-02 09:36:12.387   652  2112 I ActivityTaskManager: START u0 {xflg=0x4 cmp=com.imtrinity94.palmrest/.ConsentActivity} with LAUNCH_MULTIPLE from uid 10217 (sr=57900927) (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+01-02 09:36:12.395  1028  1092 D ShellSplitScreen: logExit: no-op, mLoggerSessionId is null
+01-02 09:36:17.130   652  1072 I ActivityTaskManager: START u0 {act=android.settings.ACCESSIBILITY_SETTINGS xflg=0x4 cmp=com.android.settings/.Settings$AccessibilitySettingsActivity} with LAUNCH_MULTIPLE from uid 10217 (sr=40602756) (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+01-02 09:36:17.132  1028  1092 D ShellSplitScreen: logExit: no-op, mLoggerSessionId is null
+01-02 09:36:23.611   652   679 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN xflg=0x4 cmp=com.android.settings/.SubSettings (has extras)} with LAUNCH_MULTIPLE from uid 1000 (sr=102788168) (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+01-02 09:36:23.611  1028  1092 D ShellSplitScreen: logExit: no-op, mLoggerSessionId is null
+01-02 09:36:53.552   652  2104 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 xflg=0x4 cmp=com.example.boxes.form/com.example.boxes.Box (has extras)} with LAUNCH_MULTIPLE from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+01-02 09:36:53.568  1028  1092 D ShellSplitScreen: logExit: no-op, mLoggerSessionId is null
+01-02 09:37:01.707  1028  1092 D ShellSplitScreen: logExit: no-op, mLoggerSessionId is null
+01-02 09:37:01.708   652  2086 I ActivityTaskManager: START u0 {flg=0x10018000 xflg=0x4 cmp=com.imtrinity94.palmrest/.SplitActivity (has extras)} with LAUNCH_MULTIPLE from uid 10217 (BAL_ALLOW_NON_APP_VISIBLE_WINDOW) result code=0
+01-02 09:37:02.150   652  2104 I WindowManager: Using specified launch-adjacent task: taskId=4
+01-02 09:37:02.156   652  2104 I ActivityTaskManager: START u0 {flg=0x10001000 xflg=0x4 cmp=com.imtrinity94.palmrest/.SideActivity} with LAUNCH_SINGLE_TASK from uid 10217 (sr=48686305) (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+01-02 09:37:02.868  1028  1092 D ShellSplitScreen: logEnter: enterReason=0 splitRatio=0.9942315816879272 mainStagePosition=3 mainStageUid=10217 sideStagePosition=4 sideStageUid=0 isLandscape=false mEnterSessionId=0 mLoggerSessionId=504387
+01-02 09:37:02.869  1028  1092 D ShellSplitScreen: setLaunchAdjacentDisabled: disabled=true
+01-02 09:37:03.878  1028  1092 D ShellSplitScreen: setLaunchAdjacentDisabled: disabled=false
+01-02 09:37:04.854   652  2073 I WindowManager: Using adjacent-to specified launch-adjacent task: taskId=3
+01-02 09:37:04.857   652  2073 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10001000 xflg=0x4 cmp=com.example.boxes.form/com.example.boxes.Box} with LAUNCH_MULTIPLE from uid 10217 (sr=178532489) (BAL_ALLOW_VISIBLE_WINDOW) result code=2
+01-02 09:37:24.478  1028  1092 D ShellSplitScreen: logExit: exitReason=7 mainStagePosition=3 mainStageUid=0 sideStagePosition=0 sideStageUid=0 isLandscape=false mLoggerSessionId=504387
+01-02 09:37:29.526   652  2073 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 xflg=0x4 cmp=com.example.boxes.form/com.example.boxes.Box (has extras)} with LAUNCH_MULTIPLE from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0

@@ -1,0 +1,7 @@
+phone-0-start: 
+phone-1-split: 
+phone-2-typed: 01-02 09:37:13.606  4576  4576 I BOX     : message=[hit]
+phone-3-click: 01-02 09:37:13.606  4576  4576 I BOX     : message=[hit]
+phone-4-typed: 01-02 09:37:21.144  4576  4576 I BOX     : message=[hithi]
+phone-5-closed: 01-02 09:37:21.144  4576  4576 I BOX     : message=[hithi]
+phone-6-after: 01-02 09:37:33.668  5143  5143 I BOX     : message=[t]
