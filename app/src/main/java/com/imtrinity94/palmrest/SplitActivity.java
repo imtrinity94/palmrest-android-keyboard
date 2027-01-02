@@ -49,6 +49,7 @@ public final class SplitActivity extends Activity {
         Intent i = name == null ? null : getPackageManager().getLaunchIntentForPackage(name);
         SideActivity keys = SideActivity.now;
         if (i == null || keys == null) { sorry(); return; }
+        i.setPackage(null);      // the same as the home screen's own, so the running app comes back instead of opening a second time
         // Asked for by the lower half, "beside" means the upper one. Started from here, the app would take the whole screen.
         try { keys.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | NEXT_TO)); } catch (RuntimeException e) { sorry(); return; }
         main.postDelayed(new Runnable() { public void run() {

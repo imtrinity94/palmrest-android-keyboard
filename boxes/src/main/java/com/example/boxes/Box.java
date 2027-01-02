@@ -4,7 +4,7 @@ import android.app.Activity; import android.os.Bundle; import android.text.*; im
 public class Box extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        String k = getIntent().getStringExtra("k"), hint = k; int t = 1;
+        String k0 = getIntent().getStringExtra("k"), k = k0 == null ? "SECOND-COPY" : k0, hint = k; int t = 1;
         EditText e = new EditText(this);
         if (k.startsWith("email")) t = 0x21;
         else if (k.equals("name")) { t = 0x2061; hint = "Full name"; }
