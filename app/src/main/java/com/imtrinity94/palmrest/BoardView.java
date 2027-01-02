@@ -95,7 +95,7 @@ final class BoardView extends View {
     private final Rect from = new Rect();
     private boolean haptic = true, sound, popup = true;
     boolean secret;            // a password box: do not show letters big
-    private final Bubble bubble;
+    final Bubble bubble;
 
     private final int[] target = new int[MAX];
     private final Key[] keys = new Key[MAX];
@@ -450,9 +450,9 @@ final class BoardView extends View {
         relayout();
     }
 
-    @Override protected void onDetachedFromWindow() { cancelAll(); bubble.close(); super.onDetachedFromWindow(); }
+    @Override protected void onDetachedFromWindow() { cancelAll(); super.onDetachedFromWindow(); }
 
-    @Override protected void onWindowVisibilityChanged(int v) { super.onWindowVisibilityChanged(v); if (v != VISIBLE) bubble.close(); }
+    @Override protected void onWindowVisibilityChanged(int v) { super.onWindowVisibilityChanged(v); if (v != VISIBLE) bubble.hideNow(); }
 
     // ---- emoji list ----
 
@@ -550,6 +550,7 @@ final class BoardView extends View {
         if (lay.bar) drawBar(c);
         if (has(GLIDE)) drawTrail(c);
         if (sliding()) drawShade(c);
+        bubble.drawInside(c);
     }
 
     /** Amber, dark enough to read on the light theme. */

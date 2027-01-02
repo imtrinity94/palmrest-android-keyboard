@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.29.1 (2027-01-02)
+- Fixed: when typing fast, the bigger letter fell behind and seemed to float from key to key. It now appears right above the key you press, together with the key press, and never slides.
+
 ## 0.29.0 (2027-01-01)
 
 - Unfolded, without accessibility access, the trackpad no longer takes a third of the keyboard. The keys use that room, and a thin "Trackpad off" bar stands at the side.
