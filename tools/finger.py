@@ -44,6 +44,11 @@ for line in open(sys.argv[3]):
         print('%.3f' % (time.time() - start))
         for x, y in zip(v[::2], v[1::2]):
             touch(x, y, 1); time.sleep(.1); touch(x, y, 0); time.sleep(.2)
+    elif what == 'type':                            # fast taps: MS between keys, each held for half of that
+        print('%.3f' % (time.time() - start)); gap = v[0] / 1000; n = 0; t0 = time.time()
+        for x, y in zip(v[1::2], v[2::2]):
+            time.sleep(max(0, t0 + n * gap - time.time())); touch(x, y, 1)
+            time.sleep(max(0, t0 + (n + .5) * gap - time.time())); touch(x, y, 0); n += 1
     elif what == 'swipe':
         x, y, x2, y2, ms = v
         follow(lambda t: (x + (x2 - x) * t, y + (y2 - y) * t), ms)

@@ -432,7 +432,25 @@ public final class PalmrestIme extends InputMethodService {
         all.addView(above, new LinearLayout.LayoutParams(-1, -2));
         all.addView(board, new LinearLayout.LayoutParams(-1, -2));
         showInline();
-        return all;
+        FrameLayout root = new FrameLayout(this);       // empty room on top, for the bigger letter over the top row
+        FrameLayout.LayoutParams low = new FrameLayout.LayoutParams(-1, -2);
+        low.topMargin = bubbleRoom();
+        root.addView(all, low);
+        root.addView(board.bubble.layer(), new FrameLayout.LayoutParams(-1, -1));
+        return root;
+    }
+
+    private int bubbleRoom() { return Math.round(Bubble.ROOM_DP * getResources().getDisplayMetrics().density); }
+
+    /** The room on top belongs to the app: it may draw there, and gets the touches. */
+    @Override public void onComputeInsets(Insets out) {
+        super.onComputeInsets(out);
+        if (board == null || !isInputViewShown()) return;
+        int[] at = new int[2];
+        View keys = above != null && above.getVisibility() == View.VISIBLE ? above : board;
+        keys.getLocationInWindow(at);
+        out.contentTopInsets = out.visibleTopInsets = at[1];
+        out.touchableInsets = Insets.TOUCHABLE_INSETS_VISIBLE;
     }
 
     private void style() {

@@ -3,60 +3,58 @@ package com.imtrinity94.palmrest;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Typeface;
-import android.view.Gravity;
 import android.view.View;
-import android.widget.PopupWindow;
 
 /**
- * The pressed letter, bigger, above the finger. It has its own small window, because over the top row it is higher than the keyboard.
- * The window stays for a moment between letters, so fast typing does not open a new one for each.
+ * The pressed letter, bigger, above the finger. It is drawn in the keyboard's own window, in the same frame as the pressed key.
+ * A small window of its own would be slid from key to key by Android, and trail behind fast typing.
  */
 final class Bubble {
-    private static final long LINGER_MS = 70, IDLE_MS = 700;
+    /** Room the keyboard's window needs above the keys, so that the top row's letters fit. */
+    static final int ROOM_DP = 64;
+    private static final long LINGER_MS = 70;
 
     private final View board;
     private final float d;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     Typeface font = Typeface.create("sans-serif", Typeface.NORMAL);
-    private final int[] at = new int[2];
-    private final View face;
-    private PopupWindow win;
+    private final int[] at = new int[2], from = new int[2];
+    private View face;             // covers the keys and the room above them, if the keyboard has such a room
     private BoardView.Colors col;
     private String text = "";
     private Key key;
 
-    private final Runnable hide = new Runnable() { public void run() { key = null; face.setVisibility(View.INVISIBLE); board.postDelayed(close, IDLE_MS); } };
-    private final Runnable close = new Runnable() { public void run() { close(); } };
+    private final Runnable hide = new Runnable() { public void run() { key = null; redraw(); } };
 
-    Bubble(View board, float density) {
-        this.board = board; d = density;
+    Bubble(View board, float density) { this.board = board; d = density; }
+
+    /** The see-through layer to put over the whole keyboard. It takes no touches. */
+    View layer() {
         face = new View(board.getContext()) {
-            @Override protected void onDraw(Canvas c) { paint(c, getWidth(), getHeight()); }
+            // As big as the keyboard it lies over, and never the reason for its size.
+            @Override protected void onMeasure(int w, int h) {
+                setMeasuredDimension(MeasureSpec.getSize(w), MeasureSpec.getMode(h) == MeasureSpec.EXACTLY ? MeasureSpec.getSize(h) : 0);
+            }
+            @Override protected void onDraw(Canvas c) {
+                if (key == null) return;
+                board.getLocationInWindow(at);
+                getLocationInWindow(from);
+                paint(c, at[0] - from[0], at[1] - from[1]);
+            }
         };
         face.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return face;
     }
 
+    /** Without that layer the keys draw it themselves, and the top row's letters stay inside. */
+    void drawInside(Canvas c) { if (face == null && key != null) paint(c, 0, 0); }
+
+    private void redraw() { if (face != null) face.invalidate(); else board.invalidate(); }
+
     void show(Key k, String s, BoardView.Colors colors) {
-        if (board.getWindowToken() == null) return;
         board.removeCallbacks(hide);
-        board.removeCallbacks(close);
         key = k; text = s; col = colors;
-        int w = Math.round(Math.max(50 * d, (k.r - k.l) * 1.3f)), h = Math.round(56 * d);
-        board.getLocationInWindow(at);
-        float x = Math.max(2 * d, Math.min(board.getWidth() - w - 2 * d, (k.l + k.r - w) / 2));
-        int left = at[0] + Math.round(x), top = at[1] + Math.round(k.t - 5 * d) - h;
-        try {
-            if (win == null) {
-                win = new PopupWindow(face, w, h, false);
-                win.setTouchable(false);
-                win.setClippingEnabled(false);
-                win.setAnimationStyle(0);
-                win.setInputMethodMode(PopupWindow.INPUT_METHOD_NOT_NEEDED);
-                win.showAtLocation(board, Gravity.TOP | Gravity.LEFT, left, top);
-            } else win.update(left, top, w, h);
-        } catch (RuntimeException e) { close(); return; }
-        face.setVisibility(View.VISIBLE);
-        face.invalidate();
+        redraw();
     }
 
     /** The finger left this key. A quick tap still shows the letter for a moment. */
@@ -68,27 +66,20 @@ final class Bubble {
 
     void hideNow() { if (key != null) { board.removeCallbacks(hide); hide.run(); } }
 
-    void close() {
-        board.removeCallbacks(hide);
-        board.removeCallbacks(close);
-        key = null;
-        PopupWindow w = win;
-        win = null;
-        if (w != null) try { w.dismiss(); } catch (RuntimeException ignored) { }
-    }
-
-    private void paint(Canvas c, int w, int h) {
+    private void paint(Canvas c, float dx, float dy) {
         if (col == null) return;
-        float r = 12 * d;
+        float w = Math.max(50 * d, (key.r - key.l) * 1.3f), h = 56 * d, r = 12 * d;
+        float l = dx + Math.max(2 * d, Math.min(board.getWidth() - w - 2 * d, (key.l + key.r - w) / 2));
+        float t = Math.max(d, dy + key.t - 5 * d - h);
         p.setStyle(Paint.Style.FILL);
         p.setColor(col.line);
-        c.drawRoundRect(0, 0, w, h, r, r, p);
+        c.drawRoundRect(l, t, l + w, t + h, r, r, p);
         p.setColor(col.lightBar ? col.key : col.pressed);
-        c.drawRoundRect(d, d, w - d, h - d, r - d, r - d, p);
+        c.drawRoundRect(l + d, t + d, l + w - d, t + h - d, r - d, r - d, p);
         p.setColor(col.text);
         p.setTypeface(font);
         p.setTextAlign(Paint.Align.CENTER);
         p.setTextSize(34 * d);
-        c.drawText(text, w / 2f, h / 2f - (p.ascent() + p.descent()) / 2, p);
+        c.drawText(text, l + w / 2, t + h / 2 - (p.ascent() + p.descent()) / 2, p);
     }
 }
