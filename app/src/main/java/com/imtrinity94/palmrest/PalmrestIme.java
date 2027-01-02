@@ -386,6 +386,7 @@ public final class PalmrestIme extends InputMethodService {
         EditorInfo e = live.getCurrentInputEditorInfo();
         if (e != null) live.begin(e, false); else live.style();
         live.updateInputViewShown();
+        live.requestHideSelf(0);
         if (PointerService.instance != null) PointerService.instance.keyboardUp();
         return v;
     }
@@ -401,6 +402,8 @@ public final class PalmrestIme extends InputMethodService {
         if (s != null && !visible()) { if (!s.panelOpen() && !s.padBack()) s.hidePointer(); s.imeShown(false); }
     }
 
+    /** In split screen the keys have their own half. If Android thought its own keyboard was open too, it would dim them. */
+    @Override public boolean onShowInputRequested(int flags, boolean configChange) { return side == null && super.onShowInputRequested(flags, configChange); }
     @Override public boolean onEvaluateInputViewShown() { boolean b = super.onEvaluateInputViewShown(); return b && side == null; }
 
     @Override public void onStartInput(EditorInfo info, boolean restarting) {

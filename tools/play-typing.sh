@@ -94,8 +94,7 @@ beside() { N=$1; KIND=$2; start $KIND; see $N-0-start; k c58 c9; sleep 7; see $N
   set -- $(key pad); adb shell input swipe $1 $2 $(($1-100)) $(($2+60)) 400; sleep 1; adb shell input tap $1 $2; see $N-3-click; k h i; see $N-4-typed
   [ $N = tall ] && { adb shell input swipe 984 1092 984 1350 900; see $N-4b-divider; k t; see $N-4c-typed; adb shell input swipe 984 1350 984 800 900; see $N-4d-divider; k h; see $N-4e-typed; }
   k c29; sleep 2; see $N-5-closed; start $KIND; k t; see $N-6-after; }
-size 1968x2184; sleep 7; beside tall message; beside tallraw raw
-size 2184x1968; sleep 7; beside side message
-size 1080x2520; sleep 7; beside foldsplit message
+size 1080x2520; sleep 7; beside foldsplit message; beside foldraw raw; DX=0 RX=150 float small
+size 1968x2184; sleep 7; beside tall message
 adb logcat -d -b crash > shots/crash.txt; adb logcat -d | grep -E 'SPLIT|djacent|START u0|logEnter|logExit|Toast' > shots/split.txt
 exit 0
