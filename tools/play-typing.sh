@@ -90,9 +90,9 @@ float() { N=$1
   k c8; see $N-8-emoji; k c7; k c21; see $N-9-pad; k c21
   adb shell input tap $(bar close); see $N-a-closed; start message; see $N-b-again; adb shell input tap $(bar dock); see $N-c-docked; k h i; see $N-d-typed
 }
-beside() { N=$1; start $2; see $N-0-start; k c58 c9; sleep 5; see $N-1-split; wins $N; k h i t; see $N-2-typed
+beside() { N=$1; KIND=$2; start $KIND; see $N-0-start; k c58 c9; sleep 5; see $N-1-split; wins $N; k h i t; see $N-2-typed
   set -- $(key pad); adb shell input swipe $1 $2 $(($1-100)) $(($2+60)) 400; sleep 1; adb shell input tap $1 $2; see $N-3-click; k h i; see $N-4-typed
-  k c29; sleep 2; see $N-5-closed; start $2; k t; see $N-6-after; }
+  k c29; sleep 2; see $N-5-closed; start $KIND; k t; see $N-6-after; }
 size 1080x2520; sleep 7; DX=0; float fold; beside foldsplit message
 size 2184x1968; sleep 7; DX=-700; float wide; beside side message
 size 1968x2184; sleep 7; beside tall message; beside tallraw raw
