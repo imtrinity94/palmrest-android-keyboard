@@ -1,0 +1,19 @@
+old-0-start: --------- beginning of system
+old-1-chooser: --------- beginning of system
+no key c59
+old-2-float: --------- beginning of system
+old card 54 934 972 851
+old-3-typed: 01-02 09:37:33.244  6323  6323 I BOX     : message=[hi t]
+old moved 54 494 972 851
+old-4-moved: 01-02 09:37:33.244  6323  6323 I BOX     : message=[hi t]
+old smaller 54 494 822 731
+old-5-smaller: 01-02 09:37:48.323  6323  6323 I BOX     : message=[hi tth]
+old bigger 54 494 1016 950
+old-6-bigger: 01-02 09:37:55.857  6323  6323 I BOX     : message=[hi tthth]
+old-7-clear: 01-02 09:37:55.857  6323  6323 I BOX     : message=[hi tthth]
+old-8-emoji: 01-02 09:37:55.857  6323  6323 I BOX     : message=[hi tthth]
+old-9-pad: 01-02 09:37:55.857  6323  6323 I BOX     : message=[hi tthth]
+old-a-closed: 01-02 09:37:55.857  6323  6323 I BOX     : message=[hi tthth]
+old-b-again: 01-02 09:37:55.857  6323  6323 I BOX     : message=[hi tthth]
+old-c-docked: 01-02 09:37:55.857  6323  6323 I BOX     : message=[hi tthth]
+old-d-typed: 01-02 09:38:28.939  7191  7191 I BOX     : message=[hi]

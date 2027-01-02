@@ -1,0 +1,13 @@
+01-02 09:35:34.344   496   496 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.settings/.CryptKeeper} from uid 0
+01-02 09:35:34.904   496  1043 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.setupwizard/.SetupWizardActivity} from uid 0
+01-02 09:35:35.648   496   594 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.settings/.FallbackHome} from uid 0
+01-02 09:35:35.943   739   739 D SystemUIBootTiming: StartServicescom.android.systemui.toast.ToastUI took to complete: 0ms
+01-02 09:35:46.327   496  1772 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.sdksetup/.DefaultActivity} from uid 0
+01-02 09:35:48.485   496  1784 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity} from uid 0
+01-02 09:36:13.854   496   832 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.imtrinity94.palmrest/.SetupActivity} from uid 0
+01-02 09:36:19.976   496  1998 I ActivityTaskManager: START u0 {cmp=com.imtrinity94.palmrest/.ConsentActivity} from uid 10168
+01-02 09:36:24.529   496  1690 I ActivityTaskManager: START u0 {act=android.settings.ACCESSIBILITY_SETTINGS cmp=com.android.settings/.Settings$AccessibilitySettingsActivity} from uid 10168
+01-02 09:36:29.389   496   832 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cmp=com.android.settings/.SubSettings (has extras)} from uid 1000
+01-02 09:36:55.860   496  1787 I ActivityTaskManager: START u0 {flg=0x10008000 cmp=com.imtrinity94.palmrest/.SetupActivity} from uid 0
+01-02 09:37:15.292   496  3439 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=com.example.boxes.form/com.example.boxes.Box (has extras)} from uid 0
+01-02 09:38:17.842   496  1281 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=com.example.boxes.form/com.example.boxes.Box (has extras)} from uid 0
