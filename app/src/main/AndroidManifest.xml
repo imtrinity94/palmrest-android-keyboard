@@ -46,6 +46,8 @@
             android:label="Trackpad pointer"
             android:resizeableActivity="true" />
 
+        <activity android:name="com.imtrinity94.palmrest.SideActivity" android:exported="true" android:resizeableActivity="true" android:taskAffinity=".side" android:launchMode="singleTask" />
+
         <service
             android:name="com.imtrinity94.palmrest.PalmrestIme"
             android:exported="true"

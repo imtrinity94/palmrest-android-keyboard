@@ -418,6 +418,8 @@ public final class PalmrestIme extends InputMethodService {
         super.onDestroy(); }
 
     @Override public boolean onEvaluateFullscreenMode() { return false; }
+    @Override public boolean onEvaluateInputViewShown() { super.onEvaluateInputViewShown(); return !SideActivity.on; }
+    static void side() { if (live != null) live.updateInputViewShown(); }
 
     @Override public View onCreateInputView() {
         Host h = new Host();

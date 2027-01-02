@@ -22,6 +22,17 @@ public class Box extends Activity {
         LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setFitsSystemWindows(true); l.setPadding(40, 40, 40, 0);
         l.addView(h); l.addView(e);
         TextView f = new TextView(this); f.setText("Bottom of the page"); f.setGravity(Gravity.BOTTOM); l.addView(f, new LinearLayout.LayoutParams(-1, 0, 1));
+        if (k.equals("raw")) {          // like a remote desktop: no text box, only a picture that takes keys
+            final StringBuilder got = new StringBuilder(); final TextView out = f;
+            View v = new View(this) {
+                @Override public boolean onCheckIsTextEditor() { return true; }
+                @Override public android.view.inputmethod.InputConnection onCreateInputConnection(EditorInfo i) { i.inputType = 0; return new android.view.inputmethod.BaseInputConnection(this, false); }
+                @Override public boolean onKeyDown(int c, KeyEvent ev) { got.append((char) ev.getUnicodeChar()); out.setText("Got: " + got); Log.i("BOX", "raw=[" + got + "]"); return true; }
+                @Override public boolean onTouchEvent(MotionEvent ev) { if (ev.getAction() == 0) Log.i("BOX", "raw touched " + (int) ev.getRawX() + " " + (int) ev.getRawY()); return true; }
+            };
+            v.setFocusable(true); v.setFocusableInTouchMode(true); v.setBackgroundColor(0xff24507a);
+            l.removeView(e); l.addView(v, 1, new LinearLayout.LayoutParams(-1, 0, 4)); setContentView(l); v.requestFocus(); return;
+        }
         setContentView(l); e.requestFocus();
         final String cp = getIntent().getStringExtra("copy");
         if (cp != null) e.postDelayed(new Runnable() { public void run() { ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("", cp)); } }, 5000);

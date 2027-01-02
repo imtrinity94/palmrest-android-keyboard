@@ -24,9 +24,6 @@ find() { for n in 1 2 3 4 5 6; do [ -n "$(where "$1")" ] && break; adb shell inp
 film() { adb shell screenrecord --time-limit 25 --bit-rate 16000000 /sdcard/$1.mp4 & REC=$!; sleep 3; play "$2"; sleep 1; adb shell pkill -INT screenrecord; wait $REC; sleep 2; adb pull /sdcard/$1.mp4 shots/$1.mp4; }
 FAST="type 110 54 1890 1020 1890 110 2032 970 2032 270 1890 870 2172 54 1890 806 1890 378 2032 913 1890 160 1780 1020 1780 485 1780 810 1780"
 for a in form; do adb install boxes/build/outputs/apk/$a/debug/boxes-$a-debug.apk; done
-curl -sL -o /tmp/old.apk https://github.com/imtrinity94/palmrest-android-keyboard/releases/download/v0.29.0/Palmrest-0.29.0.apk; adb install /tmp/old.apk
-size 1080x2520; sleep 4; adb shell ime enable $P/.PalmrestIme; adb shell ime set $P/.PalmrestIme; sleep 3
-adb shell am start -f 0x10008000 -n com.example.boxes.form/com.example.boxes.Box --es k message >/dev/null; sleep 6; shot old-page; film old "$FAST"; adb uninstall $P; sleep 2
 V=pub; adb install app/build/outputs/apk/play/release/app-play-release.apk; size 1080x1920; sleep 4
 adb shell ime enable $P/.PalmrestIme; adb shell ime set $P/.PalmrestIme; sleep 3
 adb shell am start -n $P/.SetupActivity >/dev/null; sleep 4
@@ -67,13 +64,18 @@ clip() { adb shell am start -n com.example.boxes.form/com.example.boxes.Box --es
 look() { adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 4; for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do [ -n "$(where "$1")" ] && break; adb shell input swipe 300 1500 300 700 400; sleep 1; done; sleep 1; tap "$1"; }
 t() { while [ $# -gt 1 ]; do adb shell input tap $1 $2; shift 2; sleep .15; done; sleep .5; }
 BIRTH="646 2172 806 1890 378 1890 485 1890 645 2032"; UBIRTH="686 1640 930 1380 437 1380 562 1380 756 1510"; HAPPY="645 2032 110 2032 1020 1890 1020 1890 592 1890"
-win() { adb shell dumpsys window windows | tr -d '\r' | awk '/Window #/{on=index($0,"InputMethod")>0&&index($0,"Dialog")==0} on' | grep -iE 'frame=|given|touchable region|touchableRegion' | head -6 | sed "s/^/$1: /" >> shots/win.txt; }
-size 1080x2520; sleep 6; new message; now n0-page; win folded; film new "$FAST"; now n1-typed
-adb shell input swipe 54 1780 54 1780 1500 & sleep .8; shot n2-held-top-row; wait $!
-adb shell input swipe 54 1890 54 1890 250 & sleep .15; shot n3-held-q; wait $!
-size 2184x1968; sleep 6; new message; now n4-unfolded; win unfolded; adb shell input swipe 50 1245 50 1245 1500 & sleep .8; shot n5-held-unfolded; wait $!
-adb shell input keyevent 4; sleep 2; shot n6-closed; win closed
-size 1080x2520; sleep 5; adb shell am start -f 0x10008000 -n $P/.SetupActivity >/dev/null; sleep 4; for n in 1 2 3 4 5 6 7 8 9; do [ -n "$(box)" ] && break; adb shell input swipe 300 1500 300 700 400; sleep 1; done
-adb shell input tap $(box); sleep 3; shot n7-setup-keyboard; dump | grep -E 'Switch|CheckBox|text="[^"]{4,}"' | grep -oE 'text="[^"]*"|bounds="[^"]*"' | paste - - | tail -12 >> shots/win.txt
-adb logcat -d -b crash > shots/crash.txt
+foc() { adb shell dumpsys window | tr -d '\r' | grep -E 'mCurrentFocus|mFocusedApp' | head -2 | sed "s/^ */$1: /" >> shots/win.txt; adb shell dumpsys input_method | grep -m2 -E 'mInputShown|mServedView' | sed "s/^ */$1: /" >> shots/win.txt; }
+see() { sleep 2; shot $1; foc $1; echo "$1: $(adb logcat -d -s BOX | tail -1)" >> shots/said.txt; }
+where2() { dump > /tmp/u.txt; grep -oE 'text="[^"]{2,}".*bounds="[^"]*"' /tmp/u.txt | head -20 >> shots/win.txt; }
+trial() { N=$1; W=$2; H=$3; K=$4; adb shell am start -f 0x10008000 -n com.example.boxes.form/com.example.boxes.Box --es k $K >/dev/null; sleep 5; see $N-0-alone
+  adb shell am start -f 0x10001000 -n $P/.SideActivity >/dev/null; sleep 5; see $N-1-beside
+  adb shell input tap $5 $6; see $N-2-app-tapped
+  for p in "${@:7}"; do adb shell input tap $p; sleep .5; done; see $N-3-typed
+}
+size 2184x1968; sleep 6
+trial u 2184 1968 message 400 400 "1200 1450" "1500 1450" "1700 1560" "1900 1450"
+trial r 2184 1968 raw 400 600 "1200 1450" "1500 1450" "1700 1560" "1900 1450"
+size 1080x2520; sleep 6
+trial f 1080 2520 message 400 350 "160 1890" "485 1890" "645 2032" "806 1890"
+adb logcat -d -b crash > shots/crash.txt; adb logcat -d | grep -iE 'adjacent|SplitScreen' | tail -15 > shots/split.txt
 exit 0
