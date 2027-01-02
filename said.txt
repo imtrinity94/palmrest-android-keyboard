@@ -1,0 +1,25 @@
+phone-0-start: 
+phone-1-split: 
+phone-2-typed: 01-02 09:37:26.011  5725  5725 I BOX     : message=[hit]
+phone-3-click: 01-02 09:37:26.011  5725  5725 I BOX     : message=[hit]
+phone-4-typed: 01-02 09:37:36.766  5725  5725 I BOX     : message=[hithi]
+phone-5-closed: 01-02 09:37:36.766  5725  5725 I BOX     : message=[hithi]
+phone-6-after: 01-02 09:37:51.318  7293  7293 I BOX     : message=[t]
+mid-0-start: 01-02 09:37:51.318  7293  7293 I BOX     : message=[t]
+mid-1-chooser: 01-02 09:37:51.318  7293  7293 I BOX     : message=[t]
+mid-2-float: 01-02 09:37:51.318  7293  7293 I BOX     : message=[t]
+mid card 54 963 972 851
+mid-3-typed: 01-02 09:38:11.497  7435  7435 I BOX     : message=[hi t]
+mid moved 54 469 972 851
+mid-4-moved: 01-02 09:38:11.497  7435  7435 I BOX     : message=[hi t]
+mid smaller 54 469 828 736
+mid-5-smaller: 01-02 09:38:23.936  7435  7435 I BOX     : message=[hi tth]
+mid bigger 54 469 1003 910
+mid-6-bigger: 01-02 09:38:29.928  7435  7435 I BOX     : message=[hi tthth]
+mid-7-clear: 01-02 09:38:29.928  7435  7435 I BOX     : message=[hi tthth]
+mid-8-emoji: 01-02 09:38:29.928  7435  7435 I BOX     : message=[hi tthth]
+mid-9-pad: 01-02 09:38:29.928  7435  7435 I BOX     : message=[hi tthth]
+mid-a-closed: 01-02 09:38:29.928  7435  7435 I BOX     : message=[hi tthth]
+mid-b-again: 01-02 09:38:29.928  7435  7435 I BOX     : message=[hi tthth]
+mid-c-docked: 01-02 09:38:29.928  7435  7435 I BOX     : message=[hi tthth]
+mid-d-typed: 01-02 09:38:58.333  8213  8213 I BOX     : message=[hi]

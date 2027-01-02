@@ -1,0 +1,18 @@
+01-02 09:35:39.504   483   483 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.setupwizard/.SetupWizardActivity (has extras)} from uid 0
+01-02 09:35:39.910   483  1085 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.settings/.FallbackHome (has extras)} from uid 0
+01-02 09:35:41.270   770   770 V SystemUIBootTiming: StartServices com.android.systemui.toast.ToastUI took to complete: 1ms
+01-02 09:35:47.108   483  1576 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.sdksetup/.DefaultActivity (has extras)} from uid 0
+01-02 09:35:47.820   483   543 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+01-02 09:35:54.872   483   698 I ActivityTaskManager: START u0 {act=com.google.android.apps.tips.action.COVERSHEET flg=0x14000000 pkg=com.google.android.apps.tips} from uid 10157
+01-02 09:36:18.275   483  1117 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.imtrinity94.palmrest/.SetupActivity} from uid 0
+01-02 09:36:25.525   483  1951 I ActivityTaskManager: START u0 {cmp=com.imtrinity94.palmrest/.ConsentActivity} from uid 10175
+01-02 09:36:29.739   483  2114 I ActivityTaskManager: START u0 {act=android.settings.ACCESSIBILITY_SETTINGS cmp=com.android.settings/.Settings$AccessibilitySettingsActivity} from uid 10175
+01-02 09:36:34.620   483  1604 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cmp=com.android.settings/.SubSettings (has extras)} from uid 1000
+01-02 09:37:00.814   483  2104 W ActivityManager: Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE pkg=com.android.vending } U=0: not found
+01-02 09:37:03.767   483  1574 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=com.example.boxes.form/com.example.boxes.Box (has extras)} from uid 0
+01-02 09:37:13.211   483   856 I ActivityTaskManager: START u0 {flg=0x10018000 cmp=com.imtrinity94.palmrest/.SplitActivity (has extras)} from uid 10175
+01-02 09:37:14.199   483   507 I ActivityTaskManager: START u0 {flg=0x10001000 cmp=com.imtrinity94.palmrest/.SideActivity} from uid 10175
+01-02 09:37:16.880   483  2102 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10001000 cmp=com.example.boxes.form/com.example.boxes.Box} from uid 10175
+01-02 09:37:47.005   483  1988 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=com.example.boxes.form/com.example.boxes.Box (has extras)} from uid 0
+01-02 09:37:54.622   483   856 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=com.example.boxes.form/com.example.boxes.Box (has extras)} from uid 0
+01-02 09:38:48.393   483  2106 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=com.example.boxes.form/com.example.boxes.Box (has extras)} from uid 0
